@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run isolated unit and integration test suite
+        run: python3 -I -m unittest discover -s tests -v
+
+      - name: Validate canonical plan, lineage, and negative probes
+        run: python3 tools/validate_plan.py --self-test
+
+      - name: Check generated roadmap and task views
+        run: python3 tools/render_plan.py --check
+
+      - name: Check calibration fixture integrity
+        run: python3 tools/manufacture_calibration.py --check
+
+      - name: Verify executed observed-flow notebook
+        run: python3 tools/verify_observed_notebook.py
