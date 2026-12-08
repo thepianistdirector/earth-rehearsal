@@ -1,15 +1,15 @@
 # Earth Rehearsal
 
-**An open, falsifiable rehearsal engine for real-world environmental decisions—so any hydrologist, environmental data scientist, or city engineering team can pair pinned public observations with conservative synthetic controls and sandboxed external simulator adapters (SWMM, EPANET, climate, and urban cooling), audit every kilogram and joule of custody, and publish offline-reproducible evidence bundles that any skeptic on Earth can re-run and challenge in minutes.**
+**An open, falsifiable environmental rehearsal workbench—runnable offline today with pinned USGS Potomac river-flow observations and conservative synthetic catchment, custody, sensitivity, and holdout-calibration controls, and building toward a 12-month multi-domain scientific platform with sandboxed external simulator adapters (SWMM, EPANET, urban cooling, and climate forcing) so hydrologists, environmental data scientists, and engineering teams can audit every kilogram and joule of custody and share hash-verified, offline-reproducible evidence bundles.**
 
-Created and maintained by **Lucas Santana** ([thepianistdirector](https://github.com/thepianistdirector)). [Public source](https://github.com/thepianistdirector/earth-rehearsal) · [Tanduna project & quests](https://tanduna.com/projects/earth-rehearsal) · [12-Month Roadmap](ROADMAP.md) · [Current Progress](PROGRESS.md).
+Created and maintained by **Lucas Santana** ([thepianistdirector](https://github.com/thepianistdirector)). [Public source](https://github.com/thepianistdirector/earth-rehearsal) · [Contributor quests (`#13`–`#22`)](https://github.com/thepianistdirector/earth-rehearsal/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) · [12-Month Roadmap](ROADMAP.md) · [Current Progress](PROGRESS.md) · [Tanduna](https://tanduna.com) (native project publication pending).
 
 ## Status
 
 - **Public releases verified:** [v0.5.0](https://github.com/thepianistdirector/earth-rehearsal/releases/tag/v0.5.0) (prescribed-flow compartment networks, finite capture and storage custody, sensitivity campaigns with reversal guards, spatial/time resolution controls, and frozen synthetic calibration) passes 47 packaged command outcomes and 83 tests on both Linux and macOS. The historical [v0.1.0](https://github.com/thepianistdirector/earth-rehearsal/releases/tag/v0.1.0) BOX-001 release is preserved.
-- **Active development (`0.6.0.dev1` → `v1.0`):** Adds a pinned, real USGS Potomac daily-discharge observed-flow study (`2021–2024`, 1,461 calendar days) under the [v1.0 delivery contract](docs/V1-CONTRACT.md), with 102+ isolated unit/integration tests and zero third-party core dependencies.
-- **12-Month Direction (`Q1–Q4`):** Deliver `v0.7` (temporal coupling & intermittent-servicing custody) → `v0.8` (guided offline workflow without editing Python) → `v0.9` (multi-station observed data & bounded batches) → `v1.0`, then expand into the **External Simulator Adapter SDK** (**SWMM**, **EPANET**), **climate provenance & urban cooling**, and a **pre-registered falsifier & public case archive**. See [ROADMAP.md](ROADMAP.md) and [STATUS.md](STATUS.md).
-- **Evidence boundary:** Bundled v0.5 scenarios are `A0_KNOWN_ANSWER` synthetic controls; the USGS Potomac study is `OBSERVED_DESCRIPTIVE`. No real-world cleanup, disposal, lifecycle, ecological, or health benefit is claimed. Human domain review and native Tanduna publication gates are tracked separately in [STATUS.md](STATUS.md) and [BLOCKERS.md](BLOCKERS.md).
+- **Active development (`0.6.0.dev1` → `v1.0`):** Adds a pinned, real USGS Potomac daily-discharge observed-flow study (`2021–2024`, 1,461 calendar days) under the [v1.0 delivery contract](docs/V1-CONTRACT.md), with 104 isolated unit/integration tests and zero third-party core dependencies.
+- **12-Month Direction (`Q1–Q4` targets):** Deliver `v0.7` (temporal coupling & intermittent-servicing custody) → `v0.8` (guided offline workflow without editing Python) → `v0.9` (multi-station observed data & bounded batches) → `v1.0`, then expand into the **External Simulator Adapter SDK** (**SWMM**, **EPANET**), **climate provenance & urban cooling**, and **multi-domain search, confirmation & public case archive**. See [ROADMAP.md](ROADMAP.md) and [STATUS.md](STATUS.md).
+- **Evidence boundary:** Bundled v0.5 scenarios are `A0_KNOWN_ANSWER` synthetic controls; the USGS Potomac study is `OBSERVED_DESCRIPTIVE`. No real-world cleanup, disposal, lifecycle, ecological, or health benefit is claimed. Hashes bind retained bytes, not the authenticity of an author who controls all files. Human domain review and native Tanduna publication gates are tracked separately in [STATUS.md](STATUS.md) and [BLOCKERS.md](BLOCKERS.md).
 
 ## How to run
 
@@ -60,11 +60,11 @@ python3 tools/manufacture_calibration.py --check
 python3 tools/verify_observed_notebook.py
 ```
 
-## How to contribute (Tanduna or GitHub PR)
+## How to contribute (GitHub PR or Tanduna)
 
 We welcome **environmental data scientists, hydrologists/researchers, and Python developers** who care about rigorous, falsifiable reproducibility:
 
-1. **Pick a quest on Tanduna or GitHub:** Browse ready-to-claim quests in [`tanduna/quests.json`](tanduna/quests.json), on [Tanduna (`tanduna.com/projects/earth-rehearsal`)](https://tanduna.com/projects/earth-rehearsal), or via GitHub issues labeled [`quest`](https://github.com/thepianistdirector/earth-rehearsal/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) and [`good first issue`](https://github.com/thepianistdirector/earth-rehearsal/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+1. **Pick a quest right now:** Browse the 10 ready-to-claim quests in [`tanduna/quests.json`](tanduna/quests.json) and the live GitHub issues labeled [`quest`](https://github.com/thepianistdirector/earth-rehearsal/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (including [`good first issue`](https://github.com/thepianistdirector/earth-rehearsal/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) on `#13`, `#15`, `#16`). Once native project publication on [Tanduna](https://tanduna.com) completes (`BLOCKERS.md`), the same quests will also be claimable there.
 2. **External simulator adapters welcome via PR:** Have expertise in **SWMM**, **EPANET**, public hydrology/climate datasets, or urban energy modeling? Adapter PRs are explicitly in scope when they preserve typed domain boundaries, SI units, provenance, conservation/custody ledgers, and clean isolation so the core workbench remains stdlib-only.
 3. **Open a focused PR:** Write a failing test or falsifier first, keep changes bounded, run the verification commands above, and follow [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 

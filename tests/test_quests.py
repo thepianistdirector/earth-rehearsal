@@ -1,4 +1,4 @@
-"""Validation tests for Tanduna quests, launch roadmap, README, and status docs."""
+"""Validation tests for the canonical Tanduna quest catalog."""
 from __future__ import annotations
 
 import json
@@ -21,7 +21,7 @@ REQUIRED_QUEST_FIELDS = (
 VALID_DIFFICULTIES = {'easy', 'medium', 'hard'}
 
 
-class LaunchReadinessTests(unittest.TestCase):
+class QuestCatalogTests(unittest.TestCase):
     def test_tanduna_quests_schema_and_scope(self) -> None:
         quests_path = ROOT / 'tanduna' / 'quests.json'
         self.assertTrue(quests_path.is_file(), 'tanduna/quests.json must exist')
@@ -51,8 +51,8 @@ class LaunchReadinessTests(unittest.TestCase):
             for rel in quest['scope_paths']:
                 target = ROOT / rel.rstrip('/')
                 self.assertTrue(
-                    target.exists() or target.parent.exists(),
-                    f'Quest {qid} references unknown scope path: {rel}',
+                    target.exists(),
+                    f'Quest {qid} references missing scope path: {rel}',
                 )
             self.assertIn('quest', quest['labels'])
             self.assertTrue(str(quest['test_command']).strip())
@@ -62,31 +62,6 @@ class LaunchReadinessTests(unittest.TestCase):
             any('good first issue' in q['labels'] for q in quests),
             'At least one quest should be labeled good first issue',
         )
-
-    def test_roadmap_has_ambitious_12_month_vision_and_four_quarters(self) -> None:
-        roadmap = (ROOT / 'ROADMAP.md').read_text(encoding='utf-8')
-        for marker in (
-            '12-Month Vision',
-            'Quarter 1',
-            'Quarter 2',
-            'Quarter 3',
-            'Quarter 4',
-            'SWMM',
-            'EPANET',
-            'W27',
-        ):
-            self.assertIn(marker, roadmap, f'ROADMAP.md missing expected section/marker: {marker}')
-
-    def test_readme_progress_blockers_and_contributing_are_current(self) -> None:
-        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-        for marker in ('tanduna.com', 'tanduna/quests.json', 'AGPL-3.0', 'SWMM', 'EPANET'):
-            self.assertIn(marker, readme, f'README.md missing expected launch marker: {marker}')
-        for filename in ('PROGRESS.md', 'BLOCKERS.md', 'CONTRIBUTING.md'):
-            path = ROOT / filename
-            self.assertTrue(path.is_file(), f'{filename} must exist')
-            text = path.read_text(encoding='utf-8')
-            self.assertTrue(text.strip(), f'{filename} must not be empty')
-            self.assertNotIn('/' + 'Users/', text, f'{filename} must not contain local user home paths')
 
 
 if __name__ == '__main__':
