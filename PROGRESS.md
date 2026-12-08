@@ -1,0 +1,26 @@
+# Progress
+
+Updated: 2026-12-08.
+
+## Current Baseline
+
+- **Public releases preserved:** `v0.1.0` (`BOX-001`) and `v0.5.0` (compartment networks, finite capture/custody, sensitivity campaigns, spatial/time resolution controls, frozen synthetic calibration — 47 packaged outcomes and 83 tests verified on Linux and macOS).
+- **Development head (`0.6.0.dev1`):** Pinned real USGS Potomac (`USGS-01646500`, 2021–2024) daily-discharge observed-flow study, independent decimal reference arithmetic, executed notebook (`notebooks/observed-potomac.ipynb`), and 102 passing isolated tests (`python3 -I -m unittest discover -s tests -v`), plus 20 passing plan/lineage negative probes.
+
+## Active Launch-Readiness & Roadmap Milestones
+
+- **Owner direction locked (2026-12-08):** 12-month north star set to an open, falsifiable multi-domain scientific platform with sandboxed adapters to external simulators (SWMM, EPANET, climate, urban cooling); first users are environmental data scientists, hydrologists/researchers, and Python devs focused on reproducibility; v1.0 proves the full `v0.7` -> `v1.0` arc.
+- **T1 (CI, `review-bound`, `AGENTS.md`, `LICENSE`):** Open as PR #11 (`ubuntu-latest` CI, `review-bound` gate, `AGENTS.md`, leading-whitespace stripped from `LICENSE`).
+- **T2 (Contributor-ready launch docs & Tanduna quests):** Updating `ROADMAP.md` (via `tools/render_plan.py`), `README.md`, `CONTRIBUTING.md`, `PROGRESS.md`, `BLOCKERS.md`, and `tanduna/quests.json` (10 quests `ER-Q01`–`ER-Q10` laddering from `v0.7` through Q2–Q3 SWMM/EPANET/climate contracts), plus matching GitHub `quest` issues.
+
+## What Contributors Can Pick Up Now
+
+- Ready-to-claim quests live in [`tanduna/quests.json`](tanduna/quests.json) and GitHub issues labeled `quest` (`good first issue` available on `ER-Q01`, `ER-Q03`, `ER-Q04`).
+- External contributor PRs `#1`–`#9` are open and queued for maintainer review and triage once launch-readiness PRs land.
+
+## Next Autonomous Build Track
+
+1. **v0.7 (`W09`, `W10`, `W13`, `W20`):** Temporal coupling, intermittent finite-capacity servicing, terminal custody transfers, and timestep-refinement falsifiers.
+2. **v0.8 (`W24`, `W26`):** Guided offline CLI/HTML study creation, inspection, export, and reproduction without editing Python.
+3. **v0.9 → v1.0:** Multi-station public observations, bounded recoverable batch execution, cross-platform packaged verification, and publishable case bundles.
+4. **Q2 (`v1.1`+):** Typed External Simulator Adapter Contract and first offline SWMM & EPANET boundary adapters.

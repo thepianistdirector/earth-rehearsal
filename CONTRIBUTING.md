@@ -1,23 +1,45 @@
 # Contributing to Earth Rehearsal
 
-Read [README.md](README.md), [STATUS.md](STATUS.md), the relevant [task](TASKS.md), [architecture](ARCHITECTURE.md) and [experiment contract](EXPERIMENTS.md). Artifacts are in English. Lucas Santana maintains scope and source integration.
+Welcome! Earth Rehearsal is an open-source (**AGPL-3.0-only**) environmental rehearsal workbench and multi-domain scientific simulation platform. Read [README.md](README.md), [ROADMAP.md](ROADMAP.md), [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md), and [ARCHITECTURE.md](ARCHITECTURE.md) before starting.
 
-Choose one bounded outcome and inspect its source history, prerequisites, current branch/HEAD and existing writers. Record owned files, actual checks, falsifiers and exit evidence before editing. Preserve unrelated changes. The canonical task/status ledger is `plan/tasks.json`; after changes run `python3 tools/render_plan.py`. Historical contracts and frozen source documents remain in lineage.
+## Where to start
 
-Use Python 3.12 and the standard library. Run:
+- **Tanduna quests:** Pick a well-scoped quest from [`tanduna/quests.json`](tanduna/quests.json) or on [Tanduna](https://tanduna.com/projects/earth-rehearsal).
+- **GitHub issues:** Browse open issues labeled `quest` (and `good first issue` for compact first contributions).
+- **External simulator adapters:** PRs introducing or advancing adapters for **SWMM**, **EPANET**, climate/meteorology provenance, or urban cooling are welcome! Adapters must declare explicit domain boundaries, SI units, spatial/temporal support, conservation/custody hooks, and verified isolation so the core workbench remains pure Python 3.12+ standard library and runnable offline.
+
+## Workflow & verification
+
+1. Fork or branch from `main`, keeping one bounded outcome per pull request.
+2. Write a failing acceptance test or falsifier first and keep it in the PR.
+3. Run the exact CI verification suite using Python 3.12+ in isolated mode:
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 -I -m unittest discover -s tests -v
 python3 tools/validate_plan.py --self-test
 python3 tools/render_plan.py --check
-python3 earth.py run --out runs/contribution
-python3 earth.py inspect runs/contribution
+python3 tools/manufacture_calibration.py --check
+python3 tools/verify_observed_notebook.py
 ```
 
-Test discovery must find real assertions. Numerical tests must be able to falsify representative defects, including conservation-preserving wrong physics. Do not tune tolerances to make results pass, discard failed evidence, change a frozen study in place or treat a planning validator as a scientific result. A source change intentionally changes the runtime digest; reproduce old bundles with their matching source package.
+4. Try an end-to-end local study if your change touches runtime workflows:
 
-Document behavior, relevant checks, failures and limitations in a focused contribution. New production dependencies require exact source/version/license, transitive, security, network/resource and replacement review plus missing maintainer approval before installation. No shared-host configuration, paid compute, external outreach or publication is implied by a code contribution.
+```sh
+python3 earth.py observations run --out runs/contribution-obs
+python3 earth.py observations inspect runs/contribution-obs
+python3 earth.py catchment run --out runs/contribution-catchment
+python3 earth.py catchment inspect runs/contribution-catchment
+```
 
-Original contributions must be compatible with [AGPL-3.0-only](LICENSE). Preserve source rights and attribution. Public data are not automatically licensed for redistribution. No field intervention, equipment control, environmental release or sensitive-habitat targeting. A qualified reviewer must assess any real environmental interpretation; BOX-001's known-answer evidence cannot substitute.
+## Scientific & repository invariants
 
-Use [GitHub](https://github.com/thepianistdirector/earth-rehearsal) for source review and [Tanduna](https://tanduna.com/p/earth-rehearsal) for project coordination. Only actual supported native publication/review creates platform completion; do not assert a runner-reviewed state for externally completed work. Maintainer authorization is required for the exact release or platform update.
+- **Real assertions and falsifiers:** Numerical and evaluator tests must falsify representative defects, including conservation-preserving wrong physics and custody omissions. Never relax tolerances to make a failing check pass, hide invalid/failed attempts from denominators, or edit a frozen study in place.
+- **Canonical plan & immutable lineage:** `plan/tasks.json` is the canonical 221-row task ledger; after changes to `plan/tasks.json` or `tools/render_plan.py`, run `python3 tools/render_plan.py` and verify `--check` and `validate_plan.py --self-test`. Never alter files under `plan/lineage/`.
+- **Core dependency discipline:** Keep `src/earth_rehearsal/` core runnable with the Python 3.12+ standard library. Optional external simulator adapters stay cleanly isolated behind explicit contracts.
+- **No secrets or local paths:** Never commit credentials, tokens, or local user home paths; `tools/package_release.py` rejects any packaged file containing them.
+- **Scope boundaries:** Physical hardware control, field intervention, and unverified real-world cleanup, disposal, ecological, or health efficacy claims remain permanently out of scope. Qualified human review is required before promoting any real environmental interpretation.
+- **License & provenance:** Original contributions must be compatible with [AGPL-3.0-only](LICENSE). Preserve external dataset attributions and terms ([NOTICE](NOTICE), [SOURCES.md](SOURCES.md)); public data are not automatically licensed for redistribution.
+
+## Coordination
+
+Use [GitHub](https://github.com/thepianistdirector/earth-rehearsal) for pull requests and issue tracking, and [Tanduna](https://tanduna.com/projects/earth-rehearsal) for quest coordination.

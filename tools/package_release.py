@@ -17,8 +17,11 @@ from earth_rehearsal import __version__
 
 def inputs():
     names = {name for name in ('earth.py', 'README.md', 'LICENSE', 'NOTICE', 'CONTRIBUTING.md',
-                              'ARCHITECTURE.md', 'EXPERIMENTS.md', 'SOURCES.md', 'ROADMAP.md', 'TASKS.md', 'STATUS.md', 'GOAL.md', '.gitignore')}
-    for folder in ('src', 'tests', 'scenarios', 'plan', 'docs/decisions', 'docs/benchmarks', 'notebooks'):
+                              'ARCHITECTURE.md', 'EXPERIMENTS.md', 'SOURCES.md', 'ROADMAP.md', 'TASKS.md',
+                              'STATUS.md', 'PROGRESS.md', 'BLOCKERS.md', 'GOAL.md', '.gitignore')}
+    if (ROOT / 'AGENTS.md').is_file():
+        names.add('AGENTS.md')
+    for folder in ('src', 'tests', 'scenarios', 'plan', 'tanduna', 'docs/decisions', 'docs/benchmarks', 'notebooks'):
         names.update(str(p.relative_to(ROOT)) for p in (ROOT / folder).rglob('*')
                      if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
     names.update(str(p.relative_to(ROOT)) for p in (ROOT / 'tools').glob('*.py'))
