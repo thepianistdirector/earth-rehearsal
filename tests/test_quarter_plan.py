@@ -1,6 +1,7 @@
 """Validation tests for the canonical next-quarter quest plan (tanduna/quarter-2026-12.json)."""
 from __future__ import annotations
 
+from datetime import date
 import json
 from pathlib import Path
 import re
@@ -32,6 +33,19 @@ class QuarterPlanTests(unittest.TestCase):
             self.assertTrue(any(q['wave'] == wave['id'] for q in self.quests), f"{wave['id']} holds no quest")
         months = [w['month'] for w in self.waves]
         self.assertEqual(months, sorted(months), 'waves must be listed in month order')
+
+    def test_waves_last_one_to_two_weeks_and_do_not_overlap(self) -> None:
+        previous_end = None
+        for wave in self.waves:
+            match = re.fullmatch(r'(\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})', wave['dates'])
+            self.assertIsNotNone(match, f"{wave['id']} dates must read 'YYYY-MM-DD to YYYY-MM-DD'")
+            start, end = (date.fromisoformat(part) for part in match.groups())
+            days = (end - start).days + 1
+            self.assertGreaterEqual(days, 7, f"{wave['id']} is shorter than one week")
+            self.assertLessEqual(days, 14, f"{wave['id']} is longer than two weeks")
+            if previous_end is not None:
+                self.assertGreater(start, previous_end, f"{wave['id']} overlaps or precedes the previous wave")
+            previous_end = end
 
     def test_quest_fields_sizes_and_unique_identity(self) -> None:
         self.assertGreaterEqual(len(self.quests), 30)

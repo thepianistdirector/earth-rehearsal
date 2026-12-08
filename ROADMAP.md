@@ -8,7 +8,7 @@ Before a city spends millions on a stormwater tunnel, a sewer upgrade or street 
 
 **Who it is for.** Hydrologists and environmental scientists who want results others can check; engineers at cities and water utilities who want to know whether their models hold up; and reviewers, journalists and residents who would rather verify a claim than trust it.
 
-**What works today.** You can run a study of four years of real daily river flow on the Potomac, with every missing or estimated day disclosed instead of filled in. You can also run synthetic test catchments in which the software proves that water and pollutant mass balance exactly, compares interventions side by side, and checks that the answer does not change when the grid gets finer. Every result comes as a sealed folder that anyone can re-open, check and re-run.
+**What works today.** You can run a study of four years of real daily river flow on the Potomac, with every missing or estimated day disclosed instead of filled in. You can also run synthetic test catchments in which the software reports water and pollutant mass-balance residuals and checks them against declared tolerances, compares interventions side by side, and compares the answers on coarser and finer grids. Every result comes as a sealed folder that anyone can re-open, check and re-run.
 
 **What does not exist yet.** Capture devices that fill up and get emptied over time, a guided workflow for people who do not write Python, records from more rivers and agencies, connections to the standard drainage and water-network simulators, heat and climate studies, and published case studies of real decisions. This roadmap is how we get there.
 
@@ -26,7 +26,7 @@ Each wave lasts one to two weeks and ends with something a user can do that they
 
 ## The next 12 months
 
-**By March 2027: an auditable rehearsal you can run without writing Python.** Today you need to read code to set up anything beyond the bundled examples. By the end of the quarter you can pick a real river record, set up and run a study from the command line, follow captured material to its last stop, open an offline report on any laptop, and hand the folder to someone else who gets the same bytes on Linux, macOS or Windows.
+**By March 2027: an auditable rehearsal you can run without writing Python.** Today you need to read code to set up anything beyond the bundled examples. By the end of the quarter you can pick a real river record, set up and run a study from the command line, follow captured material to its last stop, open an offline report on any laptop, and hand the folder to someone else who gets the same results, checked file by file, on Linux, macOS or Windows.
 
 **By June 2027: check your own drainage or water-network model.** Today the workbench only runs its own models. By June an engineer can run an existing SWMM stormwater model or EPANET water-network model through Earth Rehearsal, in a locked-down sandbox, and get an independent check of whether it conserves water, where captured pollution ends up, and whether the ranking of options survives a wetter storm or a finer time step.
 
@@ -68,7 +68,7 @@ Generated from [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) by
 A newcomer on Linux, macOS or Windows can check their setup, run the bundled real-river study and report whether their results matched, following one page.
 
 - `ER-101` Add a setup check command that tells newcomers exactly what to fix (size S; targets G3, G5)
-- `ER-102` Make every file the workbench writes byte-identical across operating systems (size S; targets G5)
+- `ER-102` Write text files the same way on every operating system (size S; targets G5)
 - `ER-103` Reject bundle paths that would behave differently on Windows (size S; targets G5)
 - `ER-104` Write a one-page first-run guide for Linux, macOS and Windows that is tested (size S; targets G3, G5, G6) — after `ER-101`
 - `ER-105` Give outside reproductions a standard report form (size S; targets G5, G6)
@@ -81,7 +81,7 @@ The frozen temporal-custody contract is executable: study files are validated, f
 - `ER-201` Validate temporal-custody study files against the frozen contract (size M; targets G4)
 - `ER-202` Move flow rates between time grids without creating or losing material (size M; targets G4)
 - `ER-203` Split time exactly at every capture, saturation and service moment (size M; targets G4) — after `ER-201`
-- `ER-204` Check captured and escaped totals with an independent decimal calculation (size M; targets G4) — after `ER-201`
+- `ER-204` Check every total with an independent decimal calculation (size M; targets G4) — after `ER-201`, `ER-203`
 
 ### Wave 3: Captured material is followed to its last stop (2027-01-11 to 2027-01-24)
 
@@ -89,7 +89,7 @@ Every kilogram a capture device holds is followed through transport, sorting and
 
 - `ER-301` Follow serviced material through transport, sorting and four honest end states (size M; targets G4) — after `ER-203`
 - `ER-302` Record handling energy separately from mass, with no hidden credits (size S; targets G4) — after `ER-301`
-- `ER-303` Run the three compared options side by side from one study file (size M; targets G4) — after `ER-203`, `ER-301`
+- `ER-303` Run the three compared options side by side from one study file (size M; targets G4) — after `ER-203`, `ER-302`, `ER-204`
 - `ER-304` Attack the custody model with the edge cases the contract lists (size M; targets G4) — after `ER-303`
 - `ER-305` Prove that a finer time step cannot change any total (size S; targets G4) — after `ER-303`, `ER-202`
 - Also in this wave, published earlier: `ER-Q01`, `ER-Q02` (see `tanduna/quests.json`)
@@ -98,11 +98,11 @@ Every kilogram a capture device holds is followed through transport, sorting and
 
 A temporal-custody study runs from one command into an evidence folder that anyone can inspect offline, attack with forged records, read as a report and reproduce, even after an interrupted run.
 
-- `ER-401` Write temporal-custody results into a sealed evidence folder (size M; targets G4, G5) — after `ER-303`
+- `ER-401` Write temporal-custody results into a sealed evidence folder (size M; targets G4, G5) — after `ER-303`, `ER-204`, `ER-305`
 - `ER-402` Rebuild every balance from raw records and catch forged ledgers (size M; targets G4, G5) — after `ER-401`
-- `ER-403` Run, inspect, reproduce and export custody studies from the command line (size M; targets G3, G4) — after `ER-401`, `ER-402`
-- `ER-404` Show custody results in an offline report that keeps trade-offs apart (size M; targets G3, G4) — after `ER-401`
-- `ER-405` Leave nothing half-written when a run is interrupted (size S; targets G5) — after `ER-401`
+- `ER-403` Show custody results in an offline report that keeps trade-offs apart (size M; targets G3, G4) — after `ER-401`
+- `ER-404` Run, inspect, reproduce and export custody studies from the command line (size M; targets G3, G4) — after `ER-402`, `ER-403`
+- `ER-405` Leave nothing half-written when a run is interrupted (size S; targets G5) — after `ER-404`
 
 ### Wave 5: A full study without writing Python (2027-02-08 to 2027-02-21)
 
@@ -110,7 +110,7 @@ A first-time user can create, check, read and reproduce a study using only comma
 
 - `ER-501` List the pinned river records and save a study file from command-line options (size M; targets G3)
 - `ER-502` Give every error a code and a one-sentence fix (size M; targets G3)
-- `ER-503` Add a start page to every evidence folder (size S; targets G3, G5)
+- `ER-503` Add a start page to every evidence folder (size S; targets G3, G5) — after `ER-401`
 - `ER-504` Make reports usable with a keyboard and a screen reader (size S; targets G3)
 - `ER-505` Keep reports readable on a phone-width screen (size S; targets G3) — after `ER-504`
 - `ER-506` Measure honestly how long a first study takes (size S; targets G3)
@@ -135,17 +135,18 @@ A batch of studies can be cancelled, resumed without repeating finished work and
 
 - `ER-701` Cancel a running batch and keep every unrun case counted (size M; targets G5)
 - `ER-702` Resume a stopped batch without repeating finished work (size M; targets G5) — after `ER-701`
-- `ER-703` Cap how much disk a study or batch may write (size S; targets G5)
-- `ER-704` Bound steps and time for single network studies too (size S; targets G5)
+- `ER-703` Stop a study or batch before it fills the disk (size M; targets G5)
+- `ER-704` Bound steps and time for a single catchment study (size S; targets G5)
+- `ER-705` Keep a budget-stopped catchment study as inspectable evidence (size M; targets G5) — after `ER-704`
 - Also in this wave, published earlier: `ER-Q06` (see `tanduna/quests.json`)
 
 ### Wave 8: A v1.0 candidate anyone can verify (2027-03-08 to 2027-03-14)
 
 A v1.0 release candidate bundles the real-river and custody studies, outside reproductions and corrections have a place to land, and reviewers have a checklist that matches what ships.
 
-- `ER-801` Package a v1.0 release candidate with the real-river and custody studies (size M; targets G5) — after `ER-403`, `ER-101`
+- `ER-801` Package a v1.0 release candidate with the real-river and custody studies (size M; targets G5) — after `ER-404`, `ER-101`
 - `ER-802` Check submitted reproduction reports and keep a public ledger (size M; targets G5) — after `ER-105`
-- `ER-803` Update the reviewer checklist for what v1.0 ships (size S; targets G4, G6) — after `ER-404`
+- `ER-803` Update the reviewer checklist for what v1.0 ships (size S; targets G4, G6) — after `ER-403`
 - `ER-804` Bring the limitations page up to date for v1.0 (size S; targets G4, G5)
 - `ER-805` Give corrections a public home and a clear process (size S; targets G5, G6)
 

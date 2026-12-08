@@ -92,7 +92,7 @@
       "goal": "Most first runs fail on setup, not science: the wrong Python, an unwritable folder or a damaged download. A single `earth.py doctor` command that checks these and says how to fix each one in plain words turns a silent failure into a two-minute fix.",
       "instructions": [
         "Add a `doctor` subcommand to `src/earth_rehearsal/cli.py` (wired through `earth.py` like the other groups).",
-        "Check: Python is 3.12 or newer; the current folder is writable; every bundled scenario file under `scenarios/` parses as JSON; the pinned Potomac snapshot hashes match their recorded values.",
+        "Check: Python is 3.12 or newer; the current folder is writable; every `scenarios/**/*.json` file parses as JSON; the pinned Potomac snapshot hashes match their recorded values.",
         "Print one line per check with PASS or FIX and, for FIX, one sentence saying what to do. Exit 0 only when every check passes.",
         "Make the checks pure functions so tests can feed them a fake Python version and a read-only temporary folder."
       ],
@@ -125,10 +125,10 @@
     {
       "id": "ER-102",
       "wave": "R1",
-      "title": "Make every file the workbench writes byte-identical across operating systems",
+      "title": "Write text files the same way on every operating system",
       "size": "S",
       "difficulty": "easy",
-      "goal": "Reproduction means the same bytes on every laptop. Text files written without an explicit encoding and newline differ between Windows and Linux, which breaks hash checks for people who did nothing wrong.",
+      "goal": "Reproduction compares the scientific result files a run produces. Text written without an explicit encoding and newline comes out differently on Windows and Linux, so the same result can get a different hash for someone who did nothing wrong.",
       "instructions": [
         "Find every `open(`, `write_text(` and `read_text(` call under `src/earth_rehearsal/` that writes or reads text without `encoding='utf-8'` (and, for writes, `newline='\\n'` where a file object is used).",
         "Fix each call without changing what is written on Linux.",
@@ -240,9 +240,9 @@
       "title": "Give outside reproductions a standard report form",
       "size": "S",
       "difficulty": "easy",
-      "goal": "Target G5 counts reproductions by people outside the project, and each one is only useful if it says what was run, where, and whether every hash matched. A fixed form makes those reports comparable and countable.",
+      "goal": "Target G5 counts reproductions by people outside the project, and each one is only useful if it says what was run, where, and whether every scientific result matched. A fixed form makes those reports comparable and countable.",
       "instructions": [
-        "Add `.github/ISSUE_TEMPLATE/reproduction-report.yml` with fields: bundle or release name, operating system and version, Python version, exact commands run, did every hash match (yes/no), differences seen, and time taken.",
+        "Add `.github/ISSUE_TEMPLATE/reproduction-report.yml` with fields: bundle or release name, operating system and version, Python version, exact commands run, did every scientific result file match the published one (yes/no; run-provenance records such as time, machine and run id are expected to differ), differences seen, and time taken.",
         "Add `docs/REPRODUCING.md` explaining how to reproduce a published bundle and file the form, including that agent runs are labelled as such and do not count toward G5.",
         "Add a test that loads the template and checks the required field ids exist."
       ],
@@ -276,17 +276,18 @@
       "title": "Validate temporal-custody study files against the frozen contract",
       "size": "M",
       "difficulty": "medium",
-      "goal": "The temporal-custody experiment was specified in September and frozen before any code, so a reviewer can check the code against a fixed promise. The first step is a validator that refuses any study file the contract does not allow, so later code never sees a malformed input.",
+      "goal": "The temporal-custody experiment was specified in September and frozen before any code, so a reviewer can check the code against a fixed promise. The first step is a validator that refuses any study file the contract does not allow and fixes the computational limits and tolerances before any kernel exists.",
       "instructions": [
-        "Read `docs/benchmarks/TEMPORAL-CUSTODY-001.md` (sections \"Question\", \"Temporal contract\", \"Handling chain\").",
+        "Read `docs/benchmarks/TEMPORAL-CUSTODY-001.md` (sections \"Question\", \"Temporal contract\", \"Handling chain\", \"Evidence and failure behavior\").",
         "Create `src/earth_rehearsal/temporal_contract.py` with a `parse_study(raw)` that returns a frozen typed study or raises one error listing every problem.",
-        "Accept: named mass classes; piecewise-constant source rates in kg/s and water flow in m³/s on strictly increasing interval edges in seconds; capture fraction in [0, 1]; capacity in kg; service times; transport and sorting leakage fractions; four terminal fractions that sum to one; energy factors in J/kg; the three arms BASELINE, SOURCE_REDUCTION, OUTLET_CAPTURE.",
-        "Reject: missing or non-increasing edges, negative rates, wrong units, non-finite numbers, fractions out of range, terminal fractions not summing to one within 1e-12, service times outside the horizon, repeated service times, unknown keys.",
+        "Accept: two or more named mass classes; piecewise-constant source rates in kg/s and water flow in m³/s on strictly increasing interval edges in seconds; capture fraction in [0, 1]; capacity in kg; service times; a source-reduction multiplier in [0, 1]; transport and sorting leakage fractions; four terminal fractions that sum to one; energy factors in J/kg; the three arms BASELINE, SOURCE_REDUCTION, OUTLET_CAPTURE.",
+        "Add to the schema, before any kernel code, explicit runtime envelopes (maximum intervals, classes, services and horizon length) and the comparison tolerances later quests must use (balance closure, reference agreement, refinement agreement). These are computational admission bounds, not physical ranges.",
+        "Reject: fewer than two classes, missing or non-increasing edges, negative rates, wrong units, non-finite numbers, fractions or multiplier out of range, terminal fractions not summing to one within the declared tolerance, service times outside the horizon, repeated service times, values beyond the envelopes, missing tolerances, unknown keys.",
         "Add the frozen example study as `scenarios/temporal-custody-001.json`."
       ],
       "acceptance_criteria": [
-        "The bundled example parses and round-trips without change.",
-        "Each rejection listed in the instructions has its own test with a clear error message.",
+        "The bundled example parses and round-trips without change and declares its envelopes and tolerances.",
+        "Each rejection listed in the instructions has its own test with a clear error message, including one-class studies and values just inside and just outside each envelope.",
         "The module imports only the standard library."
       ],
       "allowed_paths": [
@@ -383,20 +384,20 @@
     {
       "id": "ER-204",
       "wave": "R2",
-      "title": "Check captured and escaped totals with an independent decimal calculation",
+      "title": "Check every total with an independent decimal calculation",
       "size": "M",
       "difficulty": "medium",
-      "goal": "A model checked only by itself proves nothing. A second calculation written separately, in exact decimal arithmetic and with its own loop, catches errors that the main code would repeat.",
+      "goal": "A model checked only by itself proves nothing. A second calculation written separately, in exact decimal arithmetic and with its own loop, catches errors that the main code would repeat, including material sent to the wrong destination.",
       "instructions": [
         "Implement the independent mass reference described in `docs/benchmarks/TEMPORAL-CUSTODY-001.md` in `src/earth_rehearsal/temporal_reference.py`, using `decimal.Decimal` with a fixed context and its own loop over the frozen forcing and service intervals.",
-        "Do not import `temporal_kernel` or `temporal_exchange` from the reference.",
-        "Return per-arm totals: input, prevented, captured, escaped and final stored.",
-        "Add a comparison helper that reports every difference above a declared tolerance and never rounds a failure away."
+        "Do not import `temporal_kernel`, `temporal_exchange` or any later custody module from the reference.",
+        "Return per-arm and per-class totals: input, prevented, captured, escaped, final stored, transport and sorting leakage, and each of the four terminal destinations, computed from the study fractions on its own.",
+        "Add a comparison helper that takes any result mapping, reports every difference above the study's declared tolerance and never rounds a failure away."
       ],
       "acceptance_criteria": [
-        "A test asserts the reference module does not import the kernel (inspect its imports).",
-        "On the bundled study the reference and the kernel agree within the declared tolerance for every arm and class.",
-        "A deliberately altered kernel result (changed captured mass) is reported as a mismatch."
+        "A test asserts the reference module imports none of the kernel or custody modules.",
+        "On the bundled study the reference and the ER-203 kernel agree on input, captured, escaped and stored totals for every arm and class; destination totals match values computed by hand in the test.",
+        "Falsifiers: a changed captured mass and a swap between two destination totals that keeps the overall sum are both reported as mismatches."
       ],
       "allowed_paths": [
         "src/earth_rehearsal/temporal_reference.py",
@@ -408,7 +409,8 @@
         "python3 tools/render_plan.py --check"
       ],
       "depends_on": [
-        "ER-201"
+        "ER-201",
+        "ER-203"
       ],
       "ladders_to": [
         "G4"
@@ -505,7 +507,7 @@
         "Write CSV tables (intervals, events, transfers, summary) through a small writer that sorts rows deterministically."
       ],
       "acceptance_criteria": [
-        "The terminal balance input = stream escape + leaked handling + final stored + named terminal stocks holds for every arm.",
+        "The terminal balance input = stream escape + leaked handling + final stored + named terminal stocks holds for every arm, and the ER-204 reference agrees on every total including each destination.",
         "The summary never merges the three dimensions into one score.",
         "Running twice gives byte-identical CSV files."
       ],
@@ -520,7 +522,8 @@
       ],
       "depends_on": [
         "ER-203",
-        "ER-301"
+        "ER-302",
+        "ER-204"
       ],
       "ladders_to": [
         "G4"
@@ -612,12 +615,13 @@
       "difficulty": "medium",
       "goal": "Results are only evidence if someone else can check that nothing changed after the run. Writing the study, ledgers, events and tables into a folder with a hash manifest, the same way the other studies do, makes custody results portable and checkable.",
       "instructions": [
-        "Add `src/earth_rehearsal/temporal_bundle.py` following the pattern in `network_bundle.py`: input contract, version and source identity, interval and event ledgers, transfers, per-class and global balances, energy basis, reference comparison, refinement diagnostics, paired summary and CSV tables.",
+        "Add `src/earth_rehearsal/temporal_bundle.py` following the pattern in `network_bundle.py`: input contract, version and source identity, interval and event ledgers, transfers, per-class and global balances, energy basis, the ER-204 reference comparison, the ER-305 refinement diagnostics, paired summary and CSV tables.",
+        "Keep run provenance (time, platform, Python version, run id) in its own record, separate from the scientific artifacts.",
         "Write into a fresh folder atomically (temporary name, then rename) and refuse an existing output folder.",
         "Use the shared path check from ER-103 if it has landed, otherwise keep paths relative and forward-slash only."
       ],
       "acceptance_criteria": [
-        "A bundle written twice from the same study has identical manifests.",
+        "Two runs of the same study produce byte-identical scientific artifacts (ledgers, tables, balances, summary); only the provenance record differs, and each run's manifest verifies on its own.",
         "Writing into an existing folder fails without touching its contents.",
         "Every file listed in the manifest exists and its hash matches."
       ],
@@ -631,7 +635,9 @@
         "python3 tools/render_plan.py --check"
       ],
       "depends_on": [
-        "ER-303"
+        "ER-303",
+        "ER-204",
+        "ER-305"
       ],
       "ladders_to": [
         "G4",
@@ -647,14 +653,15 @@
       "title": "Rebuild every balance from raw records and catch forged ledgers",
       "size": "M",
       "difficulty": "hard",
-      "goal": "A skeptic should not have to trust our summary. The inspector rebuilds every balance from the raw event records and rejects a bundle whose transfers were dropped, doubled, reordered or edited, even if the forger also regenerated the hashes.",
+      "goal": "A skeptic should not have to trust our summary. The inspector rebuilds every balance from the raw event records, ties them to the frozen study, and rejects a bundle whose records were dropped, doubled, reordered, edited or swapped in from another study, even if the forger also regenerated the hashes.",
       "instructions": [
         "Add `src/earth_rehearsal/temporal_inspect.py` that reads a bundle without running the kernel and recomputes all balances from raw records.",
+        "Bind every record to the frozen input: every declared arm and every source interval must appear exactly once, with times and amounts consistent with the study file stored in the bundle.",
         "Verify event times, order and transfer ids; compare to the stored summary.",
-        "Add forgery tests: remove a transfer, duplicate one, swap two events, change one mass value, each with the manifest hashes regenerated afterwards."
+        "Add forgery tests, each with the manifest hashes regenerated afterwards: remove a transfer, duplicate one, swap two events, change one mass value, and replace the ledger and summary with a self-consistent pair produced from a different study."
       ],
       "acceptance_criteria": [
-        "Each forgery is rejected with a message naming the broken invariant.",
+        "Each forgery, including the two-study substitution, is rejected with a message naming the broken invariant.",
         "An untouched bundle passes inspection.",
         "The inspector does not import the kernel (checked by a test)."
       ],
@@ -681,18 +688,57 @@
     {
       "id": "ER-403",
       "wave": "R4",
+      "title": "Show custody results in an offline report that keeps trade-offs apart",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Most readers will only open the report. It must show where every kilogram went, which option leaves more unresolved, and what handling costs in energy, side by side, without a single score that hides the trade-off.",
+      "instructions": [
+        "Add `src/earth_rehearsal/temporal_report.py` producing `report.html`, reusing styles from `network_report.py`.",
+        "Call it from `temporal_bundle.py` so the report is written before the manifest is sealed and is listed and hashed in it.",
+        "Sections: question and evidence tier (`A0_KNOWN_ANSWER`, synthetic), arms compared, release / unresolved stock / energy as three separate tables, per-service transfer table, refinement check, independent reference result, limitations.",
+        "No external assets, scripts or fonts; escape all text."
+      ],
+      "acceptance_criteria": [
+        "A written bundle contains `report.html`, listed and hashed in its manifest, and still verifies.",
+        "The report shows the three dimensions in separate tables and no combined score; a test checks the evidence tier label, escaping of a malicious class name and absence of `http` URLs.",
+        "The report states that no real disposal or cleanup benefit is claimed."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_report.py",
+        "src/earth_rehearsal/temporal_bundle.py",
+        "tests/test_temporal_report.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-401"
+      ],
+      "ladders_to": [
+        "G3",
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-404",
+      "wave": "R4",
       "title": "Run, inspect, reproduce and export custody studies from the command line",
       "size": "M",
       "difficulty": "medium",
       "goal": "Everything above should be reachable without Python. One command group gives users the same verbs they already know from the other studies: run, inspect, reproduce, export and a negative control that shows a forged record being refused.",
       "instructions": [
         "Add `src/earth_rehearsal/temporal_cli.py` with `custody run|validate|inspect|reproduce|export|negative-control` and wire it into `cli.py` like the `catchment` group.",
-        "`reproduce` reruns from the frozen study into a fresh folder and compares manifests; `export` copies verified JSON, CSV and HTML.",
-        "`negative-control --kind {conservation,custody,order}` writes a forged bundle and shows the inspector rejecting it with `EXPECTED_REJECTION`."
+        "`reproduce` reruns from the frozen study into a fresh folder and compares the scientific artifacts byte for byte, verifying each run's provenance and manifest separately; `export` copies the verified JSON, CSV and HTML report.",
+        "`negative-control --kind {conservation,custody,order,substitution}` writes a forged bundle and shows the inspector rejecting it with `EXPECTED_REJECTION`."
       ],
       "acceptance_criteria": [
         "Each subcommand has a CLI test using temporary folders.",
-        "`python3 earth.py custody run --out <tmp>` followed by `inspect` and `reproduce` succeeds.",
+        "`python3 earth.py custody run --out <tmp>/a`, then `inspect <tmp>/a`, `reproduce <tmp>/a --out <tmp>/b` and `export <tmp>/a --out <tmp>/c` succeed, and the export contains `report.html`.",
         "Each negative-control kind prints `EXPECTED_REJECTION`."
       ],
       "allowed_paths": [
@@ -707,45 +753,8 @@
         "python3 tools/render_plan.py --check"
       ],
       "depends_on": [
-        "ER-401",
-        "ER-402"
-      ],
-      "ladders_to": [
-        "G3",
-        "G4"
-      ],
-      "expected_deliverable": "One focused pull request against main with the change and its tests.",
-      "manual_check": [],
-      "status": "open"
-    },
-    {
-      "id": "ER-404",
-      "wave": "R4",
-      "title": "Show custody results in an offline report that keeps trade-offs apart",
-      "size": "M",
-      "difficulty": "medium",
-      "goal": "Most readers will only open the report. It must show where every kilogram went, which option leaves more unresolved, and what handling costs in energy, side by side, without a single score that hides the trade-off.",
-      "instructions": [
-        "Add `src/earth_rehearsal/temporal_report.py` producing `report.html` in the bundle, reusing styles from `network_report.py`.",
-        "Sections: question and evidence tier (`A0_KNOWN_ANSWER`, synthetic), arms compared, release / unresolved stock / energy as three separate tables, per-service transfer table, refinement check, independent reference result, limitations.",
-        "No external assets, scripts or fonts; escape all text."
-      ],
-      "acceptance_criteria": [
-        "The report shows the three dimensions in separate tables and no combined score.",
-        "A test checks the evidence tier label, escaping of a malicious class name and absence of `http` URLs.",
-        "The report states that no real disposal or cleanup benefit is claimed."
-      ],
-      "allowed_paths": [
-        "src/earth_rehearsal/temporal_report.py",
-        "tests/test_temporal_report.py"
-      ],
-      "required_commands": [
-        "python3 -I -m unittest discover -s tests -v",
-        "python3 tools/validate_plan.py --self-test",
-        "python3 tools/render_plan.py --check"
-      ],
-      "depends_on": [
-        "ER-401"
+        "ER-402",
+        "ER-403"
       ],
       "ladders_to": [
         "G3",
@@ -783,7 +792,7 @@
         "python3 tools/render_plan.py --check"
       ],
       "depends_on": [
-        "ER-401"
+        "ER-404"
       ],
       "ladders_to": [
         "G5"
@@ -803,10 +812,10 @@
         "Add `earth.py observations list` in `observed_cli.py` that prints every snapshot folder under `scenarios/observations/` with site, period and day count.",
         "Add `earth.py observations new --snapshot <folder> --split-date <YYYY-MM-DD> --out <study.json>` that writes the same derived study `run --split-date` builds today, as a file the user keeps.",
         "Validate the split date against the snapshot coverage and refuse dates that leave an empty period, with a fix-it message.",
-        "The written study must run with `observations run --snapshot <folder> --study <study.json>` unchanged."
+        "The written study must run with `observations run --snapshot <folder> --study <study.json> --out <new-folder>` unchanged."
       ],
       "acceptance_criteria": [
-        "A study saved by `observations new` runs through `observations run --study` without edits and gives the same result as `run --split-date`.",
+        "A study saved by `observations new` runs through `observations run --snapshot <folder> --study <study.json> --out <new-folder>` without edits and gives the same result as `run --split-date`.",
         "An unknown snapshot folder and a split date outside the coverage each produce a specific error with a suggested correction.",
         "Tests use temporary folders only."
       ],
@@ -883,7 +892,7 @@
         "Fully offline, escaped, and included in the bundle manifest."
       ],
       "acceptance_criteria": [
-        "Every bundle type gains an `index.html` that is listed and hashed in its manifest.",
+        "Every bundle type, including the temporal-custody bundle, gains an `index.html` that is listed and hashed in its manifest.",
         "A test checks all links point to files inside the bundle.",
         "Existing inspect and reproduce still pass."
       ],
@@ -892,6 +901,7 @@
         "src/earth_rehearsal/bundle.py",
         "src/earth_rehearsal/network_bundle.py",
         "src/earth_rehearsal/observed_bundle.py",
+        "src/earth_rehearsal/temporal_bundle.py",
         "tests/test_report.py"
       ],
       "required_commands": [
@@ -899,7 +909,9 @@
         "python3 tools/validate_plan.py --self-test",
         "python3 tools/render_plan.py --check"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "ER-401"
+      ],
       "ladders_to": [
         "G3",
         "G5"
@@ -1258,17 +1270,19 @@
       "instructions": [
         "Add `tools/render_records.py` that reads `CATALOG.json` and writes `docs/OBSERVED-RECORDS.md`: one row per record and a total by agency.",
         "Support `--check` to fail when the page is stale.",
-        "Link it from README and ROADMAP target G1."
+        "Link it from README and from the G1 target row text in `tools/render_plan.py`, then regenerate `ROADMAP.md`."
       ],
       "acceptance_criteria": [
         "`docs/OBSERVED-RECORDS.md` matches the generator.",
         "`--check` fails after a catalogue change until regenerated.",
-        "README links the page."
+        "README and the generated ROADMAP.md G1 row link the page, and `python3 tools/render_plan.py --check` passes."
       ],
       "allowed_paths": [
         "tools/render_records.py",
         "docs/OBSERVED-RECORDS.md",
         "README.md",
+        "tools/render_plan.py",
+        "ROADMAP.md",
         "tests/test_observed.py"
       ],
       "required_commands": [
@@ -1361,25 +1375,28 @@
     {
       "id": "ER-703",
       "wave": "R7",
-      "title": "Cap how much disk a study or batch may write",
-      "size": "S",
-      "difficulty": "easy",
+      "title": "Stop a study or batch before it fills the disk",
+      "size": "M",
+      "difficulty": "medium",
       "goal": "A study that fills someone's disk is a study they will not run again. A declared size limit that stops the run with a clear message, and records the stop, protects contributors' machines.",
       "instructions": [
-        "Add an optional `max_output_bytes` to study and campaign settings with a safe default.",
-        "Track bytes written by the bundle writers; stop with a specific error and recorded reason when exceeded.",
-        "Test with a tiny limit."
+        "Add an optional `max_output_bytes` to study and campaign settings with a safe default, validated where each study type is parsed.",
+        "Track bytes in the writers that actually produce case output (`bundle.py` and `network_bundle.py`, which campaign cases use); stop with a specific error and a recorded reason when the limit is exceeded.",
+        "In a campaign, count a case stopped by the limit as `NOT_RUN_BUDGET`, keep it in the denominator and say so in the summary."
       ],
       "acceptance_criteria": [
-        "Exceeding the limit stops the run with a fix-it message and leaves no partial bundle.",
-        "The default limit does not affect any bundled study.",
-        "The limit is shown in the report settings section."
+        "Running a campaign through the normal `earth.py` command with a tiny limit stops with a fix-it message, leaves no partial case folder, and records the stop in the summary counts.",
+        "The default limit does not affect any bundled study or campaign.",
+        "The limit appears in the settings section of the report."
       ],
       "allowed_paths": [
         "src/earth_rehearsal/bundle.py",
+        "src/earth_rehearsal/network_bundle.py",
         "src/earth_rehearsal/campaign.py",
         "src/earth_rehearsal/study.py",
-        "tests/test_bundle.py"
+        "src/earth_rehearsal/network_study.py",
+        "tests/test_bundle.py",
+        "tests/test_protocols.py"
       ],
       "required_commands": [
         "python3 -I -m unittest discover -s tests -v",
@@ -1397,24 +1414,24 @@
     {
       "id": "ER-704",
       "wave": "R7",
-      "title": "Bound steps and time for single network studies too",
+      "title": "Bound steps and time for a single catchment study",
       "size": "S",
       "difficulty": "medium",
-      "goal": "Batches already get budgets; single catchment studies should not be able to run forever either. Applying the same declared ceilings to one study keeps the behaviour consistent and predictable.",
+      "goal": "Batches get budgets; a single catchment study should not be able to run forever either. Applying declared step and time ceilings to one study keeps behaviour predictable on any laptop.",
       "instructions": [
         "Add optional `max_steps` and `max_wall_seconds` to network study settings, validated in `network_study.py`.",
-        "Stop cleanly with a recorded `NOT_RUN_BUDGET` outcome and a report note when exceeded.",
-        "Test both limits with tiny values."
+        "Stop the solver cleanly when either is exceeded and raise a specific budget error that the `catchment run` command prints with a fix-it sentence and a non-zero exit.",
+        "Leave no partial output folder."
       ],
       "acceptance_criteria": [
-        "Both limits stop the run and record the reason in the summary.",
+        "Running `python3 earth.py catchment run` on a copy of the bundled study with tiny limits stops with the budget message, exits non-zero and leaves no output folder.",
         "Bundled network studies are unaffected by the defaults.",
-        "Inspect accepts a budget-stopped bundle and shows the stop."
+        "Both limits are covered by tests."
       ],
       "allowed_paths": [
         "src/earth_rehearsal/network_study.py",
         "src/earth_rehearsal/network_numerical.py",
-        "src/earth_rehearsal/network_report.py",
+        "src/earth_rehearsal/network_cli.py",
         "tests/test_network.py"
       ],
       "required_commands": [
@@ -1431,6 +1448,45 @@
       "status": "open"
     },
     {
+      "id": "ER-705",
+      "wave": "R7",
+      "title": "Keep a budget-stopped catchment study as inspectable evidence",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "A study that stopped on its budget is still a result: it shows the question needed more than the declared limit. Keeping that stop as a sealed, inspectable record, instead of nothing, means stopped runs are counted and never silently dropped.",
+      "instructions": [
+        "Let `network_bundle.py` write a stopped-run bundle that holds the study, the budget, the step and time reached, and the outcome `NOT_RUN_BUDGET`, without the success-only artifacts.",
+        "Teach `catchment inspect` to verify a stopped-run bundle and refuse one that claims success artifacts it does not contain.",
+        "Show the stop in the report with the limit that was reached."
+      ],
+      "acceptance_criteria": [
+        "A run stopped through the normal `catchment run` command writes a stopped-run bundle that `catchment inspect` accepts and whose report shows the stop.",
+        "A forged stopped-run bundle that adds a success summary is rejected.",
+        "Successful runs are unchanged."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/network_bundle.py",
+        "src/earth_rehearsal/network_cli.py",
+        "src/earth_rehearsal/network_report.py",
+        "src/earth_rehearsal/network_evaluator.py",
+        "tests/test_network.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-704"
+      ],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
       "id": "ER-801",
       "wave": "R8",
       "title": "Package a v1.0 release candidate with the real-river and custody studies",
@@ -1439,11 +1495,11 @@
       "goal": "A release is what outsiders actually download. Packaging the observed and temporal-custody studies with their verification scripts, and checking the package itself, is the last step before anyone outside can reproduce v1.0.",
       "instructions": [
         "Extend `tools/package_release.py` and `tools/verify_package.py` to include the temporal-custody scenario, CLI and documentation alongside the observed study.",
-        "The verifier runs `doctor`, the observed study and the custody study from the unpacked package in a temporary folder and compares manifests.",
+        "The verifier runs `doctor`, the observed study and the custody study from the unpacked package in a temporary folder, compares each study's scientific artifacts byte for byte with the packaged expected results, and verifies each run's provenance record and manifest separately.",
         "Keep the existing secret and local-path rejection rules."
       ],
       "acceptance_criteria": [
-        "`python3 tools/package_release.py` builds a candidate and `python3 tools/verify_package.py` passes on it.",
+        "`python3 tools/package_release.py --out <tmp>/rc.tar.gz` builds a candidate and `python3 tools/verify_package.py <tmp>/rc.tar.gz --out <tmp>/verify` passes on it.",
         "The package contains no home-directory paths or credentials (existing check).",
         "Release notes draft lists exactly what changed since v0.5."
       ],
@@ -1459,7 +1515,7 @@
         "python3 tools/render_plan.py --check"
       ],
       "depends_on": [
-        "ER-403",
+        "ER-404",
         "ER-101"
       ],
       "ladders_to": [
@@ -1532,7 +1588,7 @@
         "python3 tools/render_plan.py --check"
       ],
       "depends_on": [
-        "ER-404"
+        "ER-403"
       ],
       "ladders_to": [
         "G4",

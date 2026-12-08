@@ -14,7 +14,7 @@ Before a city spends millions on a stormwater tunnel, a sewer upgrade or street 
 
 **Who it is for.** Hydrologists and environmental scientists who want results others can check; engineers at cities and water utilities who want to know whether their models hold up; and reviewers, journalists and residents who would rather verify a claim than trust it.
 
-**What works today.** You can run a study of four years of real daily river flow on the Potomac, with every missing or estimated day disclosed instead of filled in. You can also run synthetic test catchments in which the software proves that water and pollutant mass balance exactly, compares interventions side by side, and checks that the answer does not change when the grid gets finer. Every result comes as a sealed folder that anyone can re-open, check and re-run.
+**What works today.** You can run a study of four years of real daily river flow on the Potomac, with every missing or estimated day disclosed instead of filled in. You can also run synthetic test catchments in which the software reports water and pollutant mass-balance residuals and checks them against declared tolerances, compares interventions side by side, and compares the answers on coarser and finer grids. Every result comes as a sealed folder that anyone can re-open, check and re-run.
 
 **What does not exist yet.** Capture devices that fill up and get emptied over time, a guided workflow for people who do not write Python, records from more rivers and agencies, connections to the standard drainage and water-network simulators, heat and climate studies, and published case studies of real decisions. This roadmap is how we get there.
 
@@ -32,7 +32,7 @@ Each wave lasts one to two weeks and ends with something a user can do that they
 
 ## The next 12 months
 
-**By March 2027: an auditable rehearsal you can run without writing Python.** Today you need to read code to set up anything beyond the bundled examples. By the end of the quarter you can pick a real river record, set up and run a study from the command line, follow captured material to its last stop, open an offline report on any laptop, and hand the folder to someone else who gets the same bytes on Linux, macOS or Windows.
+**By March 2027: an auditable rehearsal you can run without writing Python.** Today you need to read code to set up anything beyond the bundled examples. By the end of the quarter you can pick a real river record, set up and run a study from the command line, follow captured material to its last stop, open an offline report on any laptop, and hand the folder to someone else who gets the same results, checked file by file, on Linux, macOS or Windows.
 
 **By June 2027: check your own drainage or water-network model.** Today the workbench only runs its own models. By June an engineer can run an existing SWMM stormwater model or EPANET water-network model through Earth Rehearsal, in a locked-down sandbox, and get an independent check of whether it conserves water, where captured pollution ends up, and whether the ranking of options survives a wetter storm or a finer time step.
 
