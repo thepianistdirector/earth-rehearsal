@@ -621,7 +621,7 @@
         "Use the shared path check from ER-103 if it has landed, otherwise keep paths relative and forward-slash only."
       ],
       "acceptance_criteria": [
-        "Two runs of the same study produce byte-identical scientific artifacts (ledgers, tables, balances, summary); only the provenance record differs, and each run's manifest verifies on its own.",
+        "Two runs of the same study produce byte-identical scientific artifacts (ledgers, tables, balances, summary), compared file by file; the provenance record and the manifest that hashes it may differ between runs and are verified independently for each run.",
         "Writing into an existing folder fails without touching its contents.",
         "Every file listed in the manifest exists and its hash matches."
       ],
@@ -1424,7 +1424,7 @@
         "Leave no partial output folder."
       ],
       "acceptance_criteria": [
-        "Running `python3 earth.py catchment run` on a copy of the bundled study with tiny limits stops with the budget message, exits non-zero and leaves no output folder.",
+        "Running `python3 earth.py catchment run` on a copy of the bundled study with tiny limits stops with the budget message, exits non-zero, and leaves no partial output and no success artifacts (no success summary, result tables or success report).",
         "Bundled network studies are unaffected by the defaults.",
         "Both limits are covered by tests."
       ],
