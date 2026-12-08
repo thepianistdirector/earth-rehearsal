@@ -10,7 +10,7 @@ Updated: 2026-12-08.
 ## Active Launch-Readiness & Roadmap Milestones
 
 - **Owner direction locked (2026-12-08):** 12-month north star set to an open, falsifiable multi-domain scientific platform with sandboxed adapters to external simulators (SWMM, EPANET, climate, urban cooling); first users are environmental data scientists, hydrologists/researchers, and Python devs focused on reproducibility; v1.0 proves the full `v0.7` -> `v1.0` arc.
-- **T1 (CI, `review-bound`, `AGENTS.md`, `LICENSE`):** Open as PR #11 (`ubuntu-latest` CI, `review-bound` gate, `AGENTS.md`, leading-whitespace stripped from `LICENSE`).
+- **T1 (CI, `review-bound`, `AGENTS.md`, `LICENSE`):** Merged via PR #11 (`e4dc9ed` — `ubuntu-latest` CI, `review-bound` gate, `AGENTS.md`, leading-whitespace stripped from `LICENSE`, AGPL-3.0 verified).
 - **T2 (Contributor-ready launch docs & Tanduna quests):** Updating `ROADMAP.md` (via `tools/render_plan.py`), `README.md`, `CONTRIBUTING.md`, `PROGRESS.md`, `BLOCKERS.md`, and `tanduna/quests.json` (10 quests `ER-Q01`–`ER-Q10` laddering from `v0.7` through Q2–Q3 SWMM/EPANET/climate contracts), plus matching GitHub `quest` issues.
 
 ## What Contributors Can Pick Up Now
