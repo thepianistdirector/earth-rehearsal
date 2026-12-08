@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "project": "earth-rehearsal",
+  "repo": "https://github.com/thepianistdirector/earth-rehearsal",
+  "tanduna_url": "https://tanduna.com",
+  "license": "AGPL-3.0-only",
+  "quests": [
+    {
+      "id": "ER-Q01",
+      "title": "Add intermittent capture-overflow negative control to catchment CLI",
+      "objective": "Expose a dedicated negative control (`--kind overflow-custody`) that proves unlogged overflow past a saturated capture unit is caught and rejected by the independent network evaluator, laddering directly into v0.7 temporal custody controls.",
+      "acceptance_criteria": [
+        "Running `python3 earth.py catchment negative-control --kind overflow-custody --out <path>` prints `EXPECTED_REJECTION` and writes a JSON rejection artifact with the violated custody invariant.",
+        "The independent evaluator rejects a forged bundle where overflow mass above capture capacity is omitted from downstream or unknown custody.",
+        "Unit tests fail before the change and pass under `python3 -I -m unittest discover -s tests -v`."
+      ],
+      "scope_paths": [
+        "src/earth_rehearsal/network_cli.py",
+        "src/earth_rehearsal/network_evaluator.py",
+        "tests/test_network.py"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR adding the `overflow-custody` negative control and falsifier unit tests with zero third-party dependencies.",
+      "difficulty": "easy",
+      "milestone": "v0.7 (Q1)",
+      "roadmap_wave": "W10",
+      "labels": ["quest", "good first issue"]
+    },
+    {
+      "id": "ER-Q02",
+      "title": "Implement scheduled capture service-interval clearing and terminal custody transfer",
+      "objective": "Extend the finite-capacity capture model for v0.7 so capture units can undergo scheduled intermittent servicing that transfers stored mass to an explicit terminal custody stock (never silent disposal credit) while conserving local and global mass across timestep refinement.",
+      "acceptance_criteria": [
+        "Scenario schema accepts an explicit service schedule (timestamps and fraction cleared) and rejects non-monotonic, out-of-range, or unlabelled destinations.",
+        "Independent numerical and evaluator ledgers verify mass conservation across every service event and across timestep refinement.",
+        "Reverting the custody transfer check causes a new falsifier test to fail."
+      ],
+      "scope_paths": [
+        "src/earth_rehearsal/network_study.py",
+        "src/earth_rehearsal/network_numerical.py",
+        "src/earth_rehearsal/network_evaluator.py",
+        "tests/test_network.py"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR implementing scheduled servicing, explicit custody ledger transfers, and timestep-refinement falsifier tests.",
+      "difficulty": "medium",
+      "milestone": "v0.7 (Q1)",
+      "roadmap_wave": "W09",
+      "labels": ["quest"]
+    },
+    {
+      "id": "ER-Q03",
+      "title": "Add guided `earth.py quickstart` CLI workflow with plain-language recovery hints",
+      "objective": "Give newcomers and researchers a zero-friction v0.8 entry command (`python3 earth.py quickstart --out <dir>`) that runs a starter study, inspects the resulting evidence bundle, prints the exact HTML report path, and emits actionable recovery instructions if the output directory already exists.",
+      "acceptance_criteria": [
+        "`python3 earth.py quickstart --out runs/demo` executes a bundled study, runs offline inspection, and exits 0 with a summary pointing to `report.html`.",
+        "Re-running against an existing output directory exits non-zero without overwriting prior evidence and prints a concrete fresh-directory recovery command.",
+        "CLI tests cover both first-run success and collision recovery without touching real user directories."
+      ],
+      "scope_paths": [
+        "earth.py",
+        "src/earth_rehearsal/cli.py",
+        "tests/test_study.py"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR adding the `quickstart` subcommand, collision-safe recovery messages, and CLI integration tests.",
+      "difficulty": "easy",
+      "milestone": "v0.8 (Q1)",
+      "roadmap_wave": "W26",
+      "labels": ["quest", "good first issue"]
+    },
+    {
+      "id": "ER-Q04",
+      "title": "Add accessible evidence-tier badges and print stylesheet to offline HTML reports",
+      "objective": "Make synthetic versus observed boundaries impossible to misread in v0.8 offline HTML reports by rendering high-contrast, keyboard-focusable evidence-tier badges (`A0_KNOWN_ANSWER` vs `OBSERVED_DESCRIPTIVE`) and a clean `@media print` layout with zero external assets.",
+      "acceptance_criteria": [
+        "Generated HTML reports from both synthetic (`report.py`, `network_report.py`) and observed (`observed_report.py`) workflows include a semantic evidence-tier badge with explicit scope warning text.",
+        "Reports remain 100% offline (no remote fonts, scripts, or stylesheets) and include `@media print` rules that keep comparison tables legible.",
+        "Report unit tests verify badge text, HTML escaping, and absence of external URLs."
+      ],
+      "scope_paths": [
+        "src/earth_rehearsal/report.py",
+        "src/earth_rehearsal/network_report.py",
+        "src/earth_rehearsal/observed_report.py",
+        "tests/test_report.py"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR updating offline HTML report templates and tests with accessible evidence-tier badges and print CSS.",
+      "difficulty": "easy",
+      "milestone": "v0.8 (Q1)",
+      "roadmap_wave": "W24",
+      "labels": ["quest", "good first issue"]
+    },
+    {
+      "id": "ER-Q05",
+      "title": "Add a second pinned public USGS river-discharge benchmark snapshot",
+      "objective": "Expand v0.9 observed-data coverage beyond Potomac (USGS-01646500) by adding a second pinned public-domain USGS daily-discharge benchmark (e.g., Colorado or Mississippi River, 2021–2024) with raw bytes, attribution, missing/estimated coverage audit, and reproduction test.",
+      "acceptance_criteria": [
+        "New pinned snapshot under `scenarios/observations/` includes raw USGS JSON bytes, explicit US Government public-domain attribution, parameter `00060`, statistic `00003`, and full calendar denominator accounting.",
+        "`python3 earth.py observations run --scenario <new-id> --out <dir>` and `inspect`/`reproduce` pass offline with independent decimal arithmetic verification.",
+        "Observed tests verify the new benchmark and reject mutated raw bytes or mismatched site/unit metadata."
+      ],
+      "scope_paths": [
+        "scenarios/observations/",
+        "src/earth_rehearsal/observed_data.py",
+        "src/earth_rehearsal/observed_cli.py",
+        "tests/test_observed.py"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR adding a second reproducible USGS daily-discharge benchmark, documentation, and falsifier tests.",
+      "difficulty": "medium",
+      "milestone": "v0.9 (Q1)",
+      "roadmap_wave": "W07",
+      "labels": ["quest"]
+    },
+    {
+      "id": "ER-Q06",
+      "title": "Enforce explicit campaign wall-clock and step budgets with retained partial-failure manifests",
+      "objective": "Harden v0.9 batch execution so sensitivity campaigns enforce configurable wall-clock and step ceilings, stop cleanly when exceeded, and retain every unrun or interrupted case in the denominator (`NOT_RUN_BUDGET`) without hiding failures.",
+      "acceptance_criteria": [
+        "`campaign run` accepts an explicit budget flag (e.g. `--max-total-steps` or `--max-wall-seconds`) and records budget exhaustion explicitly in `summary.json` and `report.html`.",
+        "Unrun cases remain visible in `counts['NOT_RUN_BUDGET']` and cannot be silently dropped from denominators.",
+        "Protocol tests verify both budget enforcement and forged-denominator rejection."
+      ],
+      "scope_paths": [
+        "src/earth_rehearsal/campaign.py",
+        "src/earth_rehearsal/protocol_cli.py",
+        "tests/test_protocols.py"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR adding bounded campaign execution controls and denominator-integrity tests.",
+      "difficulty": "medium",
+      "milestone": "v0.9 (Q1)",
+      "roadmap_wave": "W25",
+      "labels": ["quest"]
+    },
+    {
+      "id": "ER-Q07",
+      "title": "Design and implement the typed External Simulator Adapter Contract in stdlib Python",
+      "objective": "Lay the Q2 foundation for Earth Rehearsal's multi-domain platform by defining a pure-stdlib typed `AdapterSpec` contract declaring simulator identity, domain physics boundary, SI units, spatial/temporal support, conservation/custody hooks, and explicit isolation policy.",
+      "acceptance_criteria": [
+        "New stdlib module defines `AdapterSpec`, `AdapterBoundary`, and `AdapterValidationError` and rejects missing units, undeclared omitted pathways, or `network_policy != 'none'` without explicit admission.",
+        "A design decision record under `docs/decisions/` specifies how SWMM, EPANET, climate, and urban-cooling adapters plug into the contract while keeping the core CLI zero-dependency.",
+        "Unit tests cover valid specs and negative probes for missing provenance, unit mismatch, and forbidden execution authority."
+      ],
+      "scope_paths": [
+        "src/earth_rehearsal/",
+        "docs/decisions/",
+        "tests/"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR introducing the pure-stdlib External Simulator Adapter Contract, decision doc, and negative-probe tests.",
+      "difficulty": "medium",
+      "milestone": "v1.1 (Q2)",
+      "roadmap_wave": "W15",
+      "labels": ["quest"]
+    },
+    {
+      "id": "ER-Q08",
+      "title": "Build an offline SWMM urban-drainage report parser and mass-balance custody falsifier",
+      "objective": "Start the Q2 SWMM adapter (`W15`) safely without requiring a live binary by parsing pinned synthetic SWMM `.rpt` runoff and flow-routing continuity tables into Earth Rehearsal's independent domain conservation ledger.",
+      "acceptance_criteria": [
+        "Pure-stdlib parser reads a pinned synthetic SWMM `.rpt` fixture, extracts inflow, outflow, storage change, and continuity error in SI units, and records full raw-byte provenance.",
+        "Independent evaluator flags and rejects continuity errors exceeding declared bounds or missing outfall custody destinations.",
+        "Unit tests include a tampered `.rpt` continuity falsifier and run completely offline without SWMM installed."
+      ],
+      "scope_paths": [
+        "src/earth_rehearsal/",
+        "scenarios/",
+        "tests/"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR adding an offline SWMM `.rpt` ingestion parser, synthetic fixture, and conservation/custody falsifier tests.",
+      "difficulty": "hard",
+      "milestone": "v1.1 (Q2)",
+      "roadmap_wave": "W15",
+      "labels": ["quest"]
+    },
+    {
+      "id": "ER-Q09",
+      "title": "Build an offline EPANET pressurized-water boundary adapter and claim-separation check",
+      "objective": "Start the Q2 EPANET adapter (`W16`) by ingesting a pinned synthetic pressurized-network summary into typed hydraulic/quality contracts that reject conflating pressurized distribution results with free-surface drainage claims.",
+      "acceptance_criteria": [
+        "Pure-stdlib EPANET boundary module validates pressurized-flow units, node/link continuity, and explicit domain claim labels (`PRESSURIZED_WATER_NETWORK`).",
+        "Cross-domain transfer check rejects mixing incompatible spatial/temporal supports or unguarded drainage-to-pressurized substitutions.",
+        "Unit tests verify valid ingestion and negative controls for unit/domain conflation offline without EPANET installed."
+      ],
+      "scope_paths": [
+        "src/earth_rehearsal/",
+        "scenarios/",
+        "tests/"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR adding the offline EPANET pressurized-water contract, synthetic fixture, and claim-separation tests.",
+      "difficulty": "hard",
+      "milestone": "v1.2 (Q2)",
+      "roadmap_wave": "W16",
+      "labels": ["quest"]
+    },
+    {
+      "id": "ER-Q10",
+      "title": "Define climate and urban-cooling provenance input schema with energy-boundary checks",
+      "objective": "Build the Q3 entry contract (`W18`/`W19`) for ingesting versioned public meteorology/climate series and urban-cooling energy boundaries with explicit missing-value accounting, zero silent interpolation, and explicit withholding of unmodeled health claims.",
+      "acceptance_criteria": [
+        "Schema validator requires dataset version, source attribution, SI energy/temperature units, explicit spatial/temporal support, and separate accounting for missing intervals.",
+        "Evaluator rejects inputs that silently interpolate missing timestamps or assert health-effect claims without an independently reviewed exposure model.",
+        "Unit tests cover valid synthetic meteorological fixtures and negative controls for hidden gaps and forbidden health claims."
+      ],
+      "scope_paths": [
+        "src/earth_rehearsal/",
+        "docs/benchmarks/",
+        "tests/"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR adding the climate/urban-cooling provenance validator, benchmark contract doc, and falsifier tests.",
+      "difficulty": "medium",
+      "milestone": "v1.4 (Q3)",
+      "roadmap_wave": "W18",
+      "labels": ["quest"]
+    }
+  ]
+}
