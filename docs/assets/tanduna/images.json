@@ -1,0 +1,6 @@
+[
+  {"file": "cover.png", "altText": "Illustrated cutaway of a riverside city: rain falls on green roofs, teal ribbons trace water through pipes and an underground storage tank into the river.", "cover": true},
+  {"file": "diagram-balance.jpg", "altText": "Cross-section of a hillside catchment: rain runs into three connected tanks, one with a filter holding particles, then to a river, while a level balance scale shows inflow equals outflow plus storage."},
+  {"file": "scene-gauge.jpg", "altText": "A misty riverbank at dawn with a small stream-gauging hut, a striped staff gauge in the water, and a laptop showing abstract flow charts on a wooden table."},
+  {"file": "interface-report.jpg", "altText": "A laptop showing an illustrative offline report: a river flow curve, stacked bars comparing two options, a coloured catchment map and two evidence badges, with placeholder bars instead of text."}
+]
