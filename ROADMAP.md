@@ -35,7 +35,7 @@ These are deliberately aggressive planning targets, not promises. Each one is me
 - External simulators run behind real isolation (separate process, pinned binary hash, no network, bounded resources), so the core stays Python 3.12+ standard library only and the test suite never needs the binaries.
 - Every admitted record has redistribution terms that allow it; anything else is refused, not mirrored.
 - Qualified human reviewers and real first-time participants show up. Agent reviews never count toward G3, G4 or G5, so Tanduna quests, the review kit and the reproduction report must make outside participation cheap.
-- The core is verified on Windows as well as Linux and macOS (today only Linux and macOS are verified).
+- The core is verified on Windows as well as Linux and macOS (today CI runs only on Linux; macOS was verified by hand for the v0.5 release and Windows has never been verified).
 
 **Permanently out of scope:** physical hardware control, field deployment or execution of interventions, and unverified real-world cleanup, disposal, ecological or health efficacy claims. External simulator adapters are explicitly **in scope** via PRs when they satisfy typed domain, provenance, custody and isolation gates. Hashes bind retained bytes; they do not prove the authenticity of an author who controls all files.
 

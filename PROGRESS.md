@@ -17,7 +17,7 @@ Updated: 2026-12-08.
 
 - **T4 (Foundation task: External Simulator Adapter Contract, quest `ER-Q07`):** stdlib `adapter_contract.py` admits SWMM, EPANET, urban-cooling and climate adapters through one typed spec (SI units, declared and omitted pathways, isolation, domain-bound claims, no destruction credit) and closes their ledgers independently; decision 0006 records how each adapter plugs in. ER-Q08–ER-Q10 now build on it.
 
-- **Tanduna publication (2026-12-08):** The 11 open quests are published as claimable tasks on [tanduna.com/projects/earth-rehearsal](https://tanduna.com/projects/earth-rehearsal) in two waves (Q1 auditable core: `ER-Q01`–`ER-Q06`, `ER-Q11`, `ER-Q12`; Q2–Q3 simulator adapters: `ER-Q08`–`ER-Q10`), pinned to `1495a28`, after a passing pre-publication review and the owner's recorded approval. `tanduna/quests.json` matches the published texts.
+- **Tanduna publication (2026-12-08):** The 11 open quests are published as claimable tasks on [tanduna.com/projects/earth-rehearsal](https://tanduna.com/projects/earth-rehearsal) in two waves (Q1 auditable core: `ER-Q01`–`ER-Q06`, `ER-Q11`, `ER-Q12`; Q2–Q3 simulator adapters: `ER-Q08`–`ER-Q10`), pinned to `1495a28`, after a passing pre-publication review and the owner's recorded approval (publication `tpub_ca5d3d2ba4e432788419d34c2205b08d`). `tanduna/quests.json` mirrors the three text changes that review asked for (ER-Q05 objective, ER-Q10 scope, ER-Q11 objective).
 
 ## What Contributors Can Pick Up Now
 
