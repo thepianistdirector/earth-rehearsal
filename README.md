@@ -1,6 +1,6 @@
 # Earth Rehearsal
 
-![Illustrated cutaway of a riverside city where teal ribbons trace rainwater through green roofs, pipes and an underground storage tank into the river](docs/assets/cover.png)
+![Illustrated cutaway of a riverside city where teal ribbons trace rainwater through green roofs, pipes and an underground storage tank into the river](docs/assets/tanduna/cover.png)
 
 Before a city spends millions on a stormwater tunnel, a sewer upgrade or street trees to cool hot neighbourhoods, someone runs a computer model to predict what it will do. Almost nobody outside that team can check the model: whether it quietly lost water along the way, filled in missing measurements, or would rank the options differently in a wetter year. **Earth Rehearsal is free, open software that lets anyone rehearse such a decision in the open first:** every kilogram of water and pollutant is accounted for, every gap in the data is shown, and the whole study can be re-run on an ordinary laptop without an internet connection.
 
