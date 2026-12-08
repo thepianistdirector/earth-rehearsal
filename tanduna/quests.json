@@ -136,7 +136,7 @@
       "test_command": "python3 -I -m unittest discover -s tests -v",
       "expected_deliverable": "PR adding a second reproducible USGS daily-discharge benchmark, documentation, and falsifier tests.",
       "difficulty": "medium",
-      "milestone": "v0.9 (Q1)",
+      "milestone": "v0.6 follow-on: observed-source admission (Q1)",
       "roadmap_wave": "W07",
       "labels": [
         "quest"
@@ -321,7 +321,7 @@
       "test_command": "python3 -I -m unittest discover -s tests -v",
       "expected_deliverable": "PR with a documented terms review of at least two providers and, where terms permit, a decision note for one station snapshot.",
       "difficulty": "easy",
-      "milestone": "v0.9 (Q1)",
+      "milestone": "v0.6 follow-on: observed-source admission (Q1)",
       "roadmap_wave": "W07",
       "ladders_to": [
         "G1",
