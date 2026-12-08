@@ -208,6 +208,40 @@ class AdapterSpecAdmissionTests(unittest.TestCase):
         raw['ledger_tolerance'] = 0.05
         self.assertRejected(raw, 'ledger_tolerance must be finite and in (0, 1e-3]')
 
+    def test_unhashable_domain_or_kind_is_rejected_not_crashed(self) -> None:
+        raw = drainage_spec()
+        raw['boundary']['domain'] = ['URBAN_DRAINAGE']
+        self.assertRejected(raw, 'boundary.domain must be one of')
+        raw = drainage_spec()
+        raw['boundary']['quantities'][0]['kind'] = ['volume']
+        self.assertRejected(raw, 'runoff_volume: kind must be one of')
+
+    def test_hostless_or_non_https_source_url_is_rejected(self) -> None:
+        for url in ('https://', 'https:///path', 'http://example.org/swmm', 'ftp://example.org'):
+            raw = drainage_spec()
+            raw['provenance']['source_url'] = url
+            with self.subTest(url=url):
+                self.assertRejected(raw, 'provenance.source_url must be an https URL with a host')
+
+    def test_repeated_or_non_string_conserved_name_is_rejected(self) -> None:
+        raw = drainage_spec()
+        raw['boundary']['conserved'] = ['runoff_volume', 'runoff_volume']
+        self.assertRejected(raw, 'boundary.conserved must not repeat a name')
+        raw = drainage_spec()
+        raw['boundary']['conserved'] = [['runoff_volume']]
+        self.assertRejected(raw, "conserved quantity ['runoff_volume'] is not declared")
+
+    def test_non_string_keys_and_unrepresentable_numbers_are_rejected_not_crashed(self) -> None:
+        raw = drainage_spec()
+        raw['isolation'][1] = 'x'
+        self.assertRejected(raw, 'isolation keys must be strings')
+        raw = subprocess_spec()
+        raw['isolation']['wall_clock_s'] = 10 ** 400
+        self.assertRejected(raw, 'isolation.wall_clock_s must be a positive finite number')
+        raw = drainage_spec()
+        raw['boundary']['temporal_support']['duration_s'] = 10 ** 400
+        self.assertRejected(raw, 'boundary.temporal_support.duration_s must be a positive finite number')
+
     def test_unknown_top_level_field_is_rejected(self) -> None:
         raw = drainage_spec()
         raw['shell_command'] = 'swmm5 model.inp'
@@ -217,11 +251,21 @@ class AdapterSpecAdmissionTests(unittest.TestCase):
         raw = drainage_spec()
         del raw['provenance']['license']
         raw['boundary']['quantities'][0]['unit'] = 'L'
+        raw['boundary']['temporal_support']['step_s'] = 172800.0
         raw['isolation']['network_policy'] = 'restricted'
-        first = self.assertRejected(raw, 'provenance.license required').errors
-        second = self.assertRejected(copy.deepcopy(raw), 'provenance.license required').errors
-        self.assertEqual(first, second)
-        self.assertGreaterEqual(len(first), 3)
+        raw['claims'].append('PRESSURIZED_WATER_CONTINUITY')
+        expected = [
+            'provenance.license required',
+            "runoff_volume: unit 'L' is not the SI unit 'm3' for volume",
+            'conserved quantity runoff_volume is not declared',
+            'boundary.temporal_support.step_s exceeds duration_s',
+            "isolation.network_policy 'restricted' requires an explicit network_admission",
+            'claim PRESSURIZED_WATER_CONTINUITY is outside domain URBAN_DRAINAGE',
+        ]
+        for _ in range(2):
+            with self.assertRaises(AdapterValidationError) as caught:
+                parse_spec(copy.deepcopy(raw))
+            self.assertEqual(caught.exception.errors, expected)
 
 
 class LedgerFalsifierTests(unittest.TestCase):
@@ -278,6 +322,39 @@ class LedgerFalsifierTests(unittest.TestCase):
         self.assertTrue(check_ledger(self.spec, ledger).closed)
 
 
+    def test_cancellation_cannot_hide_a_pathway(self) -> None:
+        ledger = balanced_ledger()
+        ledger['flows'] = {name: 0.0 for name in ledger['flows']}
+        ledger['flows'].update(node_storage=-1e20, outfall=1e20, capture_sump=1.0)
+        verdict = check_ledger(self.spec, ledger)
+        self.assertEqual(verdict.residual, -1.0)
+
+    def test_zero_available_amount_requires_an_exact_balance(self) -> None:
+        ledger = balanced_ledger()
+        ledger['flows'] = {name: 0.0 for name in ledger['flows']}
+        ledger['flows'].update(node_storage=-40.0, outfall=40.0)
+        self.assertTrue(check_ledger(self.spec, ledger).closed)
+        ledger['flows'].update(node_storage=0.0, outfall=1e-310)
+        verdict = check_ledger(self.spec, ledger)
+        self.assertFalse(verdict.closed)
+        self.assertLess(verdict.residual, 0.0)
+
+    def test_unrepresentable_amounts_and_totals_are_rejected_not_crashed(self) -> None:
+        ledger = balanced_ledger()
+        ledger['flows']['outfall'] = 10 ** 400
+        with self.assertRaisesRegex(AdapterValidationError, 'pathway outfall: amount must be a finite number'):
+            check_ledger(self.spec, ledger)
+        ledger = balanced_ledger()
+        ledger['flows'].update(outfall=1e308, evaporation=1e308)
+        with self.assertRaisesRegex(AdapterValidationError, 'not representable as finite numbers'):
+            check_ledger(self.spec, ledger)
+
+    def test_non_string_flow_keys_are_rejected(self) -> None:
+        ledger = balanced_ledger()
+        ledger['flows'][('tuple',)] = 1.0
+        with self.assertRaisesRegex(AdapterValidationError, 'ledger.flows keys must be strings'):
+            check_ledger(self.spec, ledger)
+
 class ClaimSeparationTests(unittest.TestCase):
     def test_admitted_claim_passes_and_cross_domain_claim_is_refused(self) -> None:
         spec = parse_spec(drainage_spec())
@@ -286,6 +363,8 @@ class ClaimSeparationTests(unittest.TestCase):
             admit_claim(spec, 'PRESSURIZED_WATER_CONTINUITY')
         with self.assertRaisesRegex(AdapterValidationError, 'never admitted'):
             admit_claim(spec, 'HEALTH_BENEFIT')
+        with self.assertRaisesRegex(AdapterValidationError, 'claim must be a string label'):
+            admit_claim(spec, ['URBAN_DRAINAGE_CONTINUITY'])
 
 
 if __name__ == '__main__':

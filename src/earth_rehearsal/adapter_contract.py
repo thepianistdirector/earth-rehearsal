@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 import re
+from urllib.parse import urlsplit
 from types import MappingProxyType
 from typing import Any, Mapping
 
@@ -110,18 +111,31 @@ def _text(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _finite(value: Any) -> bool:
+    """A real int or float that is representable as a finite float (never bool)."""
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except OverflowError:
+        return False
+
+
 def _positive(value: Any) -> bool:
-    return type(value) in (int, float) and math.isfinite(value) and value > 0
+    return _finite(value) and value > 0
 
 
 def _unknown(raw: Mapping, allowed: tuple[str, ...], where: str, errors: list[str]) -> None:
-    for key in sorted(set(raw) - set(allowed)):
+    for key in sorted(set(raw) - set(allowed), key=repr):
         errors.append(f'unknown field {where}{key}')
 
 
 def _mapping(raw: Any, where: str, errors: list[str]) -> dict:
     if isinstance(raw, Mapping):
-        return dict(raw)
+        if all(isinstance(key, str) for key in raw):
+            return dict(raw)
+        errors.append(f'{where} keys must be strings')
+        return {}
     errors.append(f'{where} must be an object')
     return {}
 
@@ -146,24 +160,30 @@ def parse_spec(raw: Any) -> AdapterSpec:
     for key in ('source_url', 'license', 'artifact_sha256'):
         if not _text(provenance.get(key)):
             errors.append(f'provenance.{key} required')
-    if _text(provenance.get('source_url')) and not provenance['source_url'].startswith('https://'):
-        errors.append('provenance.source_url must be an https URL')
+    if _text(provenance.get('source_url')):
+        try:
+            url = urlsplit(provenance['source_url'])
+            host = url.hostname
+        except ValueError:
+            url, host = None, None
+        if url is None or url.scheme != 'https' or not host:
+            errors.append('provenance.source_url must be an https URL with a host')
     if _text(provenance.get('artifact_sha256')) and not _SHA256.fullmatch(provenance['artifact_sha256']):
         errors.append('provenance.artifact_sha256 must be 64 lowercase hex')
 
-    boundary = _parse_boundary(_mapping(raw.get('boundary'), 'boundary', errors), errors)
+    boundary, domain = _parse_boundary(_mapping(raw.get('boundary'), 'boundary', errors), errors)
     isolation = _parse_isolation(_mapping(raw.get('isolation'), 'isolation', errors), errors)
 
     claims = raw.get('claims')
     if not isinstance(claims, list) or not claims or not all(_text(c) for c in claims):
         errors.append('claims must be a non-empty list of claim labels')
         claims = []
-    allowed = DOMAIN_CLAIMS.get(boundary.domain, frozenset()) if boundary else frozenset()
+    allowed = DOMAIN_CLAIMS.get(domain, frozenset()) if domain else frozenset()
     for claim in claims:
         if claim in NEVER_ADMITTED_CLAIMS:
             errors.append(f'claim {claim} is never admitted by an adapter')
-        elif boundary and claim not in allowed:
-            errors.append(f'claim {claim} is outside domain {boundary.domain}')
+        elif domain and claim not in allowed:
+            errors.append(f'claim {claim} is outside domain {domain}')
     if len(set(claims)) != len(claims):
         errors.append('claims must not repeat')
 
@@ -185,12 +205,13 @@ def parse_spec(raw: Any) -> AdapterSpec:
     )
 
 
-def _parse_boundary(raw: dict, errors: list[str]) -> AdapterBoundary | None:
+def _parse_boundary(raw: dict, errors: list[str]) -> tuple[AdapterBoundary | None, str | None]:
     start = len(errors)
     _unknown(raw, _BOUNDARY, 'boundary.', errors)
     domain = raw.get('domain')
-    if domain not in DOMAIN_CLAIMS:
+    if not isinstance(domain, str) or domain not in DOMAIN_CLAIMS:
         errors.append(f'boundary.domain must be one of {", ".join(sorted(DOMAIN_CLAIMS))}')
+        domain = None
 
     quantities: list[Quantity] = []
     raw_quantities = raw.get('quantities')
@@ -204,7 +225,7 @@ def _parse_boundary(raw: dict, errors: list[str]) -> AdapterBoundary | None:
             errors.append(f'boundary.quantities[{index}]: name must be a lowercase identifier')
             continue
         kind, unit = item.get('kind'), item.get('unit')
-        if kind not in SI_UNITS:
+        if not isinstance(kind, str) or kind not in SI_UNITS:
             errors.append(f'{name}: kind must be one of {", ".join(sorted(SI_UNITS))}')
         elif not _text(unit):
             errors.append(f'{name}: unit required')
@@ -221,8 +242,10 @@ def _parse_boundary(raw: dict, errors: list[str]) -> AdapterBoundary | None:
         errors.append('boundary.conserved must be a list')
         conserved = []
     for name in conserved:
-        if name not in names:
+        if not isinstance(name, str) or name not in names:
             errors.append(f'conserved quantity {name} is not declared')
+    if all(isinstance(name, str) for name in conserved) and len(set(conserved)) != len(conserved):
+        errors.append('boundary.conserved must not repeat a name')
     if domain in ('URBAN_DRAINAGE', 'PRESSURIZED_WATER_NETWORK', 'URBAN_COOLING') and not conserved:
         errors.append(f'domain {domain} must conserve at least one quantity')
 
@@ -271,12 +294,12 @@ def _parse_boundary(raw: dict, errors: list[str]) -> AdapterBoundary | None:
     for key in ('step_s', 'duration_s'):
         if not _positive(temporal.get(key)):
             errors.append(f'boundary.temporal_support.{key} must be a positive finite number')
-    if not errors[start:] and temporal['step_s'] > temporal['duration_s']:
+    if _positive(temporal.get('step_s')) and _positive(temporal.get('duration_s')) and temporal['step_s'] > temporal['duration_s']:
         errors.append('boundary.temporal_support.step_s exceeds duration_s')
 
     if errors[start:]:
-        return None
-    return AdapterBoundary(
+        return None, domain
+    boundary = AdapterBoundary(
         domain=domain,
         quantities=tuple(quantities),
         conserved=tuple(conserved),
@@ -285,6 +308,7 @@ def _parse_boundary(raw: dict, errors: list[str]) -> AdapterBoundary | None:
         spatial_support=MappingProxyType(spatial),
         temporal_support=MappingProxyType({k: float(temporal[k]) for k in ('step_s', 'duration_s')}),
     )
+    return boundary, domain
 
 
 def _parse_isolation(raw: dict, errors: list[str]) -> dict:
@@ -322,7 +346,8 @@ def check_ledger(spec: AdapterSpec, ledger: Any) -> LedgerVerdict:
     The adapter reports a non-negative amount for every declared pathway (storage
     is the signed change over the run). The residual is recomputed here as
     inflow - outflow - terminal custody - storage change and must stay within
-    the spec's tolerance relative to total inflow.
+    the spec's tolerance relative to the amount available to the boundary
+    (inflow plus storage released); with nothing available it must be exactly 0.
     """
     errors: list[str] = []
     ledger = _mapping(ledger, 'ledger', errors)
@@ -343,28 +368,38 @@ def check_ledger(spec: AdapterSpec, ledger: Any) -> LedgerVerdict:
         errors.append(f'missing declared pathway {name}')
     for name in sorted(set(flows) & set(boundary.pathways)):
         value = flows[name]
-        if type(value) not in (int, float) or not math.isfinite(value):
+        if not _finite(value):
             errors.append(f'pathway {name}: amount must be a finite number')
         elif value < 0 and boundary.pathways[name] != 'storage':
             errors.append(f'pathway {name}: amount must be non-negative')
     if errors:
         raise AdapterValidationError(errors)
 
-    def total(role: str) -> float:
-        return math.fsum(float(flows[n]) for n, r in boundary.pathways.items() if r == role)
-
-    inflow = total('inflow')
-    residual = inflow - total('outflow') - total('terminal_custody') - total('storage')
-    scale = max(inflow, 1e-300)
+    sign = {'inflow': 1.0, 'outflow': -1.0, 'terminal_custody': -1.0, 'storage': -1.0}
+    try:
+        # One exactly rounded sum over signed amounts, so no pathway is lost to
+        # cancellation between partial totals.
+        residual = math.fsum(sign[role] * float(flows[name]) for name, role in boundary.pathways.items())
+        inflow = math.fsum(float(flows[n]) for n, r in boundary.pathways.items() if r == 'inflow')
+        release = math.fsum(-float(flows[n]) for n, r in boundary.pathways.items() if r == 'storage' and flows[n] < 0)
+        scale = inflow + release
+    except OverflowError:
+        raise AdapterValidationError(['ledger totals are not representable as finite numbers']) from None
+    if not (math.isfinite(residual) and math.isfinite(scale)):
+        raise AdapterValidationError(['ledger totals are not representable as finite numbers'])
+    # Material available to the boundary is inflow plus storage released. With
+    # none available, only an exactly zero residual closes.
     closed = abs(residual) <= spec.ledger_tolerance * scale
     custody = {n: float(flows[n]) for n, r in boundary.pathways.items() if r == 'terminal_custody'}
     reason = 'closed within tolerance' if closed else (
-        f'residual {residual:.12g} {declared_unit} exceeds {spec.ledger_tolerance:g} of inflow {inflow:.12g}')
+        f'residual {residual:.12g} {declared_unit} exceeds {spec.ledger_tolerance:g} of available amount {scale:.12g}')
     return LedgerVerdict(quantity, closed, residual, scale, MappingProxyType(custody), reason)
 
 
 def admit_claim(spec: AdapterSpec, claim: str) -> str:
     """Return the claim if this adapter declared it; refuse anything else."""
+    if not isinstance(claim, str):
+        raise AdapterValidationError(['claim must be a string label'])
     if claim in NEVER_ADMITTED_CLAIMS:
         raise AdapterValidationError([f'claim {claim} is never admitted by an adapter'])
     if claim not in spec.claims:
