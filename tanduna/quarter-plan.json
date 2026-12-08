@@ -1,0 +1,453 @@
+{
+  "description": "Six-wave grouping of the 8 December 2026 to 1 March 2027 quarter, to apply in one step with Tanduna's re-plan once it ships. Quest definitions live in quarter-2026-12.json.",
+  "status": "not published: the first submission (poll prp_93cffaa56186ecfacc39a2d0458d16f6) got CHANGES_REQUESTED and froze its tasks; ER-803 was re-created as a new task with its own test path",
+  "waves": [
+    {
+      "name": "Wave 1 · Dec 8–21: Runs on every laptop; flows keep their books",
+      "dates": "2026-12-08 to 2026-12-21",
+      "quests": [
+        {
+          "quest": "ER-101",
+          "taskId": "tsk_14ff45dcdca069da67af2b27c8dcf574"
+        },
+        {
+          "quest": "ER-102",
+          "taskId": "tsk_ed666904374f6afbc427efca4b93d215"
+        },
+        {
+          "quest": "ER-103",
+          "taskId": "tsk_717f82315e5d2c6b9264abd9e704f4d4"
+        },
+        {
+          "quest": "ER-104",
+          "taskId": "tsk_1c9889f0cb1454566ecee49ca182618b"
+        },
+        {
+          "quest": "ER-105",
+          "taskId": "tsk_aff9fcae25d64909a1ae1c3f7c84219a"
+        },
+        {
+          "quest": "ER-201",
+          "taskId": "tsk_2f154d46fe9aa455c45fde34e7e61b96"
+        },
+        {
+          "quest": "ER-202",
+          "taskId": "tsk_ad352f880d238eba3d9ac1bcf6415131"
+        },
+        {
+          "quest": "ER-203",
+          "taskId": "tsk_ceb14b379900088cffd27a4afb760362"
+        },
+        {
+          "quest": "ER-204",
+          "taskId": "tsk_5ab64129cba859c0102880d980f78048"
+        }
+      ]
+    },
+    {
+      "name": "Wave 2 · Dec 22–Jan 4: Every captured kilogram has a destination",
+      "dates": "2026-12-22 to 2027-01-04",
+      "quests": [
+        {
+          "quest": "ER-301",
+          "taskId": "tsk_04b7ecb4984350b65f87c6851986cad0"
+        },
+        {
+          "quest": "ER-302",
+          "taskId": "tsk_f6032dad682ba40e086b813b83fa70ac"
+        },
+        {
+          "quest": "ER-303",
+          "taskId": "tsk_7bbbd6f1b8e18b35588692fed3e2d17d"
+        },
+        {
+          "quest": "ER-304",
+          "taskId": "tsk_f3acd36873fac04d4b214c1ba3d6ae62"
+        },
+        {
+          "quest": "ER-305",
+          "taskId": "tsk_f217857e2078d4354abfb244db26cb45"
+        },
+        {
+          "quest": "ER-306",
+          "taskId": "tsk_c56945451732010ae01d4b0bf6068779"
+        },
+        {
+          "quest": "ER-307",
+          "taskId": "tsk_f2669025b356f5458bca6b7b33ef62a2"
+        },
+        {
+          "quest": "ER-308",
+          "taskId": "tsk_5ad3be470bf48a90b57401706a32939e"
+        }
+      ]
+    },
+    {
+      "name": "Wave 3 · Jan 5–18: Evidence you can open, attack and rerun",
+      "dates": "2027-01-05 to 2027-01-18",
+      "quests": [
+        {
+          "quest": "ER-401",
+          "taskId": "tsk_f4f53f28afe40d516f4258fcbd7bd05a"
+        },
+        {
+          "quest": "ER-402",
+          "taskId": "tsk_d29a2f967277f23d59000168d049700f"
+        },
+        {
+          "quest": "ER-403",
+          "taskId": "tsk_506eec86e09b11e205c650f3287b8560"
+        },
+        {
+          "quest": "ER-404",
+          "taskId": "tsk_e569d6b5e70de8d6282016445cbc59a1"
+        },
+        {
+          "quest": "ER-405",
+          "taskId": "tsk_8e56bae106848dbd984eb77e05d86348"
+        },
+        {
+          "quest": "ER-406",
+          "taskId": "tsk_25cc92545a0f41ad40c4d7efab6b0bc6"
+        },
+        {
+          "quest": "ER-407",
+          "taskId": "tsk_13172be3ee052c75ec681b40ac3f9094"
+        },
+        {
+          "quest": "ER-408",
+          "taskId": "tsk_a3d7271a77805ea0ef6d910e7a35887d"
+        }
+      ]
+    },
+    {
+      "name": "Wave 4 · Jan 19–Feb 1: A full study without writing Python",
+      "dates": "2027-01-19 to 2027-02-01",
+      "quests": [
+        {
+          "quest": "ER-501",
+          "taskId": "tsk_6c3d3b9db4a98bc1609c872d226a8344"
+        },
+        {
+          "quest": "ER-502",
+          "taskId": "tsk_33576c86889aa44b0ccb30204aa98452"
+        },
+        {
+          "quest": "ER-503",
+          "taskId": "tsk_dbe3610e7e9b3b0d3a5dba8b11fcbaf1"
+        },
+        {
+          "quest": "ER-504",
+          "taskId": "tsk_ee23c59a23ce6dc718693f3f04654249"
+        },
+        {
+          "quest": "ER-505",
+          "taskId": "tsk_8b0ee6499462a29f41374c742890e2b0"
+        },
+        {
+          "quest": "ER-506",
+          "taskId": "tsk_7ee5d311fdfb4245d10ee1d50f7341ef"
+        },
+        {
+          "quest": "ER-507",
+          "taskId": "tsk_e51c7a87c1f8717e5809bcc2f3b6c8cb"
+        },
+        {
+          "quest": "ER-508",
+          "taskId": "tsk_ea6fa8eb474f2df7df73d7fd527d014d"
+        }
+      ]
+    },
+    {
+      "name": "Wave 5 · Feb 2–15: More rivers; long batches stop safely",
+      "dates": "2027-02-02 to 2027-02-15",
+      "quests": [
+        {
+          "quest": "ER-601",
+          "taskId": "tsk_fb11ba1a7e1641cb7f2c348c568e2bf3"
+        },
+        {
+          "quest": "ER-602",
+          "taskId": "tsk_b32a3b91131d29f45ece772bbe7f7f5f"
+        },
+        {
+          "quest": "ER-603",
+          "taskId": "tsk_c190ba6865e9eff25f6d15861c7ec62f"
+        },
+        {
+          "quest": "ER-604",
+          "taskId": "tsk_a28465e9aab7401a11c5c875c7f922d1"
+        },
+        {
+          "quest": "ER-605",
+          "taskId": "tsk_965c34ceadc4e9a182576bd38cd4ec7b"
+        },
+        {
+          "quest": "ER-606",
+          "taskId": "tsk_4bde16bb45d24e7843b53e35f3e7ddc3"
+        },
+        {
+          "quest": "ER-701",
+          "taskId": "tsk_143e1b628d1ae2fc75bfed63db03f5a1"
+        },
+        {
+          "quest": "ER-702",
+          "taskId": "tsk_83591893c59e65dd858f198eb7490018"
+        },
+        {
+          "quest": "ER-703",
+          "taskId": "tsk_8411baf57c7221798c62a33b3298eb9a"
+        },
+        {
+          "quest": "ER-704",
+          "taskId": "tsk_1daacc8906b3038621287c05d6ab5bf6"
+        },
+        {
+          "quest": "ER-705",
+          "taskId": "tsk_c3d76c37cede1544fc9dec8eb7a84da1"
+        }
+      ]
+    },
+    {
+      "name": "Wave 6 · Feb 16–Mar 1: A v1.0 candidate anyone can verify",
+      "dates": "2027-02-16 to 2027-03-01",
+      "quests": [
+        {
+          "quest": "ER-801",
+          "taskId": "tsk_5935165eaf1c2a7aaf0eb8a90d36956c"
+        },
+        {
+          "quest": "ER-802",
+          "taskId": "tsk_311edaea62a159c7f662f96e73d23226"
+        },
+        {
+          "quest": "ER-803",
+          "taskId": "tsk_6c823e6c1b607b209faa5296e3287cee"
+        },
+        {
+          "quest": "ER-804",
+          "taskId": "tsk_efb79a44132b939879be3d37030fb0c6"
+        },
+        {
+          "quest": "ER-805",
+          "taskId": "tsk_10e3f0f4c680a774508e5d67adbe5b4f"
+        },
+        {
+          "quest": "ER-806",
+          "taskId": "tsk_747aa8df116f6c2581306d02fe57215b"
+        },
+        {
+          "quest": "ER-807",
+          "taskId": "tsk_cfdde6fb547ce9cab8455a34c09e499b"
+        },
+        {
+          "quest": "ER-808",
+          "taskId": "tsk_72d3ad87979f17051bf24e03d5c42f9a"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "quest": "ER-104",
+      "dependsOn": [
+        "ER-101"
+      ]
+    },
+    {
+      "quest": "ER-203",
+      "dependsOn": [
+        "ER-201"
+      ]
+    },
+    {
+      "quest": "ER-204",
+      "dependsOn": [
+        "ER-201",
+        "ER-203"
+      ]
+    },
+    {
+      "quest": "ER-301",
+      "dependsOn": [
+        "ER-203"
+      ]
+    },
+    {
+      "quest": "ER-302",
+      "dependsOn": [
+        "ER-301"
+      ]
+    },
+    {
+      "quest": "ER-303",
+      "dependsOn": [
+        "ER-203",
+        "ER-302",
+        "ER-204"
+      ]
+    },
+    {
+      "quest": "ER-304",
+      "dependsOn": [
+        "ER-303"
+      ]
+    },
+    {
+      "quest": "ER-305",
+      "dependsOn": [
+        "ER-303",
+        "ER-202"
+      ]
+    },
+    {
+      "quest": "ER-306",
+      "dependsOn": [
+        "ER-301"
+      ]
+    },
+    {
+      "quest": "ER-307",
+      "dependsOn": [
+        "ER-303"
+      ]
+    },
+    {
+      "quest": "ER-401",
+      "dependsOn": [
+        "ER-303",
+        "ER-204",
+        "ER-305"
+      ]
+    },
+    {
+      "quest": "ER-402",
+      "dependsOn": [
+        "ER-401"
+      ]
+    },
+    {
+      "quest": "ER-403",
+      "dependsOn": [
+        "ER-401"
+      ]
+    },
+    {
+      "quest": "ER-404",
+      "dependsOn": [
+        "ER-402",
+        "ER-403"
+      ]
+    },
+    {
+      "quest": "ER-405",
+      "dependsOn": [
+        "ER-404"
+      ]
+    },
+    {
+      "quest": "ER-408",
+      "dependsOn": [
+        "ER-404"
+      ]
+    },
+    {
+      "quest": "ER-502",
+      "dependsOn": [
+        "ER-201"
+      ]
+    },
+    {
+      "quest": "ER-503",
+      "dependsOn": [
+        "ER-401"
+      ]
+    },
+    {
+      "quest": "ER-505",
+      "dependsOn": [
+        "ER-504"
+      ]
+    },
+    {
+      "quest": "ER-507",
+      "dependsOn": [
+        "ER-506"
+      ]
+    },
+    {
+      "quest": "ER-508",
+      "dependsOn": [
+        "ER-501",
+        "ER-101"
+      ]
+    },
+    {
+      "quest": "ER-602",
+      "dependsOn": [
+        "ER-601"
+      ]
+    },
+    {
+      "quest": "ER-603",
+      "dependsOn": [
+        "ER-601"
+      ]
+    },
+    {
+      "quest": "ER-604",
+      "dependsOn": [
+        "ER-601"
+      ]
+    },
+    {
+      "quest": "ER-605",
+      "dependsOn": [
+        "ER-601"
+      ]
+    },
+    {
+      "quest": "ER-606",
+      "dependsOn": [
+        "ER-601"
+      ]
+    },
+    {
+      "quest": "ER-702",
+      "dependsOn": [
+        "ER-701"
+      ]
+    },
+    {
+      "quest": "ER-705",
+      "dependsOn": [
+        "ER-704"
+      ]
+    },
+    {
+      "quest": "ER-801",
+      "dependsOn": [
+        "ER-404",
+        "ER-101"
+      ]
+    },
+    {
+      "quest": "ER-802",
+      "dependsOn": [
+        "ER-105"
+      ]
+    },
+    {
+      "quest": "ER-803",
+      "dependsOn": [
+        "ER-403"
+      ]
+    },
+    {
+      "quest": "ER-807",
+      "dependsOn": [
+        "ER-803"
+      ]
+    }
+  ]
+}
