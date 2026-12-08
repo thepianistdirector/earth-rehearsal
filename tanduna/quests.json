@@ -31,7 +31,8 @@
       "ladders_to": [
         "G4",
         "G6"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q02",
@@ -58,7 +59,8 @@
       ],
       "ladders_to": [
         "G4"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q03",
@@ -86,7 +88,8 @@
       "ladders_to": [
         "G3",
         "G6"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q04",
@@ -116,7 +119,8 @@
         "G3",
         "G4",
         "G6"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q05",
@@ -143,7 +147,8 @@
       ],
       "ladders_to": [
         "G1"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q06",
@@ -169,7 +174,8 @@
       ],
       "ladders_to": [
         "G5"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q07",
@@ -186,7 +192,7 @@
         "tests/"
       ],
       "test_command": "python3 -I -m unittest discover -s tests -v",
-      "expected_deliverable": "PR introducing the pure-stdlib External Simulator Adapter Contract, decision doc, and negative-probe tests.",
+      "expected_deliverable": "PR introducing the pure-stdlib External Simulator Adapter Contract, decision doc, and negative-probe tests. Delivered by the maintainers as the foundation task: `src/earth_rehearsal/adapter_contract.py`, `docs/decisions/0006-external-adapter-contract.md`, `tests/test_adapter_contract.py`.",
       "difficulty": "medium",
       "milestone": "v1.1 (Q2)",
       "roadmap_wave": "W15",
@@ -195,13 +201,15 @@
       ],
       "ladders_to": [
         "G2"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "ER-Q08",
       "title": "Build an offline SWMM urban-drainage report parser and mass-balance custody falsifier",
       "objective": "Start the Q2 SWMM adapter (`W15`) safely without requiring a live binary by parsing pinned synthetic SWMM `.rpt` runoff and flow-routing continuity tables into Earth Rehearsal's independent domain conservation ledger.",
       "acceptance_criteria": [
+        "The adapter declares an `AdapterSpec` admitted by `earth_rehearsal.adapter_contract.parse_spec`, closes its conserved ledgers through `check_ledger`, and makes claims only through `admit_claim` (see `docs/decisions/0006-external-adapter-contract.md`).",
         "Pure-stdlib parser reads a pinned synthetic SWMM `.rpt` fixture, extracts inflow, outflow, storage change, and continuity error in SI units, and records full raw-byte provenance.",
         "Independent evaluator flags and rejects continuity errors exceeding declared bounds or missing outfall custody destinations.",
         "Unit tests include a tampered `.rpt` continuity falsifier and run completely offline without SWMM installed."
@@ -222,13 +230,15 @@
       "ladders_to": [
         "G2",
         "G4"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q09",
       "title": "Build an offline EPANET pressurized-water boundary adapter and claim-separation check",
       "objective": "Start the Q2 EPANET adapter (`W16`) by ingesting a pinned synthetic pressurized-network summary into typed hydraulic/quality contracts that reject conflating pressurized distribution results with free-surface drainage claims.",
       "acceptance_criteria": [
+        "The adapter declares an `AdapterSpec` admitted by `earth_rehearsal.adapter_contract.parse_spec`, closes its conserved ledgers through `check_ledger`, and makes claims only through `admit_claim` (see `docs/decisions/0006-external-adapter-contract.md`).",
         "Pure-stdlib EPANET boundary module validates pressurized-flow units, node/link continuity, and explicit domain claim labels (`PRESSURIZED_WATER_NETWORK`).",
         "Cross-domain transfer check rejects mixing incompatible spatial/temporal supports or unguarded drainage-to-pressurized substitutions.",
         "Unit tests verify valid ingestion and negative controls for unit/domain conflation offline without EPANET installed."
@@ -249,13 +259,15 @@
       "ladders_to": [
         "G2",
         "G4"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q10",
       "title": "Define climate and urban-cooling provenance input schema with energy-boundary checks",
       "objective": "Build the Q3 entry contract (`W18`/`W19`) for ingesting versioned public meteorology/climate series and urban-cooling energy boundaries with explicit missing-value accounting, zero silent interpolation, and explicit withholding of unmodeled health claims.",
       "acceptance_criteria": [
+        "The adapter declares an `AdapterSpec` admitted by `earth_rehearsal.adapter_contract.parse_spec`, closes its conserved ledgers through `check_ledger`, and makes claims only through `admit_claim` (see `docs/decisions/0006-external-adapter-contract.md`).",
         "Schema validator requires dataset version, source attribution, SI energy/temperature units, explicit spatial/temporal support, and separate accounting for missing intervals.",
         "Evaluator rejects inputs that silently interpolate missing timestamps or assert health-effect claims without an independently reviewed exposure model.",
         "Unit tests cover valid synthetic meteorological fixtures and negative controls for hidden gaps and forbidden health claims."
@@ -275,7 +287,8 @@
       ],
       "ladders_to": [
         "G2"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q11",
@@ -303,7 +316,8 @@
       ],
       "labels": [
         "quest"
-      ]
+      ],
+      "status": "open"
     },
     {
       "id": "ER-Q12",
@@ -330,7 +344,8 @@
       "labels": [
         "quest",
         "good first issue"
-      ]
+      ],
+      "status": "open"
     }
   ]
 }
