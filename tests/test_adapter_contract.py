@@ -217,7 +217,8 @@ class AdapterSpecAdmissionTests(unittest.TestCase):
         self.assertRejected(raw, 'runoff_volume: kind must be one of')
 
     def test_hostless_or_non_https_source_url_is_rejected(self) -> None:
-        for url in ('https://', 'https:///path', 'http://example.org/swmm', 'ftp://example.org'):
+        for url in ('https://', 'https:///path', 'http://example.org/swmm', 'ftp://example.org',
+                    'https://example.org:bogus/data', 'https://example.org:99999/data'):
             raw = drainage_spec()
             raw['provenance']['source_url'] = url
             with self.subTest(url=url):
@@ -348,6 +349,20 @@ class LedgerFalsifierTests(unittest.TestCase):
         ledger['flows'].update(outfall=1e308, evaporation=1e308)
         with self.assertRaisesRegex(AdapterValidationError, 'not representable as finite numbers'):
             check_ledger(self.spec, ledger)
+
+    def test_integer_amounts_that_lose_precision_are_rejected(self) -> None:
+        raw = drainage_spec()
+        raw['ledger_tolerance'] = 1e-20
+        spec = parse_spec(raw)
+        ledger = balanced_ledger()
+        ledger['flows'] = {name: 0 for name in ledger['flows']}
+        ledger['flows'].update(rainfall=2 ** 53 + 1, outfall=2 ** 53)
+        with self.assertRaisesRegex(AdapterValidationError, 'pathway rainfall: amount must be a finite number exactly representable'):
+            check_ledger(spec, ledger)
+        ledger['flows'].update(rainfall=2 ** 53, outfall=2 ** 53 - 1)
+        verdict = check_ledger(spec, ledger)
+        self.assertEqual(verdict.residual, 1.0)
+        self.assertFalse(verdict.closed)
 
     def test_non_string_flow_keys_are_rejected(self) -> None:
         ledger = balanced_ledger()

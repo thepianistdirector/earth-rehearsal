@@ -112,13 +112,18 @@ def _text(value: Any) -> bool:
 
 
 def _finite(value: Any) -> bool:
-    """A real int or float that is representable as a finite float (never bool)."""
+    """A real int or float exactly representable as a finite float (never bool).
+
+    Integers that would lose precision in float conversion are refused, so no
+    amount is silently rounded before the ledger sum.
+    """
     if type(value) not in (int, float):
         return False
     try:
-        return math.isfinite(float(value))
+        converted = float(value)
     except OverflowError:
         return False
+    return math.isfinite(converted) and (type(value) is float or int(converted) == value)
 
 
 def _positive(value: Any) -> bool:
@@ -164,6 +169,7 @@ def parse_spec(raw: Any) -> AdapterSpec:
         try:
             url = urlsplit(provenance['source_url'])
             host = url.hostname
+            url.port  # raises ValueError for a non-numeric or out-of-range port
         except ValueError:
             url, host = None, None
         if url is None or url.scheme != 'https' or not host:
@@ -369,7 +375,7 @@ def check_ledger(spec: AdapterSpec, ledger: Any) -> LedgerVerdict:
     for name in sorted(set(flows) & set(boundary.pathways)):
         value = flows[name]
         if not _finite(value):
-            errors.append(f'pathway {name}: amount must be a finite number')
+            errors.append(f'pathway {name}: amount must be a finite number exactly representable as a float')
         elif value < 0 and boundary.pathways[name] != 'storage':
             errors.append(f'pathway {name}: amount must be non-negative')
     if errors:
