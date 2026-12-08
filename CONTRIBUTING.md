@@ -4,7 +4,7 @@ Welcome! Earth Rehearsal is an open-source (**AGPL-3.0-only**) environmental reh
 
 ## Where to start
 
-- **Quest catalog & GitHub issues:** Pick a well-scoped quest from [`tanduna/quests.json`](tanduna/quests.json) and the matching GitHub issues labeled `quest` (`#13`–`#22`, with `good first issue` on `#13`, `#15`, and `#16`). Once native project publication on [Tanduna](https://tanduna.com) is live (`BLOCKERS.md`), the same quests will also be coordinated there.
+- **Quest catalog & GitHub issues:** Pick a well-scoped quest from [`tanduna/quests.json`](tanduna/quests.json) and the matching GitHub issues labeled `quest` (`#13`–`#24`, with `good first issue` on `#13`, `#15`, `#16` and `#24`); each quest lists the 12-month targets (G1–G6 in `ROADMAP.md`) it moves. Once native project publication on [Tanduna](https://tanduna.com) is live (`BLOCKERS.md`), the same quests will also be coordinated there.
 - **External simulator adapters:** PRs introducing or advancing adapters for **SWMM**, **EPANET**, climate/meteorology provenance, or urban cooling are welcome! Adapters must declare explicit domain boundaries, SI units, spatial/temporal support, conservation/custody hooks, and verified isolation so the core workbench remains pure Python 3.12+ standard library and runnable offline.
 
 ## Workflow & verification

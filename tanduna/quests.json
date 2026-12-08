@@ -24,7 +24,14 @@
       "difficulty": "easy",
       "milestone": "v0.7 (Q1)",
       "roadmap_wave": "W10",
-      "labels": ["quest", "good first issue"]
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "ladders_to": [
+        "G4",
+        "G6"
+      ]
     },
     {
       "id": "ER-Q02",
@@ -46,7 +53,12 @@
       "difficulty": "medium",
       "milestone": "v0.7 (Q1)",
       "roadmap_wave": "W09",
-      "labels": ["quest"]
+      "labels": [
+        "quest"
+      ],
+      "ladders_to": [
+        "G4"
+      ]
     },
     {
       "id": "ER-Q03",
@@ -67,7 +79,14 @@
       "difficulty": "easy",
       "milestone": "v0.8 (Q1)",
       "roadmap_wave": "W26",
-      "labels": ["quest", "good first issue"]
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "ladders_to": [
+        "G3",
+        "G6"
+      ]
     },
     {
       "id": "ER-Q04",
@@ -89,7 +108,15 @@
       "difficulty": "easy",
       "milestone": "v0.8 (Q1)",
       "roadmap_wave": "W24",
-      "labels": ["quest", "good first issue"]
+      "labels": [
+        "quest",
+        "good first issue"
+      ],
+      "ladders_to": [
+        "G3",
+        "G4",
+        "G6"
+      ]
     },
     {
       "id": "ER-Q05",
@@ -109,9 +136,14 @@
       "test_command": "python3 -I -m unittest discover -s tests -v",
       "expected_deliverable": "PR adding a second reproducible USGS daily-discharge benchmark, documentation, and falsifier tests.",
       "difficulty": "medium",
-      "milestone": "v0.9 (Q1)",
+      "milestone": "v0.6 follow-on: observed-source admission (Q1)",
       "roadmap_wave": "W07",
-      "labels": ["quest"]
+      "labels": [
+        "quest"
+      ],
+      "ladders_to": [
+        "G1"
+      ]
     },
     {
       "id": "ER-Q06",
@@ -132,7 +164,12 @@
       "difficulty": "medium",
       "milestone": "v0.9 (Q1)",
       "roadmap_wave": "W25",
-      "labels": ["quest"]
+      "labels": [
+        "quest"
+      ],
+      "ladders_to": [
+        "G5"
+      ]
     },
     {
       "id": "ER-Q07",
@@ -153,7 +190,12 @@
       "difficulty": "medium",
       "milestone": "v1.1 (Q2)",
       "roadmap_wave": "W15",
-      "labels": ["quest"]
+      "labels": [
+        "quest"
+      ],
+      "ladders_to": [
+        "G2"
+      ]
     },
     {
       "id": "ER-Q08",
@@ -174,7 +216,13 @@
       "difficulty": "hard",
       "milestone": "v1.1 (Q2)",
       "roadmap_wave": "W15",
-      "labels": ["quest"]
+      "labels": [
+        "quest"
+      ],
+      "ladders_to": [
+        "G2",
+        "G4"
+      ]
     },
     {
       "id": "ER-Q09",
@@ -195,7 +243,13 @@
       "difficulty": "hard",
       "milestone": "v1.2 (Q2)",
       "roadmap_wave": "W16",
-      "labels": ["quest"]
+      "labels": [
+        "quest"
+      ],
+      "ladders_to": [
+        "G2",
+        "G4"
+      ]
     },
     {
       "id": "ER-Q10",
@@ -216,7 +270,67 @@
       "difficulty": "medium",
       "milestone": "v1.4 (Q3)",
       "roadmap_wave": "W18",
-      "labels": ["quest"]
+      "labels": [
+        "quest"
+      ],
+      "ladders_to": [
+        "G2"
+      ]
+    },
+    {
+      "id": "ER-Q11",
+      "title": "Run the isolated test suite on Windows and macOS in CI and fix what breaks",
+      "objective": "Target G5 needs bit-for-bit reproduction on three operating systems, but only Linux and macOS are verified today. Add `windows-latest` and `macos-latest` to the GitHub Actions matrix and fix any path, newline or encoding assumption that makes the stdlib core behave differently on Windows, without loosening any tolerance or hash check.",
+      "acceptance_criteria": [
+        "`.github/workflows/ci.yml` runs the existing verify steps on `ubuntu-latest`, `macos-latest` and `windows-latest` with Python 3.12, and all three pass.",
+        "Any Windows fix comes with a test that fails before it (for example a CRLF or path-separator case) and passes after.",
+        "No numerical tolerance, hash comparison or expected artifact is relaxed or regenerated to make a platform pass; if a hash genuinely differs by platform, the PR stops and documents it in `docs/LIMITATIONS.md` instead."
+      ],
+      "scope_paths": [
+        ".github/workflows/ci.yml",
+        "src/earth_rehearsal/",
+        "tests/",
+        "docs/LIMITATIONS.md"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR with a three-OS CI matrix, green on all three, plus any failing-first portability tests and fixes.",
+      "difficulty": "medium",
+      "milestone": "v1.0 (Q1)",
+      "roadmap_wave": "W26",
+      "ladders_to": [
+        "G5",
+        "G6"
+      ],
+      "labels": [
+        "quest"
+      ]
+    },
+    {
+      "id": "ER-Q12",
+      "title": "Find and document a second open hydrometric agency whose terms permit a pinned snapshot",
+      "objective": "Target G1 needs admitted records from at least three agencies; today only USGS is admitted. Research the redistribution terms of at least two non-USGS public hydrometric data providers, record the exact terms and their source URLs, and propose one small daily-discharge station snapshot only if its terms clearly allow redistribution inside an AGPL-3.0 repository. Do not commit any data whose terms are unclear.",
+      "acceptance_criteria": [
+        "`SOURCES.md` gains an entry per evaluated provider with the licence or terms name, the URL it was read from, the date read, and a verdict (admit / refuse / needs owner) with one sentence of reasoning.",
+        "If a provider is admitted, a decision note in `docs/decisions/` names one station, the date window, the expected file format and the quality-flag vocabulary that ingestion must preserve; no data file is added in this quest.",
+        "The full test suite still passes."
+      ],
+      "scope_paths": [
+        "SOURCES.md",
+        "docs/decisions/"
+      ],
+      "test_command": "python3 -I -m unittest discover -s tests -v",
+      "expected_deliverable": "PR with a documented terms review of at least two providers and, where terms permit, a decision note for one station snapshot.",
+      "difficulty": "easy",
+      "milestone": "v0.6 follow-on: observed-source admission (Q1)",
+      "roadmap_wave": "W07",
+      "ladders_to": [
+        "G1",
+        "G6"
+      ],
+      "labels": [
+        "quest",
+        "good first issue"
+      ]
     }
   ]
 }
