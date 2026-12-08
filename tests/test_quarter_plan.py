@@ -30,7 +30,11 @@ class QuarterPlanTests(unittest.TestCase):
             self.assertTrue(wave['name'].strip())
             self.assertTrue(wave['outcome'].strip().endswith('.'), f"{wave['id']} outcome must be one sentence")
             self.assertIn(wave['month'], (1, 2, 3))
-            self.assertTrue(any(q['wave'] == wave['id'] for q in self.quests), f"{wave['id']} holds no quest")
+            count = sum(q['wave'] == wave['id'] for q in self.quests)
+            self.assertGreaterEqual(count, 8, f"{wave['id']} holds fewer than 8 quests")
+            self.assertLessEqual(count, 12, f"{wave['id']} holds more than 12 quests")
+            self.assertLessEqual(len(wave['tanduna_name']), 80)
+            self.assertTrue(wave['tanduna_name'].startswith(f"Wave {self.waves.index(wave) + 1} · "))
         months = [w['month'] for w in self.waves]
         self.assertEqual(months, sorted(months), 'waves must be listed in month order')
 
@@ -48,8 +52,8 @@ class QuarterPlanTests(unittest.TestCase):
             previous_end = end
 
     def test_quest_fields_sizes_and_unique_identity(self) -> None:
-        self.assertGreaterEqual(len(self.quests), 30)
-        self.assertLessEqual(len(self.quests), 60)
+        self.assertGreaterEqual(len(self.quests), 50)
+        self.assertLessEqual(len(self.quests), 70)
         seen_ids, seen_titles = set(), set()
         wave_ids = {w['id'] for w in self.waves}
         for quest in self.quests:
