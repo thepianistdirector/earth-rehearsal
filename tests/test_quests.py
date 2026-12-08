@@ -58,6 +58,7 @@ class QuestCatalogTests(unittest.TestCase):
             self.assertIn('quest', quest['labels'])
             self.assertTrue(str(quest['test_command']).strip())
             self.assertTrue(str(quest['expected_deliverable']).strip())
+            self.assertIn(quest.get('status'), {'open', 'done'}, f'{qid} status must be open or done')
 
         self.assertTrue(
             any('good first issue' in q['labels'] for q in quests),

@@ -15,6 +15,8 @@ Updated: 2026-12-08.
 
 - **T3 (Ambitious 12-month vision):** Vision rewritten around what users can do by December 2027, with six measurable targets (G1–G6), a quarter-by-quarter arc with exit evidence, quests `ER-Q11` (three-OS CI) and `ER-Q12` (second open data agency), and a test that every quest ladders to a declared target.
 
+- **T4 (Foundation task: External Simulator Adapter Contract, quest `ER-Q07`):** stdlib `adapter_contract.py` admits SWMM, EPANET, urban-cooling and climate adapters through one typed spec (SI units, declared and omitted pathways, isolation, domain-bound claims, no destruction credit) and closes their ledgers independently; decision 0006 records how each adapter plugs in. ER-Q08–ER-Q10 now build on it.
+
 ## What Contributors Can Pick Up Now
 
 - Ready-to-claim quests live in [`tanduna/quests.json`](tanduna/quests.json) and GitHub issues `#13`–`#24` labeled `quest` (`good first issue` on `#13` `ER-Q01`, `#15` `ER-Q03`, `#16` `ER-Q04` and `#24` `ER-Q12`). Each names the 12-month targets it moves.
