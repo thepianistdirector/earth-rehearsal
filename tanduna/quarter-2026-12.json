@@ -1,0 +1,1617 @@
+{
+  "schema_version": 1,
+  "project": "earth-rehearsal",
+  "quarter": "2026-12-14 to 2027-03-14",
+  "base_rules": "Write a failing test or falsifier first and keep it in the PR. Keep the core Python 3.12+ standard library only and offline. Never modify `plan/lineage/`, never loosen a tolerance or hash check to make a test pass, and never claim real-world cleanup, disposal, ecological or health benefit.",
+  "already_published": {
+    "note": "These open quests were published earlier on Tanduna and belong to this quarter; they keep their own definitions in tanduna/quests.json.",
+    "R1": [
+      "ER-Q11"
+    ],
+    "R3": [
+      "ER-Q01",
+      "ER-Q02"
+    ],
+    "R5": [
+      "ER-Q03",
+      "ER-Q04"
+    ],
+    "R6": [
+      "ER-Q05",
+      "ER-Q12"
+    ],
+    "R7": [
+      "ER-Q06"
+    ]
+  },
+  "waves": [
+    {
+      "id": "R1",
+      "month": 1,
+      "dates": "2026-12-14 to 2026-12-24",
+      "name": "Runs the same on every laptop",
+      "outcome": "A newcomer on Linux, macOS or Windows can check their setup, run the bundled real-river study and report whether their results matched, following one page."
+    },
+    {
+      "id": "R2",
+      "month": 1,
+      "dates": "2026-12-28 to 2027-01-10",
+      "name": "Time-varying flows keep their books",
+      "outcome": "The frozen temporal-custody contract is executable: study files are validated, flow rates move between time grids without losing a kilogram, and every capture, saturation and service moment is split exactly and checked by an independent calculation."
+    },
+    {
+      "id": "R3",
+      "month": 2,
+      "dates": "2027-01-11 to 2027-01-24",
+      "name": "Captured material is followed to its last stop",
+      "outcome": "Every kilogram a capture device holds is followed through transport, sorting and four honest end states, the three compared options run side by side, and refining the time step cannot change any total."
+    },
+    {
+      "id": "R4",
+      "month": 2,
+      "dates": "2027-01-25 to 2027-02-07",
+      "name": "Custody evidence you can open, attack and rerun",
+      "outcome": "A temporal-custody study runs from one command into an evidence folder that anyone can inspect offline, attack with forged records, read as a report and reproduce, even after an interrupted run."
+    },
+    {
+      "id": "R5",
+      "month": 3,
+      "dates": "2027-02-08 to 2027-02-21",
+      "name": "A full study without writing Python",
+      "outcome": "A first-time user can create, check, read and reproduce a study using only commands and offline pages, every error tells them how to fix it, and the time it takes them can be measured honestly."
+    },
+    {
+      "id": "R6",
+      "month": 3,
+      "dates": "2027-02-22 to 2027-02-28",
+      "name": "More rivers, honestly labelled",
+      "outcome": "At least four pinned public river records sit in one catalogue with their terms and quality coverage, and several stations can be compared side by side without pooling or filling gaps."
+    },
+    {
+      "id": "R7",
+      "month": 3,
+      "dates": "2027-03-01 to 2027-03-07",
+      "name": "Long batches stop safely and pick up where they left off",
+      "outcome": "A batch of studies can be cancelled, resumed without repeating finished work and kept within declared size and step limits, with every unrun case still counted."
+    },
+    {
+      "id": "R8",
+      "month": 3,
+      "dates": "2027-03-08 to 2027-03-14",
+      "name": "A v1.0 candidate anyone can verify",
+      "outcome": "A v1.0 release candidate bundles the real-river and custody studies, outside reproductions and corrections have a place to land, and reviewers have a checklist that matches what ships."
+    }
+  ],
+  "quests": [
+    {
+      "id": "ER-101",
+      "wave": "R1",
+      "title": "Add a setup check command that tells newcomers exactly what to fix",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Most first runs fail on setup, not science: the wrong Python, an unwritable folder or a damaged download. A single `earth.py doctor` command that checks these and says how to fix each one in plain words turns a silent failure into a two-minute fix.",
+      "instructions": [
+        "Add a `doctor` subcommand to `src/earth_rehearsal/cli.py` (wired through `earth.py` like the other groups).",
+        "Check: Python is 3.12 or newer; the current folder is writable; every bundled scenario file under `scenarios/` parses as JSON; the pinned Potomac snapshot hashes match their recorded values.",
+        "Print one line per check with PASS or FIX and, for FIX, one sentence saying what to do. Exit 0 only when every check passes.",
+        "Make the checks pure functions so tests can feed them a fake Python version and a read-only temporary folder."
+      ],
+      "acceptance_criteria": [
+        "`python3 earth.py doctor` exits 0 on a clean checkout and prints one PASS line per check.",
+        "Tests cover a too-old Python version, an unwritable folder and a corrupted scenario copy, each producing a FIX line with a concrete instruction and a non-zero exit.",
+        "No network access and no third-party import is added."
+      ],
+      "allowed_paths": [
+        "earth.py",
+        "src/earth_rehearsal/cli.py",
+        "src/earth_rehearsal/doctor.py",
+        "tests/test_doctor.py"
+      ],
+      "required_commands": [
+        "python3 earth.py doctor",
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G3",
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-102",
+      "wave": "R1",
+      "title": "Make every file the workbench writes byte-identical across operating systems",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Reproduction means the same bytes on every laptop. Text files written without an explicit encoding and newline differ between Windows and Linux, which breaks hash checks for people who did nothing wrong.",
+      "instructions": [
+        "Find every `open(`, `write_text(` and `read_text(` call under `src/earth_rehearsal/` that writes or reads text without `encoding='utf-8'` (and, for writes, `newline='\\n'` where a file object is used).",
+        "Fix each call without changing what is written on Linux.",
+        "Add `tests/test_portability.py` that parses the source with `ast` and fails on any text-mode open, `write_text` or `read_text` call missing an explicit UTF-8 encoding."
+      ],
+      "acceptance_criteria": [
+        "The new test fails on the current code and passes after the fix.",
+        "Every existing hash and expected artifact stays byte-identical on Linux (no regenerated fixtures).",
+        "The full test suite passes."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/",
+        "tests/test_portability.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-103",
+      "wave": "R1",
+      "title": "Reject bundle paths that would behave differently on Windows",
+      "size": "S",
+      "difficulty": "medium",
+      "goal": "Evidence bundles list their files by relative path. A path with a backslash, a drive letter, a reserved Windows name or a case-only clash can be read as a different file on another system, so a bundle that verifies on Linux could be wrong elsewhere.",
+      "instructions": [
+        "Locate the bundle manifest readers and writers (`bundle.py`, `network_bundle.py`, `observed_bundle.py`, `study_archive.py`).",
+        "Add one shared path check that rejects backslashes, drive letters, absolute paths, `..` segments, reserved Windows names (CON, PRN, AUX, NUL, COM1–9, LPT1–9), trailing dots or spaces, and two entries that differ only by letter case.",
+        "Call it everywhere a manifest is written or verified."
+      ],
+      "acceptance_criteria": [
+        "A test feeds each forbidden path shape to the verifier and expects a clear rejection naming the path.",
+        "All existing bundles still verify.",
+        "The check lives in one function used by every bundle type."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/bundle.py",
+        "src/earth_rehearsal/network_bundle.py",
+        "src/earth_rehearsal/observed_bundle.py",
+        "src/earth_rehearsal/study_archive.py",
+        "src/earth_rehearsal/paths.py",
+        "tests/test_bundle.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-104",
+      "wave": "R1",
+      "title": "Write a one-page first-run guide for Linux, macOS and Windows that is tested",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "The first page a newcomer opens decides whether they stay. A short guide per operating system, with the exact commands and what success looks like, makes the first real-river study reachable in minutes, and a test keeps it from going stale.",
+      "instructions": [
+        "Write `docs/FIRST-RUN.md`: get the code, check Python, run `earth.py doctor` (from ER-101) and the Potomac observed study (`python3 earth.py observations run --out runs/potomac`), open the report, and run the tests; one short section each for Linux, macOS and Windows PowerShell (`py -3.12` or `python`).",
+        "Show the expected final line of each command.",
+        "Add `tests/test_first_run_doc.py` that extracts every `earth.py` command in the guide and checks that each subcommand exists in the CLI parser.",
+        "Link the guide from the README quick start."
+      ],
+      "acceptance_criteria": [
+        "The guide covers the three operating systems and fits on one screen per system.",
+        "The doc test fails if a command in the guide names a subcommand that does not exist.",
+        "README links to the guide."
+      ],
+      "allowed_paths": [
+        "docs/FIRST-RUN.md",
+        "README.md",
+        "tests/test_first_run_doc.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-101"
+      ],
+      "ladders_to": [
+        "G3",
+        "G5",
+        "G6"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-105",
+      "wave": "R1",
+      "title": "Give outside reproductions a standard report form",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Target G5 counts reproductions by people outside the project, and each one is only useful if it says what was run, where, and whether every hash matched. A fixed form makes those reports comparable and countable.",
+      "instructions": [
+        "Add `.github/ISSUE_TEMPLATE/reproduction-report.yml` with fields: bundle or release name, operating system and version, Python version, exact commands run, did every hash match (yes/no), differences seen, and time taken.",
+        "Add `docs/REPRODUCING.md` explaining how to reproduce a published bundle and file the form, including that agent runs are labelled as such and do not count toward G5.",
+        "Add a test that loads the template and checks the required field ids exist."
+      ],
+      "acceptance_criteria": [
+        "The template appears in the GitHub issue chooser with all required fields.",
+        "The guide states clearly what counts as an outside reproduction.",
+        "The test fails if a required field is removed."
+      ],
+      "allowed_paths": [
+        ".github/ISSUE_TEMPLATE/",
+        "docs/REPRODUCING.md",
+        "tests/test_repo_hygiene.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G5",
+        "G6"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-201",
+      "wave": "R2",
+      "title": "Validate temporal-custody study files against the frozen contract",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "The temporal-custody experiment was specified in September and frozen before any code, so a reviewer can check the code against a fixed promise. The first step is a validator that refuses any study file the contract does not allow, so later code never sees a malformed input.",
+      "instructions": [
+        "Read `docs/benchmarks/TEMPORAL-CUSTODY-001.md` (sections \"Question\", \"Temporal contract\", \"Handling chain\").",
+        "Create `src/earth_rehearsal/temporal_contract.py` with a `parse_study(raw)` that returns a frozen typed study or raises one error listing every problem.",
+        "Accept: named mass classes; piecewise-constant source rates in kg/s and water flow in m³/s on strictly increasing interval edges in seconds; capture fraction in [0, 1]; capacity in kg; service times; transport and sorting leakage fractions; four terminal fractions that sum to one; energy factors in J/kg; the three arms BASELINE, SOURCE_REDUCTION, OUTLET_CAPTURE.",
+        "Reject: missing or non-increasing edges, negative rates, wrong units, non-finite numbers, fractions out of range, terminal fractions not summing to one within 1e-12, service times outside the horizon, repeated service times, unknown keys.",
+        "Add the frozen example study as `scenarios/temporal-custody-001.json`."
+      ],
+      "acceptance_criteria": [
+        "The bundled example parses and round-trips without change.",
+        "Each rejection listed in the instructions has its own test with a clear error message.",
+        "The module imports only the standard library."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_contract.py",
+        "scenarios/temporal-custody-001.json",
+        "tests/test_temporal_contract.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-202",
+      "wave": "R2",
+      "title": "Move flow rates between time grids without creating or losing material",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Real data arrive hourly, daily or monthly, and studies must change time step without inventing or dropping mass. A conservative exchange that keeps every interval total, checked by an independent calculation, is what makes time-step changes safe.",
+      "instructions": [
+        "Implement the \"Temporal contract\" section of `docs/benchmarks/TEMPORAL-CUSTODY-001.md` in `src/earth_rehearsal/temporal_exchange.py`: integrate overlaps of interval-mean rates onto new bounds, then divide by target width.",
+        "Reject extrapolation, gaps, mismatched units, unequal outer bounds and invalid edges.",
+        "Write an independent reference in the test file that uses a cumulative piecewise-linear integral and never calls the exchange routine.",
+        "Report separately how much pulse timing is lost when coarsening (for example the largest shift in when half the mass has passed); this is information loss, not a conservation error."
+      ],
+      "acceptance_criteria": [
+        "Tests cover constant rate, a finite pulse, a step, unequal widths, identical grids, coarse-to-fine, fine-to-coarse and fractional boundaries, each matching the independent reference within 1e-12 relative.",
+        "Whole-interval totals are conserved in every case.",
+        "Missing coverage, negative or duplicate bounds and unit mismatches are rejected."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_exchange.py",
+        "tests/test_temporal_exchange.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-203",
+      "wave": "R2",
+      "title": "Split time exactly at every capture, saturation and service moment",
+      "size": "M",
+      "difficulty": "hard",
+      "goal": "A capture device that fills up partway through an hour must stop capturing at that exact moment, not at the end of the hour. Splitting time exactly at every source change, service and saturation is what makes the captured and escaped totals trustworthy.",
+      "instructions": [
+        "Implement the \"Capture events and timing\" section of `docs/benchmarks/TEMPORAL-CUSTODY-001.md` in `src/earth_rehearsal/temporal_kernel.py`.",
+        "For each interval, compute capture rate = capture fraction × incoming mass rate; split at the saturation time C / rate; pass later mass downstream until the next service.",
+        "At a shared time, close the earlier half-open interval first, then service, then process the next interval. A service at the final bound happens exactly once.",
+        "Allocate capture across classes by their constant incoming rates before saturation; never spread remaining capacity across a mixed interval.",
+        "Return an ordered event ledger (start, end, kind, per-class captured, escaped, stored, capacity before and after)."
+      ],
+      "acceptance_criteria": [
+        "A hand-checkable case with a saturation partway through an interval matches values computed by hand in the test.",
+        "Refining a constant-forcing interval into smaller pieces leaves captured, escaped and stored totals unchanged within 1e-12 relative.",
+        "Events are strictly ordered and every service records capacity before and after."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_kernel.py",
+        "tests/test_temporal_kernel.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-201"
+      ],
+      "ladders_to": [
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-204",
+      "wave": "R2",
+      "title": "Check captured and escaped totals with an independent decimal calculation",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "A model checked only by itself proves nothing. A second calculation written separately, in exact decimal arithmetic and with its own loop, catches errors that the main code would repeat.",
+      "instructions": [
+        "Implement the independent mass reference described in `docs/benchmarks/TEMPORAL-CUSTODY-001.md` in `src/earth_rehearsal/temporal_reference.py`, using `decimal.Decimal` with a fixed context and its own loop over the frozen forcing and service intervals.",
+        "Do not import `temporal_kernel` or `temporal_exchange` from the reference.",
+        "Return per-arm totals: input, prevented, captured, escaped and final stored.",
+        "Add a comparison helper that reports every difference above a declared tolerance and never rounds a failure away."
+      ],
+      "acceptance_criteria": [
+        "A test asserts the reference module does not import the kernel (inspect its imports).",
+        "On the bundled study the reference and the kernel agree within the declared tolerance for every arm and class.",
+        "A deliberately altered kernel result (changed captured mass) is reported as a mismatch."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_reference.py",
+        "tests/test_temporal_reference.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-201"
+      ],
+      "ladders_to": [
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-301",
+      "wave": "R3",
+      "title": "Follow serviced material through transport, sorting and four honest end states",
+      "size": "M",
+      "difficulty": "hard",
+      "goal": "Taking material out of a filter does not make it disappear. Following every serviced kilogram through transport losses, sorting losses and four explicit end states, including \"destination unknown\", stops a study from quietly claiming disposal it never showed.",
+      "instructions": [
+        "Implement the \"Handling chain and resources\" steps 1–3 of `docs/benchmarks/TEMPORAL-CUSTODY-001.md` in `src/earth_rehearsal/custody_chain.py`.",
+        "Each service creates a transfer with a unique id and gross mass; apply transport leakage, then sorting leakage, then split the rest into `recovery_unverified`, `treatment_residue`, `disposal_unverified` and `destination_unknown`.",
+        "For every transfer and class, check opening stock + incoming = closing stock + outgoing.",
+        "Add no destruction or removal sink anywhere."
+      ],
+      "acceptance_criteria": [
+        "Per-transfer and global balances close within the declared tolerance on the bundled study.",
+        "A test with total transport leakage sends everything to the environment and nothing to sorting.",
+        "A test with an all-unknown destination keeps the whole mass in `destination_unknown`."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/custody_chain.py",
+        "tests/test_custody_chain.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-203"
+      ],
+      "ladders_to": [
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-302",
+      "wave": "R3",
+      "title": "Record handling energy separately from mass, with no hidden credits",
+      "size": "S",
+      "difficulty": "medium",
+      "goal": "Collecting, trucking and sorting captured material costs energy, and that cost must sit next to the mass results, not be netted against them. Keeping energy as its own ledger lets a reader see the trade-off instead of a single blended score.",
+      "instructions": [
+        "Implement step 4 of \"Handling chain and resources\" in `docs/benchmarks/TEMPORAL-CUSTODY-001.md`: apply declared collection, transport and sorting factors in J/kg to each step's gross input.",
+        "Store energy in its own ledger keyed by transfer id and step.",
+        "Refuse any terminal resource factor or credit (recycling, substitution, avoided burden) with a clear error."
+      ],
+      "acceptance_criteria": [
+        "Energy totals equal the sum of factor × gross input for every step, checked in a test by hand.",
+        "Adding a credit or terminal factor to the study is rejected.",
+        "Energy never appears in any mass balance."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/custody_chain.py",
+        "src/earth_rehearsal/temporal_contract.py",
+        "tests/test_custody_chain.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-301"
+      ],
+      "ladders_to": [
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-303",
+      "wave": "R3",
+      "title": "Run the three compared options side by side from one study file",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "The question is never \"does capture work\" but \"compared to what\". Running doing nothing, reducing the source and capturing at the outlet on the same flows makes the comparison fair and shows the result even when it is unfavourable.",
+      "instructions": [
+        "Add `src/earth_rehearsal/temporal_study.py` with `run_study(study)` that runs BASELINE, SOURCE_REDUCTION and OUTLET_CAPTURE on the same water forcing and time support.",
+        "Source reduction multiplies source rates only; report reduced material relative to baseline and never add it to physical input twice.",
+        "Produce a paired summary per arm: environmental release within the boundary, unresolved destination stock, handling energy, kept as separate columns.",
+        "Write CSV tables (intervals, events, transfers, summary) through a small writer that sorts rows deterministically."
+      ],
+      "acceptance_criteria": [
+        "The terminal balance input = stream escape + leaked handling + final stored + named terminal stocks holds for every arm.",
+        "The summary never merges the three dimensions into one score.",
+        "Running twice gives byte-identical CSV files."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_study.py",
+        "tests/test_temporal_study.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-203",
+        "ER-301"
+      ],
+      "ladders_to": [
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-304",
+      "wave": "R3",
+      "title": "Attack the custody model with the edge cases the contract lists",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Accounting code usually breaks at the edges: no flow, zero capacity, a service at the very end. Running every edge case the frozen contract names, as its own test, is how we know the books close everywhere and not only on the happy path.",
+      "instructions": [
+        "From the \"Evidence and failure behavior\" section of `docs/benchmarks/TEMPORAL-CUSTODY-001.md`, add one test per case: fractional capacity events, no flow, zero capture, zero capacity, no service, final-bound service, repeated service rejection, total leakage, zero unknown fraction, all-unknown destination, a tiny class next to a large class.",
+        "Each test checks the terminal balance and the specific expected behaviour.",
+        "Fix any defect found in the kernel or chain; never loosen a tolerance."
+      ],
+      "acceptance_criteria": [
+        "All listed cases exist as separately named tests and pass.",
+        "Any defect fixed comes with the test that exposed it.",
+        "No tolerance value changes in the diff."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_kernel.py",
+        "src/earth_rehearsal/custody_chain.py",
+        "src/earth_rehearsal/temporal_study.py",
+        "tests/test_temporal_edges.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-303"
+      ],
+      "ladders_to": [
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-305",
+      "wave": "R3",
+      "title": "Prove that a finer time step cannot change any total",
+      "size": "S",
+      "difficulty": "medium",
+      "goal": "If halving the time step changes how much was captured, the result depends on a modelling choice rather than the question. This quest turns that promise into a check that runs on every study, and reports lost pulse timing separately.",
+      "instructions": [
+        "Add a refinement check to `temporal_study.py` that reruns the study with every constant-forcing interval split into 2 and 10 pieces (using ER-202 exchange for forcing).",
+        "Compare captured, escaped, stored and destination totals per arm and class against the unrefined run.",
+        "Report coarsening information loss separately and label it as not a conservation error."
+      ],
+      "acceptance_criteria": [
+        "Totals agree within the declared tolerance at both refinements on the bundled study.",
+        "A deliberately broken kernel (capacity applied per interval end) is caught by the check in a test.",
+        "Information loss appears as its own field in the summary."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_study.py",
+        "tests/test_temporal_study.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-303",
+        "ER-202"
+      ],
+      "ladders_to": [
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-401",
+      "wave": "R4",
+      "title": "Write temporal-custody results into a sealed evidence folder",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Results are only evidence if someone else can check that nothing changed after the run. Writing the study, ledgers, events and tables into a folder with a hash manifest, the same way the other studies do, makes custody results portable and checkable.",
+      "instructions": [
+        "Add `src/earth_rehearsal/temporal_bundle.py` following the pattern in `network_bundle.py`: input contract, version and source identity, interval and event ledgers, transfers, per-class and global balances, energy basis, reference comparison, refinement diagnostics, paired summary and CSV tables.",
+        "Write into a fresh folder atomically (temporary name, then rename) and refuse an existing output folder.",
+        "Use the shared path check from ER-103 if it has landed, otherwise keep paths relative and forward-slash only."
+      ],
+      "acceptance_criteria": [
+        "A bundle written twice from the same study has identical manifests.",
+        "Writing into an existing folder fails without touching its contents.",
+        "Every file listed in the manifest exists and its hash matches."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_bundle.py",
+        "tests/test_temporal_bundle.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-303"
+      ],
+      "ladders_to": [
+        "G4",
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-402",
+      "wave": "R4",
+      "title": "Rebuild every balance from raw records and catch forged ledgers",
+      "size": "M",
+      "difficulty": "hard",
+      "goal": "A skeptic should not have to trust our summary. The inspector rebuilds every balance from the raw event records and rejects a bundle whose transfers were dropped, doubled, reordered or edited, even if the forger also regenerated the hashes.",
+      "instructions": [
+        "Add `src/earth_rehearsal/temporal_inspect.py` that reads a bundle without running the kernel and recomputes all balances from raw records.",
+        "Verify event times, order and transfer ids; compare to the stored summary.",
+        "Add forgery tests: remove a transfer, duplicate one, swap two events, change one mass value, each with the manifest hashes regenerated afterwards."
+      ],
+      "acceptance_criteria": [
+        "Each forgery is rejected with a message naming the broken invariant.",
+        "An untouched bundle passes inspection.",
+        "The inspector does not import the kernel (checked by a test)."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_inspect.py",
+        "tests/test_temporal_inspect.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-401"
+      ],
+      "ladders_to": [
+        "G4",
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-403",
+      "wave": "R4",
+      "title": "Run, inspect, reproduce and export custody studies from the command line",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Everything above should be reachable without Python. One command group gives users the same verbs they already know from the other studies: run, inspect, reproduce, export and a negative control that shows a forged record being refused.",
+      "instructions": [
+        "Add `src/earth_rehearsal/temporal_cli.py` with `custody run|validate|inspect|reproduce|export|negative-control` and wire it into `cli.py` like the `catchment` group.",
+        "`reproduce` reruns from the frozen study into a fresh folder and compares manifests; `export` copies verified JSON, CSV and HTML.",
+        "`negative-control --kind {conservation,custody,order}` writes a forged bundle and shows the inspector rejecting it with `EXPECTED_REJECTION`."
+      ],
+      "acceptance_criteria": [
+        "Each subcommand has a CLI test using temporary folders.",
+        "`python3 earth.py custody run --out <tmp>` followed by `inspect` and `reproduce` succeeds.",
+        "Each negative-control kind prints `EXPECTED_REJECTION`."
+      ],
+      "allowed_paths": [
+        "earth.py",
+        "src/earth_rehearsal/cli.py",
+        "src/earth_rehearsal/temporal_cli.py",
+        "tests/test_temporal_cli.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-401",
+        "ER-402"
+      ],
+      "ladders_to": [
+        "G3",
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-404",
+      "wave": "R4",
+      "title": "Show custody results in an offline report that keeps trade-offs apart",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Most readers will only open the report. It must show where every kilogram went, which option leaves more unresolved, and what handling costs in energy, side by side, without a single score that hides the trade-off.",
+      "instructions": [
+        "Add `src/earth_rehearsal/temporal_report.py` producing `report.html` in the bundle, reusing styles from `network_report.py`.",
+        "Sections: question and evidence tier (`A0_KNOWN_ANSWER`, synthetic), arms compared, release / unresolved stock / energy as three separate tables, per-service transfer table, refinement check, independent reference result, limitations.",
+        "No external assets, scripts or fonts; escape all text."
+      ],
+      "acceptance_criteria": [
+        "The report shows the three dimensions in separate tables and no combined score.",
+        "A test checks the evidence tier label, escaping of a malicious class name and absence of `http` URLs.",
+        "The report states that no real disposal or cleanup benefit is claimed."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_report.py",
+        "tests/test_temporal_report.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-401"
+      ],
+      "ladders_to": [
+        "G3",
+        "G4"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-405",
+      "wave": "R4",
+      "title": "Leave nothing half-written when a run is interrupted",
+      "size": "S",
+      "difficulty": "medium",
+      "goal": "Laptops sleep and people press Ctrl-C. A run that dies halfway must leave either a complete, verifiable folder or nothing at all, so no one ever inspects a half-written result by mistake.",
+      "instructions": [
+        "Add a test that starts `custody run` in a subprocess, kills it while it writes (use an environment hook or a tiny sleep injected by test-only environment variable), and checks no final output folder exists.",
+        "Check that a fresh run into the same target afterwards succeeds.",
+        "Fix the writer if a partial folder survives."
+      ],
+      "acceptance_criteria": [
+        "After a forced kill, the target folder does not exist or verifies completely.",
+        "A rerun afterwards succeeds.",
+        "The test-only hook is inert unless its environment variable is set."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/temporal_bundle.py",
+        "src/earth_rehearsal/temporal_cli.py",
+        "tests/test_temporal_interrupt.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-401"
+      ],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-501",
+      "wave": "R5",
+      "title": "List the pinned river records and save a study file from command-line options",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Today a newcomer has to know folder paths and the study schema before they can ask their own question. Listing the pinned records and saving a ready-to-run study file from a few options lets a hydrologist start, keep and share a study without reading JSON.",
+      "instructions": [
+        "Add `earth.py observations list` in `observed_cli.py` that prints every snapshot folder under `scenarios/observations/` with site, period and day count.",
+        "Add `earth.py observations new --snapshot <folder> --split-date <YYYY-MM-DD> --out <study.json>` that writes the same derived study `run --split-date` builds today, as a file the user keeps.",
+        "Validate the split date against the snapshot coverage and refuse dates that leave an empty period, with a fix-it message.",
+        "The written study must run with `observations run --snapshot <folder> --study <study.json>` unchanged."
+      ],
+      "acceptance_criteria": [
+        "A study saved by `observations new` runs through `observations run --study` without edits and gives the same result as `run --split-date`.",
+        "An unknown snapshot folder and a split date outside the coverage each produce a specific error with a suggested correction.",
+        "Tests use temporary folders only."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/observed_cli.py",
+        "src/earth_rehearsal/observed_data.py",
+        "tests/test_observed.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G3"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-502",
+      "wave": "R5",
+      "title": "Give every error a code and a one-sentence fix",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "An error that says what is wrong but not what to do sends newcomers away. A catalogue where every validation error has a stable code and a fix sentence makes failures useful and lets documentation link to them.",
+      "instructions": [
+        "Create `src/earth_rehearsal/errors.py` with a catalogue mapping codes (for example `ER-E012`) to a message template and a fix sentence.",
+        "Route the validators in `study.py`, `network_study.py`, `observed_data.py` and `temporal_contract.py` (if present) through it, keeping current message text as the \"what\" part.",
+        "CLI prints `CODE: what. Fix: how.`",
+        "Generate `docs/ERRORS.md` from the catalogue with a script in `tools/` and check it in CI-style with `--check`."
+      ],
+      "acceptance_criteria": [
+        "A test raises every catalogued error at least once or asserts each code is referenced in source.",
+        "`docs/ERRORS.md` matches the generator output.",
+        "Existing tests still pass with unchanged rejection behaviour."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/errors.py",
+        "src/earth_rehearsal/study.py",
+        "src/earth_rehearsal/network_study.py",
+        "src/earth_rehearsal/observed_data.py",
+        "src/earth_rehearsal/temporal_contract.py",
+        "tools/render_errors.py",
+        "docs/ERRORS.md",
+        "tests/test_errors.py"
+      ],
+      "required_commands": [
+        "python3 tools/render_errors.py --check",
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G3"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-503",
+      "wave": "R5",
+      "title": "Add a start page to every evidence folder",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "People who receive an evidence folder do not know which file to open. A single `index.html` that links the report, the data tables, the provenance and the exact command to reproduce it gives them one obvious place to start.",
+      "instructions": [
+        "Add a shared `index.html` writer used by every bundle type (synthetic, network, observed and, if present, temporal).",
+        "List: what the study asks, evidence tier, report link, tables, provenance files and the reproduce command.",
+        "Fully offline, escaped, and included in the bundle manifest."
+      ],
+      "acceptance_criteria": [
+        "Every bundle type gains an `index.html` that is listed and hashed in its manifest.",
+        "A test checks all links point to files inside the bundle.",
+        "Existing inspect and reproduce still pass."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/bundle_index.py",
+        "src/earth_rehearsal/bundle.py",
+        "src/earth_rehearsal/network_bundle.py",
+        "src/earth_rehearsal/observed_bundle.py",
+        "tests/test_report.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G3",
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-504",
+      "wave": "R5",
+      "title": "Make reports usable with a keyboard and a screen reader",
+      "size": "S",
+      "difficulty": "medium",
+      "goal": "Reviewers and engineers who use assistive technology must be able to read the evidence too. Proper landmarks, table headers and a skip link are small changes that decide whether the report is usable at all for them.",
+      "instructions": [
+        "Update `report.py`, `network_report.py` and `observed_report.py` to add `<main>`, `<nav>` and a skip link, `scope` on table headers, captions on tables and `lang` on `<html>`.",
+        "Add an automated structure test using `html.parser` that checks these elements on each report type."
+      ],
+      "acceptance_criteria": [
+        "Each report type passes the structure test.",
+        "No visual or numeric content changes beyond markup.",
+        "Manual check: tab through one report and confirm every link and table is reachable."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/report.py",
+        "src/earth_rehearsal/network_report.py",
+        "src/earth_rehearsal/observed_report.py",
+        "tests/test_report.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G3"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [
+        "Open one generated report and move through it with the Tab key only; every link and table caption is reachable in order."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "ER-505",
+      "wave": "R5",
+      "title": "Keep reports readable on a phone-width screen",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Reviewers often open a shared report on a phone first. Wide tables that overflow the screen make the numbers unreadable; wrapping them in scroll areas and adjusting spacing fixes that without changing any result.",
+      "instructions": [
+        "Add a `@media (max-width: 480px)` block to the shared report styles.",
+        "Wrap every data table in a horizontally scrollable container.",
+        "Add a test that checks the media rule and the wrappers exist in each report type."
+      ],
+      "acceptance_criteria": [
+        "Each report type contains the narrow-screen rule and table wrappers.",
+        "No numeric content changes.",
+        "Manual check at 390 px width shows no page-level horizontal scroll."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/report.py",
+        "src/earth_rehearsal/network_report.py",
+        "src/earth_rehearsal/observed_report.py",
+        "tests/test_report.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-504"
+      ],
+      "ladders_to": [
+        "G3"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [
+        "Open a generated report in a browser at 390 px width: the page does not scroll sideways and each table scrolls inside its own box."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "ER-506",
+      "wave": "R5",
+      "title": "Measure honestly how long a first study takes",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Target G3 promises that a first-time user finishes a study in under an hour. That claim needs real timings, collected without personal data and without anyone editing the numbers afterwards.",
+      "instructions": [
+        "Add `tools/time_first_run.py` that records step start and end times (doctor, run, inspect, open report, reproduce) to a local JSON file the participant chooses, with no network use and no names or machine identifiers.",
+        "Include a summary command that prints median and range over several JSON files and counts sessions.",
+        "Document it in `docs/FIRST-RUN-TIMING.md`."
+      ],
+      "acceptance_criteria": [
+        "The timing file contains only step names, timestamps, OS family and Python version.",
+        "The summary command handles zero, one and many sessions.",
+        "Tests cover tampered files (end before start) being rejected."
+      ],
+      "allowed_paths": [
+        "tools/time_first_run.py",
+        "docs/FIRST-RUN-TIMING.md",
+        "tests/test_time_first_run.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G3"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-507",
+      "wave": "R5",
+      "title": "Write the facilitator kit for real first-time user sessions",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Agent runs do not count toward G3: real people must try it. A short kit with a script, a consent note and a submission path lets any contributor run a fair session with a colleague or student.",
+      "instructions": [
+        "Write `docs/USER-SESSIONS.md`: who qualifies as first-time, what the facilitator may and may not say, the task list, consent text, how to use `tools/time_first_run.py`, and how to submit results through an issue form.",
+        "Add `.github/ISSUE_TEMPLATE/user-session.yml` with OS, timing file attached, blockers hit and whether help was needed.",
+        "State that sessions run by agents or maintainers on themselves are recorded separately and never counted."
+      ],
+      "acceptance_criteria": [
+        "The kit fits in two pages and covers consent, script and submission.",
+        "The issue form loads with its required fields (checked by the repo hygiene test).",
+        "The counting rule for G3 is stated explicitly."
+      ],
+      "allowed_paths": [
+        "docs/USER-SESSIONS.md",
+        ".github/ISSUE_TEMPLATE/",
+        "tests/test_repo_hygiene.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-506"
+      ],
+      "ladders_to": [
+        "G3",
+        "G6"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-601",
+      "wave": "R6",
+      "title": "Keep one catalogue of every pinned river record",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Target G1 counts admitted public records, and each one carries terms, a site, a period and a hash. A single catalogue that a test keeps in step with the folders makes the count honest and lets readers see every source at a glance.",
+      "instructions": [
+        "Add `scenarios/observations/CATALOG.json` listing each snapshot: id, agency, site, parameter, statistic, period, terms name and URL, raw-file sha256.",
+        "Add a test that the catalogue and the snapshot folders match exactly (no missing or extra entries, hashes equal)."
+      ],
+      "acceptance_criteria": [
+        "The Potomac snapshot is listed with correct hash.",
+        "Adding a folder without a catalogue entry, or the reverse, fails the test.",
+        "No data file changes."
+      ],
+      "allowed_paths": [
+        "scenarios/observations/CATALOG.json",
+        "tests/test_observed.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G1"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-602",
+      "wave": "R6",
+      "title": "Pin a public USGS daily-discharge record from a dry western river",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "A method that only works on one wet eastern river is not general. Adding a dry western station with many zero-flow and estimated days tests that gaps and quality flags are disclosed, not smoothed over.",
+      "instructions": [
+        "Choose one USGS daily-discharge site in an arid basin with at least four complete calendar years; record why in the snapshot notes.",
+        "Acquire the snapshot once, outside the execution sandbox, with the existing `python3 earth.py observations fetch --site <id> --start <date> --end <date> --split-date <date> --out scenarios/observations/<new-folder>` and commit the files unchanged.",
+        "Register it in `CATALOG.json` (ER-601).",
+        "Add tests that run, inspect and reproduce it offline and that reject a one-byte change."
+      ],
+      "acceptance_criteria": [
+        "`python3 earth.py observations run --snapshot scenarios/observations/<new-folder> --out <tmp>` then `inspect` and `reproduce` pass offline.",
+        "Zero-flow, estimated and missing days are reported in separate counts.",
+        "The record carries US Government public-domain attribution in `SOURCES.md`."
+      ],
+      "allowed_paths": [
+        "scenarios/observations/",
+        "src/earth_rehearsal/observed_data.py",
+        "SOURCES.md",
+        "tests/test_observed.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-601"
+      ],
+      "ladders_to": [
+        "G1"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [
+        "Confirm the committed raw file is byte-identical to a fresh download of the recorded request URL."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "ER-603",
+      "wave": "R6",
+      "title": "Pin a public USGS daily-discharge record from a snowmelt river",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Snowmelt rivers concentrate their flow in a few weeks, which stresses seasonal summaries and coverage reporting. A third station with that shape checks that comparisons stay honest when most of the year is low flow.",
+      "instructions": [
+        "Choose one USGS daily-discharge site dominated by spring snowmelt with at least four complete calendar years; record why.",
+        "Acquire the snapshot once, outside the execution sandbox, with the existing `python3 earth.py observations fetch` command into a new folder under `scenarios/observations/` and commit the files unchanged.",
+        "Register it in `CATALOG.json`; add run, inspect, reproduce and one-byte mutation tests."
+      ],
+      "acceptance_criteria": [
+        "The new record runs, inspects and reproduces offline.",
+        "Monthly coverage tables show the snowmelt season without rescaling partial months.",
+        "Attribution is recorded in `SOURCES.md`."
+      ],
+      "allowed_paths": [
+        "scenarios/observations/",
+        "src/earth_rehearsal/observed_data.py",
+        "SOURCES.md",
+        "tests/test_observed.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-601"
+      ],
+      "ladders_to": [
+        "G1"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [
+        "Confirm the committed raw file is byte-identical to a fresh download of the recorded request URL."
+      ],
+      "status": "open"
+    },
+    {
+      "id": "ER-604",
+      "wave": "R6",
+      "title": "Compare several river stations side by side without pooling them",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Hydrologists compare stations, but averaging different rivers into one number hides everything interesting. A side-by-side run keeps each station's coverage and quality visible and refuses to pool them.",
+      "instructions": [
+        "Allow `observations run` to accept `--snapshot` more than once and write one bundle with a section per station.",
+        "Show coverage, quality-flag counts and period summaries per station in adjacent tables; never compute cross-station totals or means.",
+        "Each station keeps its own provenance and reference arithmetic."
+      ],
+      "acceptance_criteria": [
+        "A two-station run produces per-station tables and no pooled statistic (checked by a test that searches summary keys).",
+        "Inspect and reproduce work on the multi-station bundle.",
+        "Single-station behaviour is unchanged."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/observed_cli.py",
+        "src/earth_rehearsal/observed_bundle.py",
+        "src/earth_rehearsal/observed_report.py",
+        "tests/test_observed.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-601"
+      ],
+      "ladders_to": [
+        "G1",
+        "G3"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-605",
+      "wave": "R6",
+      "title": "Refuse a silently replaced river record",
+      "size": "S",
+      "difficulty": "medium",
+      "goal": "Agencies revise data. If a new download replaces an old one under the same name, earlier studies stop being reproducible without anyone noticing. Requiring a new snapshot id and a declared difference keeps history intact.",
+      "instructions": [
+        "Add a check that two snapshots of the same site, parameter and statistic must have different ids and a `supersedes` field listing what changed (date range, revised values count).",
+        "Refuse to overwrite an existing snapshot folder.",
+        "Add tests for a silent replacement (same id, different bytes) and a declared supersession."
+      ],
+      "acceptance_criteria": [
+        "A silent replacement is rejected with a clear message.",
+        "A declared supersession is accepted and shown in the catalogue.",
+        "Existing snapshots are untouched."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/observed_data.py",
+        "scenarios/observations/CATALOG.json",
+        "tests/test_observed.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-601"
+      ],
+      "ladders_to": [
+        "G1"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-606",
+      "wave": "R6",
+      "title": "Publish a generated table of admitted records for target G1",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Progress toward G1 should be visible without counting folders. A generated page listing every admitted record by agency, with a check that keeps it current, is the public score for that target.",
+      "instructions": [
+        "Add `tools/render_records.py` that reads `CATALOG.json` and writes `docs/OBSERVED-RECORDS.md`: one row per record and a total by agency.",
+        "Support `--check` to fail when the page is stale.",
+        "Link it from README and ROADMAP target G1."
+      ],
+      "acceptance_criteria": [
+        "`docs/OBSERVED-RECORDS.md` matches the generator.",
+        "`--check` fails after a catalogue change until regenerated.",
+        "README links the page."
+      ],
+      "allowed_paths": [
+        "tools/render_records.py",
+        "docs/OBSERVED-RECORDS.md",
+        "README.md",
+        "tests/test_observed.py"
+      ],
+      "required_commands": [
+        "python3 tools/render_records.py --check",
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-601"
+      ],
+      "ladders_to": [
+        "G1"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-701",
+      "wave": "R7",
+      "title": "Cancel a running batch and keep every unrun case counted",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Long sensitivity batches get stopped. When that happens, the cases that never ran must still appear in the totals as not run, or the summary quietly looks better than it is.",
+      "instructions": [
+        "Handle SIGINT and SIGTERM in `campaign run`: finish or abandon the current case cleanly, mark the rest `NOT_RUN_CANCELLED`, write the summary and a resumable manifest, exit non-zero.",
+        "Add a subprocess test that sends SIGINT mid-batch and checks the counts."
+      ],
+      "acceptance_criteria": [
+        "After cancellation, run plus not-run cases equal the declared total.",
+        "The summary and report state that the batch was cancelled.",
+        "No half-written case folder remains."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/campaign.py",
+        "src/earth_rehearsal/protocol_cli.py",
+        "tests/test_protocols.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-702",
+      "wave": "R7",
+      "title": "Resume a stopped batch without repeating finished work",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Rerunning a whole batch after an interruption wastes hours and can produce duplicates. Resuming only the missing cases, and refusing to mix results from a changed study, keeps batches cheap and honest.",
+      "instructions": [
+        "Add `campaign resume <manifest>` that reruns only cases without a verified result.",
+        "Refuse to resume if the study, code version or thresholds differ from the manifest.",
+        "Never create a second result for a case; a test checks ids are unique after resume."
+      ],
+      "acceptance_criteria": [
+        "Resuming a cancelled batch completes it with each case run exactly once.",
+        "Resuming against a changed study is refused with a clear reason.",
+        "Final summary equals a never-interrupted run on the same study."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/campaign.py",
+        "src/earth_rehearsal/protocol_cli.py",
+        "tests/test_protocols.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-701"
+      ],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-703",
+      "wave": "R7",
+      "title": "Cap how much disk a study or batch may write",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "A study that fills someone's disk is a study they will not run again. A declared size limit that stops the run with a clear message, and records the stop, protects contributors' machines.",
+      "instructions": [
+        "Add an optional `max_output_bytes` to study and campaign settings with a safe default.",
+        "Track bytes written by the bundle writers; stop with a specific error and recorded reason when exceeded.",
+        "Test with a tiny limit."
+      ],
+      "acceptance_criteria": [
+        "Exceeding the limit stops the run with a fix-it message and leaves no partial bundle.",
+        "The default limit does not affect any bundled study.",
+        "The limit is shown in the report settings section."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/bundle.py",
+        "src/earth_rehearsal/campaign.py",
+        "src/earth_rehearsal/study.py",
+        "tests/test_bundle.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-704",
+      "wave": "R7",
+      "title": "Bound steps and time for single network studies too",
+      "size": "S",
+      "difficulty": "medium",
+      "goal": "Batches already get budgets; single catchment studies should not be able to run forever either. Applying the same declared ceilings to one study keeps the behaviour consistent and predictable.",
+      "instructions": [
+        "Add optional `max_steps` and `max_wall_seconds` to network study settings, validated in `network_study.py`.",
+        "Stop cleanly with a recorded `NOT_RUN_BUDGET` outcome and a report note when exceeded.",
+        "Test both limits with tiny values."
+      ],
+      "acceptance_criteria": [
+        "Both limits stop the run and record the reason in the summary.",
+        "Bundled network studies are unaffected by the defaults.",
+        "Inspect accepts a budget-stopped bundle and shows the stop."
+      ],
+      "allowed_paths": [
+        "src/earth_rehearsal/network_study.py",
+        "src/earth_rehearsal/network_numerical.py",
+        "src/earth_rehearsal/network_report.py",
+        "tests/test_network.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-801",
+      "wave": "R8",
+      "title": "Package a v1.0 release candidate with the real-river and custody studies",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "A release is what outsiders actually download. Packaging the observed and temporal-custody studies with their verification scripts, and checking the package itself, is the last step before anyone outside can reproduce v1.0.",
+      "instructions": [
+        "Extend `tools/package_release.py` and `tools/verify_package.py` to include the temporal-custody scenario, CLI and documentation alongside the observed study.",
+        "The verifier runs `doctor`, the observed study and the custody study from the unpacked package in a temporary folder and compares manifests.",
+        "Keep the existing secret and local-path rejection rules."
+      ],
+      "acceptance_criteria": [
+        "`python3 tools/package_release.py` builds a candidate and `python3 tools/verify_package.py` passes on it.",
+        "The package contains no home-directory paths or credentials (existing check).",
+        "Release notes draft lists exactly what changed since v0.5."
+      ],
+      "allowed_paths": [
+        "tools/package_release.py",
+        "tools/verify_package.py",
+        "docs/RELEASE-V1-NOTES.md",
+        "tests/test_repo_hygiene.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-403",
+        "ER-101"
+      ],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-802",
+      "wave": "R8",
+      "title": "Check submitted reproduction reports and keep a public ledger",
+      "size": "M",
+      "difficulty": "medium",
+      "goal": "Each outside reproduction should land in a ledger that anyone can recount. A small tool that validates a submitted report and appends it, labelled human or agent, makes target G5 auditable.",
+      "instructions": [
+        "Add `tools/record_reproduction.py` that validates a reproduction JSON (bundle id, OS, Python, commands, hash results, outcome, human or agent) and appends it to `docs/reproductions/ledger.jsonl`.",
+        "Reject duplicates and reports with missing hash results.",
+        "Add `--summary` printing counts by OS and outcome, with agent runs separate."
+      ],
+      "acceptance_criteria": [
+        "Valid reports append exactly one line; invalid ones change nothing.",
+        "The summary never counts agent runs toward the human total.",
+        "Tests cover duplicates, missing fields and each OS."
+      ],
+      "allowed_paths": [
+        "tools/record_reproduction.py",
+        "docs/reproductions/",
+        "tests/test_record_reproduction.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-105"
+      ],
+      "ladders_to": [
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-803",
+      "wave": "R8",
+      "title": "Update the reviewer checklist for what v1.0 ships",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Qualified reviewers need to know exactly what to check and what is out of scope. Refreshing the review kit for the observed and custody studies lets a hydrologist or engineer review v1.0 in one sitting.",
+      "instructions": [
+        "Update `docs/REVIEW-KIT.md` with a v1.0 section: what each study claims and does not claim, the commands to run, the falsifiers to try and a short form to record findings.",
+        "Cross-link `docs/V1-CONTRACT.md` gates to the checklist items."
+      ],
+      "acceptance_criteria": [
+        "Every v1.0 contract gate maps to at least one checklist item.",
+        "The kit states which items need a human domain reviewer.",
+        "Links resolve to files in the repository."
+      ],
+      "allowed_paths": [
+        "docs/REVIEW-KIT.md",
+        "docs/V1-CONTRACT.md"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [
+        "ER-404"
+      ],
+      "ladders_to": [
+        "G4",
+        "G6"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-804",
+      "wave": "R8",
+      "title": "Bring the limitations page up to date for v1.0",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "Saying clearly what the workbench cannot show is part of the evidence. The limitations page must cover the new custody study and every new river record before anyone outside relies on them.",
+      "instructions": [
+        "Add v1.0 sections to `docs/LIMITATIONS.md`: temporal custody (synthetic, accounting only, no disposal or cleanup claim), observed records (point stations, daily means, no trend or cause claims), and portability status per OS.",
+        "Add a test that every evidence tier used by any report appears on the page."
+      ],
+      "acceptance_criteria": [
+        "Each evidence tier string used in reports appears in `docs/LIMITATIONS.md` (test).",
+        "The page states the per-OS verification status as it really is.",
+        "No limitation is removed without a linked evidence change."
+      ],
+      "allowed_paths": [
+        "docs/LIMITATIONS.md",
+        "tests/test_report.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G4",
+        "G5"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    },
+    {
+      "id": "ER-805",
+      "wave": "R8",
+      "title": "Give corrections a public home and a clear process",
+      "size": "S",
+      "difficulty": "easy",
+      "goal": "A rehearsal platform that cannot be corrected is not trustworthy. A corrections log and an issue form, with what happens after a report is accepted, turn disagreements into published fixes.",
+      "instructions": [
+        "Add `docs/CORRECTIONS.md` describing how to report an error, how it is checked, and how accepted corrections are published with the affected bundles and versions.",
+        "Add `.github/ISSUE_TEMPLATE/correction.yml` with affected bundle or document, what is wrong, evidence and suggested fix.",
+        "Start the log with an empty table and its column meanings."
+      ],
+      "acceptance_criteria": [
+        "The form loads with its required fields (repo hygiene test).",
+        "The process says who decides and how a correction is linked to a release.",
+        "README links the corrections page."
+      ],
+      "allowed_paths": [
+        "docs/CORRECTIONS.md",
+        ".github/ISSUE_TEMPLATE/",
+        "README.md",
+        "tests/test_repo_hygiene.py"
+      ],
+      "required_commands": [
+        "python3 -I -m unittest discover -s tests -v",
+        "python3 tools/validate_plan.py --self-test",
+        "python3 tools/render_plan.py --check"
+      ],
+      "depends_on": [],
+      "ladders_to": [
+        "G5",
+        "G6"
+      ],
+      "expected_deliverable": "One focused pull request against main with the change and its tests.",
+      "manual_check": [],
+      "status": "open"
+    }
+  ]
+}
