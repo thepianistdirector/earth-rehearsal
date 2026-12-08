@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +18,10 @@ class RoadmapJsonTests(unittest.TestCase):
         self.road = json.loads(ROADMAP_JSON.read_text(encoding='utf-8'))
 
     def assert_goals(self, goals: list[str]) -> None:
+        self.assertIsInstance(goals, list)
         self.assertTrue(goals)
+        for goal in goals:
+            self.assertIsInstance(goal, str)
         self.assertLessEqual(len(goals), 8)
         for goal in goals:
             self.assertTrue(goal.strip())
@@ -22,6 +29,7 @@ class RoadmapJsonTests(unittest.TestCase):
 
     def test_exact_top_level_shape(self) -> None:
         self.assertEqual(set(self.road), {'vision', 'horizons', 'quarters'})
+        self.assertIsInstance(self.road['vision'], str)
         self.assertTrue(self.road['vision'].strip())
         self.assertLessEqual(len(self.road['vision']), 1200)
 
@@ -29,6 +37,8 @@ class RoadmapJsonTests(unittest.TestCase):
         self.assertEqual([h['label'] for h in self.road['horizons']], ['5 years', '3 years', '12 months'])
         for horizon in self.road['horizons']:
             self.assertEqual(set(horizon), {'label', 'summary', 'goals'})
+            self.assertIsInstance(horizon['summary'], str)
+            self.assertTrue(horizon['summary'].strip())
             self.assertLessEqual(len(horizon['summary']), 800)
             self.assert_goals(horizon['goals'])
 
@@ -39,6 +49,9 @@ class RoadmapJsonTests(unittest.TestCase):
         self.assertEqual([q['status'] for q in quarters], ['now', 'next', 'later', 'later'])
         for quarter in quarters:
             self.assertEqual(set(quarter), {'label', 'status', 'theme', 'summary', 'goals'})
+            for key in ('theme', 'summary'):
+                self.assertIsInstance(quarter[key], str)
+                self.assertTrue(quarter[key].strip())
             self.assertLessEqual(len(quarter['theme']), 120)
             self.assertLessEqual(len(quarter['summary']), 800)
             self.assert_goals(quarter['goals'])
@@ -50,6 +63,18 @@ class RoadmapJsonTests(unittest.TestCase):
             self.assertIn(item['summary'], roadmap)
             for goal in item['goals']:
                 self.assertIn(goal, roadmap)
+
+    def test_render_check_reads_roadmap_json_from_the_given_root(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / 'repo'
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns('.git', '__pycache__', 'scenarios', 'src'))
+            road = json.loads((copy / 'tanduna' / 'roadmap.json').read_text(encoding='utf-8'))
+            road['vision'] = road['vision'] + ' Changed only in the copy.'
+            (copy / 'tanduna' / 'roadmap.json').write_text(json.dumps(road, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            result = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'render_plan.py'), '--check', '--root', str(copy)],
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn('ROADMAP.md', result.stdout)
 
 
 if __name__ == '__main__':

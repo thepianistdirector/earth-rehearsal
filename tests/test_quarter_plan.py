@@ -23,7 +23,7 @@ class QuarterPlanTests(unittest.TestCase):
         self.waves = self.plan['waves']
 
     def test_waves_are_named_short_and_ordered(self) -> None:
-        self.assertGreaterEqual(len(self.waves), 6)
+        self.assertEqual(len(self.waves), 6, 'the quarter runs as six waves')
         ids = [w['id'] for w in self.waves]
         self.assertEqual(len(ids), len(set(ids)))
         for wave in self.waves:
@@ -38,17 +38,16 @@ class QuarterPlanTests(unittest.TestCase):
         months = [w['month'] for w in self.waves]
         self.assertEqual(months, sorted(months), 'waves must be listed in month order')
 
-    def test_waves_last_one_to_two_weeks_and_do_not_overlap(self) -> None:
+    def test_waves_last_two_weeks_back_to_back(self) -> None:
         previous_end = None
         for wave in self.waves:
             match = re.fullmatch(r'(\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})', wave['dates'])
             self.assertIsNotNone(match, f"{wave['id']} dates must read 'YYYY-MM-DD to YYYY-MM-DD'")
             start, end = (date.fromisoformat(part) for part in match.groups())
             days = (end - start).days + 1
-            self.assertGreaterEqual(days, 7, f"{wave['id']} is shorter than one week")
-            self.assertLessEqual(days, 14, f"{wave['id']} is longer than two weeks")
+            self.assertEqual(days, 14, f"{wave['id']} must last exactly two weeks")
             if previous_end is not None:
-                self.assertGreater(start, previous_end, f"{wave['id']} overlaps or precedes the previous wave")
+                self.assertEqual((start - previous_end).days, 1, f"{wave['id']} must start the day after the previous wave")
             previous_end = end
 
     def test_quest_fields_sizes_and_unique_identity(self) -> None:

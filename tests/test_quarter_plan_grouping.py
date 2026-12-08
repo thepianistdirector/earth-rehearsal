@@ -32,10 +32,12 @@ class QuarterGroupingTests(unittest.TestCase):
     def test_every_quest_names_one_distinct_tanduna_task(self) -> None:
         task_ids = [q['taskId'] for w in self.grouping['waves'] for q in w['quests']]
         for task_id in task_ids:
-            self.assertRegex(task_id, TASK_ID)
+            self.assertIsNotNone(TASK_ID.fullmatch(task_id), task_id)
         self.assertEqual(len(task_ids), len(set(task_ids)))
 
     def test_dependencies_match_the_canonical_quests(self) -> None:
+        listed = [d['quest'] for d in self.grouping['dependencies']]
+        self.assertEqual(len(listed), len(set(listed)), 'one dependency entry per quest')
         expected = {q['id']: sorted(q['depends_on']) for q in self.quarter['quests'] if q['depends_on']}
         actual = {d['quest']: sorted(d['dependsOn']) for d in self.grouping['dependencies']}
         self.assertEqual(actual, expected)

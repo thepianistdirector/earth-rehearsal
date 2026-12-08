@@ -50,11 +50,11 @@ These are deliberately aggressive planning targets, not promises. Each one is me
 
 """
 
-QUARTER_FILE = ROOT / 'tanduna' / 'quarter-2026-12.json'
-ROADMAP_FILE = ROOT / 'tanduna' / 'roadmap.json'
-def roadmap_block():
+QUARTER_FILE = Path('tanduna') / 'quarter-2026-12.json'
+ROADMAP_FILE = Path('tanduna') / 'roadmap.json'
+def roadmap_block(root=ROOT):
     """Render the 12-month, 3-year and 5-year roadmap from tanduna/roadmap.json (the Tanduna roadmap source)."""
-    road = json.loads(ROADMAP_FILE.read_text(encoding='utf-8'))
+    road = json.loads((root / ROADMAP_FILE).read_text(encoding='utf-8'))
     def goals(items):
         return ''.join(f'- {g}\n' for g in items) + '\n'
     horizons = {h['label']: h for h in road['horizons']}
@@ -68,9 +68,9 @@ def roadmap_block():
         out.append(f'## {heading}\n\n' + horizons[label]['summary'] + '\n\n' + goals(horizons[label]['goals']))
     return ''.join(out)
 
-def quarter_block():
+def quarter_block(root=ROOT):
     """Render this quarter's waves and quests from the canonical quarter plan."""
-    quarter = json.loads(QUARTER_FILE.read_text(encoding='utf-8'))
+    quarter = json.loads((root / QUARTER_FILE).read_text(encoding='utf-8'))
     published = quarter.get('already_published', {})
     lines = ['## This quarter, wave by wave\n\n',
              'Generated from [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) by `python3 tools/render_plan.py`. '
@@ -90,7 +90,7 @@ def quarter_block():
 def dumps(value):
     return json.dumps(value, indent=2, ensure_ascii=False) + '\n'
 
-def render(plan):
+def render(plan, root=ROOT):
     tasks = {t['id']: t for t in plan['tasks']}
     intro = ('Generated from `plan/tasks.json`; edit the canonical ledger, then run '
              '`python3 tools/render_plan.py`. Historical acceptance is preserved in '
@@ -100,7 +100,7 @@ def render(plan):
                   f"{len(tasks)} rows: 27 historical umbrella contracts and {len(tasks)-27} delivery outcomes. "
                   'Umbrellas preserve acceptance; they are not duplicate deliverables. New proposals start PLANNED. '
                   'Implementation, automated checks, runtime evidence, human review and public release are separate evidence levels.\n\n']
-    vision_block = VISION_BLOCK.replace('@@ROADMAP_JSON@@\n', roadmap_block()) + quarter_block() + '## Canonical 28-Wave Research Programme\n\n'
+    vision_block = VISION_BLOCK.replace('@@ROADMAP_JSON@@\n', roadmap_block(root)) + quarter_block(root) + '## Canonical 28-Wave Research Programme\n\n'
     road = ['# Earth Rehearsal roadmap\n\n', intro, vision_block, plan['objective']+'\n\n',
             'The 0.1 route is W01 → W02 → W03 → W04 → W05. It depends only on the accepted '
             'foundation, not on unfinished catchment or lifecycle contracts. Later 0.x and long-term waves are '
@@ -183,7 +183,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');parser.add_argument('--root',type=Path,default=ROOT)
     args=parser.parse_args();plan=json.loads((args.root/'plan/tasks.json').read_text())
     drift=[]
-    for name,content in render(plan).items():
+    for name,content in render(plan,args.root).items():
         p=args.root/name
         if args.check:
             if not p.exists() or p.read_text()!=content:drift.append(name)
