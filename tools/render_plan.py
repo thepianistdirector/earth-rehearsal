@@ -20,34 +20,17 @@ Before a city spends millions on a stormwater tunnel, a sewer upgrade or street 
 
 **How you can help.** Pick a small, clearly described quest on [Tanduna](https://tanduna.com/projects/earth-rehearsal) or GitHub, write the failing test first, and open a pull request. You can also try the software and tell us how long your first study took, reproduce a published result on your own computer, or review a study in your field.
 
-## The next 3 months (14 December 2026 to 14 March 2027)
+## The next 3 months (8 December 2026 to 1 March 2027)
 
-Each wave lasts one to two weeks and ends with something a user can do that they could not do before. The full list of quests per wave is in [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) and on Tanduna.
+The quarter runs as six two-week waves. Each one ends with something a user can do that they could not do before. The full list of quests per wave is below, in [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) and on [Tanduna](https://tanduna.com/projects/earth-rehearsal/roadmap).
 
-**Month 1 (14 December to 10 January): it runs everywhere, and time starts to matter.** We make sure a newcomer on Linux, macOS or Windows can check their setup, run the real-river study and report whether their results matched (wave *Runs the same on every laptop*). Then we turn the frozen time-varying custody experiment into working code: study files are validated, flow rates move between hourly and daily grids without losing a kilogram, and every moment a capture device fills up or is emptied is handled exactly and checked by a second, independent calculation (wave *Time-varying flows keep their books*).
+**Month 1 (8 December to 4 January): it runs everywhere, and every captured kilogram has a destination.** A newcomer on Linux, macOS or Windows can check their setup, run the real-river study and report whether their results matched. The frozen time-varying custody experiment becomes working code: flows move between hourly and daily grids without losing a kilogram, every moment a capture device fills up or is emptied is handled exactly and checked by a second, independent calculation (wave 1, *Runs on every laptop, and flows over time keep their books*). Then material taken out of a capture device is followed through transport and sorting to four honest end states, including "destination unknown", and doing nothing, reducing the source and capturing at the outlet run side by side, with hundreds of random storms thrown at the ledger (wave 2, *Captured material is followed to its last stop*).
 
-**Month 2 (11 January to 7 February): every captured kilogram has a destination.** Material taken out of a capture device is followed through transport, sorting and four honest end states, including "destination unknown", and the three compared options (do nothing, reduce the source, capture at the outlet) run side by side with energy kept separate from mass (wave *Captured material is followed to its last stop*). The results land in a sealed evidence folder with an offline report that anyone can inspect, attack with forged records and re-run, even after an interrupted run (wave *Custody evidence you can open, attack and rerun*).
+**Month 2 (5 January to 1 February): evidence you can attack, and a study without Python.** Custody results land in a sealed evidence folder with an offline report that anyone can inspect, attack with forged records, compare with another run and reproduce, even after an interrupted run (wave 3, *Custody evidence you can open, attack and rerun*). A first-time user can then create, check, read and reproduce a study using only commands and offline pages, every error says how to fix it, and the time a first study takes can be measured honestly (wave 4, *A full study without writing Python*).
 
-**Month 3 (8 February to 14 March): ready for people outside the project.** A first-time user can create, check, read and reproduce a study using only commands and offline pages, and every error says how to fix it (wave *A full study without writing Python*). At least four real river records sit in one catalogue and can be compared side by side without pooling (wave *More rivers, honestly labelled*). Long batches can be stopped and resumed without losing count (wave *Long batches stop safely and pick up where they left off*). The quarter ends with a v1.0 release candidate, a reproduction ledger, a corrections process and a reviewer checklist (wave *A v1.0 candidate anyone can verify*).
+**Month 3 (2 February to 1 March): more rivers, safe batches, and a v1.0 candidate.** At least four real river records sit in one catalogue and can be compared side by side without pooling, and long batches can be cancelled, bounded and resumed without losing count (wave 5, *More rivers, and long batches that stop safely*). The quarter ends with a v1.0 release candidate, a public reproduction ledger, a corrections process, a citation file and a reviewer checklist that matches what ships (wave 6, *A v1.0 candidate anyone can verify*).
 
-## The next 12 months
-
-**By March 2027: an auditable rehearsal you can run without writing Python.** Today you need to read code to set up anything beyond the bundled examples. By the end of the quarter you can pick a real river record, set up and run a study from the command line, follow captured material to its last stop, open an offline report on any laptop, and hand the folder to someone else who gets the same results, checked file by file, on Linux, macOS or Windows.
-
-**By June 2027: check your own drainage or water-network model.** Today the workbench only runs its own models. By June an engineer can run an existing SWMM stormwater model or EPANET water-network model through Earth Rehearsal, in a locked-down sandbox, and get an independent check of whether it conserves water, where captured pollution ends up, and whether the ranking of options survives a wetter storm or a finer time step.
-
-**By September 2027: heat and climate join water.** Today nothing in the workbench handles heat. By September a study can use versioned public climate data with no hidden gap-filling, compare cooling options such as street trees and cool roofs with an energy ledger, and show water, pollution and heat trade-offs side by side instead of one blended score.
-
-**By December 2027: a public archive of rehearsed decisions.** Today there are no published case studies. By December anyone can browse, download and re-run at least three rehearsals of real public decisions, each reviewed by two independent experts, file a correction and watch it get resolved in public.
-
-## In 3 years (end of 2029)
-
-Earth Rehearsal becomes the place where environmental models are checked before money is spent. Dozens of reviewed rehearsals cover stormwater, water supply, river quality and urban heat in cities on several continents. The main open simulators connect through adapters maintained by the domain experts who use them, and real records from many agencies sit in one catalogue with their terms and gaps visible. Universities teach with it, and anyone can submit a published agency study and have it rehearsed independently in the open. For a resident or a council member, "show me the rehearsal" becomes a normal question to ask, with an answer they can check.
-
-## In 5 years (end of 2031)
-
-Earth Rehearsal is the open, shared layer for testing environmental decisions before they are built. Large public water and heat investments are routinely rehearsed and reproduced by independent groups before funding is approved. Rehearsals cover water quantity, water quality, urban heat and coupled climate futures, and after projects are built the archive compares what each rehearsal expected with what was later measured, honestly labelled, so the whole field learns which predictions held up. A community of contributors governs the project, it runs offline on any laptop in many languages, and checking a model becomes as ordinary as checking a budget.
-
+@@ROADMAP_JSON@@
 ## Measurable 12-month targets (December 2027)
 
 These are deliberately aggressive planning targets, not promises. Each one is measured in public, and a missed target is reported as missed, with its denominator.
@@ -67,11 +50,27 @@ These are deliberately aggressive planning targets, not promises. Each one is me
 
 """
 
-QUARTER_FILE = ROOT / 'tanduna' / 'quarter-2026-12.json'
+QUARTER_FILE = Path('tanduna') / 'quarter-2026-12.json'
+ROADMAP_FILE = Path('tanduna') / 'roadmap.json'
+def roadmap_block(root=ROOT):
+    """Render the 12-month, 3-year and 5-year roadmap from tanduna/roadmap.json (the Tanduna roadmap source)."""
+    road = json.loads((root / ROADMAP_FILE).read_text(encoding='utf-8'))
+    def goals(items):
+        return ''.join(f'- {g}\n' for g in items) + '\n'
+    horizons = {h['label']: h for h in road['horizons']}
+    out = ['## Where this is going\n\n', road['vision'] + '\n\n',
+           'Generated from [`tanduna/roadmap.json`](tanduna/roadmap.json), the same text Tanduna shows.\n\n',
+           '## The next 12 months\n\n', horizons['12 months']['summary'] + '\n\n', goals(horizons['12 months']['goals'])]
+    for quarter in road['quarters']:
+        out.append(f"### {quarter['label']} ({quarter['status']}): {quarter['theme']}\n\n{quarter['summary']}\n\n")
+        out.append(goals(quarter['goals']))
+    for label, heading in (('3 years', 'In 3 years (end of 2029)'), ('5 years', 'In 5 years (end of 2031)')):
+        out.append(f'## {heading}\n\n' + horizons[label]['summary'] + '\n\n' + goals(horizons[label]['goals']))
+    return ''.join(out)
 
-def quarter_block():
+def quarter_block(root=ROOT):
     """Render this quarter's waves and quests from the canonical quarter plan."""
-    quarter = json.loads(QUARTER_FILE.read_text(encoding='utf-8'))
+    quarter = json.loads((root / QUARTER_FILE).read_text(encoding='utf-8'))
     published = quarter.get('already_published', {})
     lines = ['## This quarter, wave by wave\n\n',
              'Generated from [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) by `python3 tools/render_plan.py`. '
@@ -91,7 +90,7 @@ def quarter_block():
 def dumps(value):
     return json.dumps(value, indent=2, ensure_ascii=False) + '\n'
 
-def render(plan):
+def render(plan, root=ROOT):
     tasks = {t['id']: t for t in plan['tasks']}
     intro = ('Generated from `plan/tasks.json`; edit the canonical ledger, then run '
              '`python3 tools/render_plan.py`. Historical acceptance is preserved in '
@@ -101,7 +100,7 @@ def render(plan):
                   f"{len(tasks)} rows: 27 historical umbrella contracts and {len(tasks)-27} delivery outcomes. "
                   'Umbrellas preserve acceptance; they are not duplicate deliverables. New proposals start PLANNED. '
                   'Implementation, automated checks, runtime evidence, human review and public release are separate evidence levels.\n\n']
-    vision_block = VISION_BLOCK + quarter_block() + '## Canonical 28-Wave Research Programme\n\n'
+    vision_block = VISION_BLOCK.replace('@@ROADMAP_JSON@@\n', roadmap_block(root)) + quarter_block(root) + '## Canonical 28-Wave Research Programme\n\n'
     road = ['# Earth Rehearsal roadmap\n\n', intro, vision_block, plan['objective']+'\n\n',
             'The 0.1 route is W01 → W02 → W03 → W04 → W05. It depends only on the accepted '
             'foundation, not on unfinished catchment or lifecycle contracts. Later 0.x and long-term waves are '
@@ -184,7 +183,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');parser.add_argument('--root',type=Path,default=ROOT)
     args=parser.parse_args();plan=json.loads((args.root/'plan/tasks.json').read_text())
     drift=[]
-    for name,content in render(plan).items():
+    for name,content in render(plan,args.root).items():
         p=args.root/name
         if args.check:
             if not p.exists() or p.read_text()!=content:drift.append(name)
