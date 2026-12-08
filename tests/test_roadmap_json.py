@@ -64,18 +64,28 @@ class RoadmapJsonTests(unittest.TestCase):
             for goal in item['goals']:
                 self.assertIn(goal, roadmap)
 
-    def test_render_check_reads_roadmap_json_from_the_given_root(self) -> None:
+    def assert_check_fails_in_copy(self, relative: str, change) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / 'repo'
             shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns('.git', '__pycache__', 'scenarios', 'src'))
-            road = json.loads((copy / 'tanduna' / 'roadmap.json').read_text(encoding='utf-8'))
-            road['vision'] = road['vision'] + ' Changed only in the copy.'
-            (copy / 'tanduna' / 'roadmap.json').write_text(json.dumps(road, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            target = copy / 'tanduna' / relative
+            data = json.loads(target.read_text(encoding='utf-8'))
+            change(data)
+            target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             result = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'render_plan.py'), '--check', '--root', str(copy)],
                                     capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn('ROADMAP.md', result.stdout)
 
+    def test_render_check_reads_roadmap_json_from_the_given_root(self) -> None:
+        def change(road):
+            road['vision'] = road['vision'] + ' Changed only in the copy.'
+        self.assert_check_fails_in_copy('roadmap.json', change)
+
+    def test_render_check_reads_quarter_json_from_the_given_root(self) -> None:
+        def change(quarter):
+            quarter['quests'][0]['title'] = quarter['quests'][0]['title'] + ' (changed only in the copy)'
+        self.assert_check_fails_in_copy('quarter-2026-12.json', change)
 
 if __name__ == '__main__':
     unittest.main()
