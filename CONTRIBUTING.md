@@ -4,7 +4,7 @@ Welcome! Earth Rehearsal is an open-source (**AGPL-3.0-only**) environmental reh
 
 ## Where to start
 
-- **Quest catalog & GitHub issues:** Pick a well-scoped quest from [`tanduna/quests.json`](tanduna/quests.json) and the matching GitHub issues labeled `quest` (`#13`–`#24`, with `good first issue` on `#13`, `#15`, `#16` and `#24`); each quest lists the 12-month targets (G1–G6 in `ROADMAP.md`) it moves. The [Tanduna](https://tanduna.com) project `earth-rehearsal` shows the same roadmap and quest list; its 11 quest tasks become claimable there once their publication is approved (`BLOCKERS.md`).
+- **Quest catalog & GitHub issues:** Pick a well-scoped quest from [`tanduna/quests.json`](tanduna/quests.json) and the matching GitHub issues labeled `quest` (`#13`–`#24`, with `good first issue` on `#13`, `#15`, `#16` and `#24`); each quest lists the 12-month targets (G1–G6 in `ROADMAP.md`) it moves. The [Tanduna project `earth-rehearsal`](https://tanduna.com/projects/earth-rehearsal) shows the same roadmap and quest list; its 11 quest tasks become claimable there once their publication is approved (`BLOCKERS.md`).
 - **External simulator adapters:** PRs introducing or advancing adapters for **SWMM**, **EPANET**, climate/meteorology provenance, or urban cooling are welcome! Adapters must declare explicit domain boundaries, SI units, spatial/temporal support, conservation/custody hooks, and verified isolation so the core workbench remains pure Python 3.12+ standard library and runnable offline.
 
 ## Workflow & verification
@@ -41,4 +41,4 @@ python3 earth.py catchment inspect runs/contribution-catchment
 
 ## Coordination
 
-Use [GitHub](https://github.com/thepianistdirector/earth-rehearsal) for pull requests and issue tracking; [Tanduna](https://tanduna.com) quest-task publication status is tracked in [BLOCKERS.md](BLOCKERS.md) and [STATUS.md](STATUS.md).
+Use [GitHub](https://github.com/thepianistdirector/earth-rehearsal) for pull requests and issue tracking; the publication status of the 11 open quest tasks on [Tanduna](https://tanduna.com/projects/earth-rehearsal) is tracked in [BLOCKERS.md](BLOCKERS.md).
