@@ -2,26 +2,55 @@
 
 Generated from `plan/tasks.json`; edit the canonical ledger, then run `python3 tools/render_plan.py`. Historical acceptance is preserved in [lineage](plan/lineage/architecture-foundation-2026-09-07/manifest.json). A mapped BOX-001 portion does not complete a broader original contract.
 
-## 12-Month Vision: An Open, Falsifiable Rehearsal Engine for Environmental Decisions
+## 12-Month Vision: Rehearse Every Water and Heat Decision in the Open Before It Is Built
 
-Environmental intervention studies span separate tools—catchment transport models, urban drainage solvers (SWMM), pressurized water models (EPANET), urban energy models, and climate datasets. Without shared accounting and reproducible evidence bundles, it is difficult for an independent reviewer to test whether captured waste retains terminal custody, whether missing observations were silently filled, or whether intervention rankings reverse under grid refinement or storm-regime changes.
+### What changes for the people who use it
 
-Over the next 12 months, **Earth Rehearsal** aims to become the open, AGPL-3.0 multi-domain scientific platform where hydrologists, environmental data scientists, and engineering teams can test those questions directly: ingesting pinned public observations, pairing conservative synthetic controls with sandboxed adapters to external simulators (**SWMM** urban drainage, **EPANET** pressurized water, **urban cooling**, and **climate forcing**), auditing mass and energy custody across domain boundaries, and publishing hash-verified, offline-reproducible evidence bundles that any skeptic can re-run and challenge locally—with zero proprietary licenses or cloud lock-in. Hashes bind retained bytes and do not prove author authenticity.
+Cities, utilities and agencies commit large public budgets to stormwater tunnels, green infrastructure, pipe renewal and heat-mitigation programmes on the strength of model runs that the public, independent scientists and often the decision makers themselves cannot re-run. When a model silently loses mass, fills missing observations, or ranks the options differently at a finer grid or in a wetter year, nobody finds out until after the money is spent.
 
-- **First users & contributors:** Environmental data scientists, hydrologists/researchers, and Python developers focused on rigorous reproducibility.
-- **What must be true to hit this:** Conservation, custody, and falsifier invariants stay non-negotiable across every new domain; external simulator adapters execute behind verified isolation contracts (never ad-hoc shell wrappers) while the core workbench stays pure Python 3.12+ stdlib; and external contributors pick up Tanduna/GitHub quests to contribute real basin benchmarks, adapters, and qualified domain reviews.
-- **Permanently out of scope:** Physical hardware control, field deployment/intervention execution, and unverified real-world cleanup, disposal, ecological, or health efficacy claims. External simulator adapters are explicitly **in scope** via PRs when they satisfy typed domain, provenance, custody, and isolation gates.
+**Earth Rehearsal exists so that a water or heat decision can be rehearsed in the open first:** every kilogram of water and pollutant and every joule of heat accounted for across tools, every gap in the data visible, every ranking tested against the conditions that could flip it, and the whole study re-runnable by any skeptic on a laptop, offline, for free. The world it is building toward is one where "show me the rehearsal" is a normal question to ask before an environmental intervention is funded, and where the answer can be checked by anyone.
 
-## 12-Month Target Delivery Arc (Q1–Q4 — Planning Targets, Not Promised Dates)
+By December 2027 we want this to be ordinary:
 
-| Target Quarter | Versions | Target Milestone | Observable Outcomes (What a User Can Do) |
+- **A hydrologist** types a public gauge ID and, within an hour and without writing Python, holds a reproducible observed-flow study in which every missing, estimated or provisional value is disclosed rather than filled.
+- **A city drainage or water engineer** runs an existing SWMM or EPANET model through Earth Rehearsal and learns whether it conserves mass, where custody of captured pollutant ends, and whether the ranking of their options survives storm-regime and resolution changes.
+- **A skeptic, reviewer or journalist** downloads any published rehearsal, reproduces it bit-for-bit offline on Linux, macOS or Windows in under ten minutes, and attacks it with falsifiers; every disagreement that holds up becomes a published correction.
+
+### Measurable 12-month targets (December 2027)
+
+These are deliberately aggressive planning targets, not promises. Each one is measured in public, and a missed target is reported as missed, with its denominator.
+
+| Target | What is true | Measured by | Quarter |
 | --- | --- | --- | --- |
-| **Quarter 1** (Dec 2026 – Mar 2027) | `v0.6` → `v1.0` | **Auditable Rehearsal Core** (`W07`, `W09`, `W10`, `W13`, `W20`, `W21`, `W23`–`W27`, inherited `W05`) | Run the pinned real USGS Potomac observed-flow study (`v0.6`), rehearse temporal coupling & intermittent finite-capacity servicing/custody with independent falsifiers (`v0.7`), create/inspect/export/reproduce studies through a guided offline CLI/HTML workflow without editing Python (`v0.8`), run bounded recoverable multi-station batches (`v0.9`), and ship `v1.0` with publishable artifacts and verified external reproduction. |
-| **Quarter 2** (Apr – Jun 2027) | `v1.1` → `v1.3` | **External Simulator Adapter SDK: SWMM & EPANET** (`W15`, `W16`) | Plug external simulators into Earth Rehearsal through a typed, sandboxed Adapter Contract (units, spatial/temporal support, conservation/custody ledger, adversarial isolation tests); run paired dry/storm urban drainage cases via a **SWMM adapter** (`W15`) and pressurized distribution cases via an **EPANET adapter** (`W16`) over 5+ pinned public multi-basin benchmarks without losing mass or conflating hydraulic claims. |
-| **Quarter 3** (Jul – Sep 2027) | `v1.4` → `v1.6` | **Climate Provenance, Urban Cooling & Coupled Lifecycle Custody** (`W17`, `W18`, `W19`, multi-domain `W20` follow-on) | Ingest versioned public climate/meteorology records with zero hidden interpolation (`W19`), couple urban cooling energy-boundary models (`W18`) and ecological restoration domain cards (`W17`) with catchment transport, and inspect multidimensional coupled lifecycle & terminal waste-custody tradeoffs that expose energy burdens and ranking reversals instead of collapsing tradeoffs into a single misleading score. |
-| **Quarter 4** (Oct – Dec 2027) | `v1.7` → `v2.0` | **Multi-Domain Search, Confirmation & Public Case Archive** (`W22` and multi-domain `W21`/`W23`–`W27` follow-on) | Register falsifiable multi-domain hypotheses across coupled adapters, run budget-matched search and sensitivity sweeps (`W22`), challenge intervention rankings against locked holdout confirmations, and publish peer-reviewable, correctable, offline-verifiable watershed & urban rehearsal bundles that independent contributors can download, attack with falsifiers, and reproduce locally. |
+| **G1** | Real observations at scale: pinned public records from open-data agencies whose terms permit redistribution, each with raw bytes, quality flags and independent reference arithmetic | ≥50 admitted records from ≥3 agencies | Q1 → Q4 |
+| **G2** | External simulators behind one contract: SWMM, EPANET, urban cooling and climate forcing adapters, each verified against the simulator's own reference examples and an independent conservation and custody ledger | 4 adapters, 100% of reference examples reproduced or explicitly refused | Q2 → Q3 |
+| **G3** | No-code guided rehearsal: a first-time user goes from a public gauge or model file to an inspected, exported, reproducible study without editing Python | median ≤60 minutes over ≥10 real first-time participants | Q1 → Q2 |
+| **G4** | Public rehearsal cases of real decision questions (for example combined-sewer-overflow options, pressure management, street trees versus cool roofs), built only from public data, each with a stated evidence tier and no claim beyond it | ≥3 cases, each reviewed by ≥2 qualified independent domain reviewers | Q2 → Q4 |
+| **G5** | Independent reproduction: published bundles re-run by people outside the maintainers, on every supported operating system, with every disagreement published | ≥100 logged reproductions on 3 operating systems | Q1 → Q4 |
+| **G6** | An open scientific community that owns the platform | ≥25 external contributors with merged PRs, ≥5 domain experts maintaining an adapter or benchmark | Q1 → Q4 |
 
-See [`tanduna/quests.json`](tanduna/quests.json) and GitHub issues labeled `quest` (`#13`–`#22`) for small, well-scoped contributor tasks that ladder directly into Q1–Q4 above, and [`docs/V1-CONTRACT.md`](docs/V1-CONTRACT.md) for the frozen v1.0 evidence contract.
+### What would have to be true to hit this
+
+- The conservation, custody and falsifier core never bends: every new domain ships its own ledger and negative controls before its first ranking.
+- External simulators run behind real isolation (separate process, pinned binary hash, no network, bounded resources), so the core stays Python 3.12+ standard library only and the test suite never needs the binaries.
+- Every admitted record has redistribution terms that allow it; anything else is refused, not mirrored.
+- Qualified human reviewers and real first-time participants show up. Agent reviews never count toward G3, G4 or G5, so Tanduna quests, the review kit and the reproduction report must make outside participation cheap.
+- The core is verified on Windows as well as Linux and macOS (today only Linux and macOS are verified).
+
+**Permanently out of scope:** physical hardware control, field deployment or execution of interventions, and unverified real-world cleanup, disposal, ecological or health efficacy claims. External simulator adapters are explicitly **in scope** via PRs when they satisfy typed domain, provenance, custody and isolation gates. Hashes bind retained bytes; they do not prove the authenticity of an author who controls all files.
+
+**First users and contributors:** environmental data scientists, hydrologists and researchers, and Python developers who care about rigorous reproducibility; then the city and utility engineering teams who own the decisions.
+
+## 12-Month Delivery Arc (Planning Targets, Not Promised Dates)
+
+| Quarter | Ships | What a user can do at the end of the quarter | Exit evidence | Waves | Targets |
+| --- | --- | --- | --- | --- | --- |
+| **Q1** (Dec 2026 – Mar 2027) | `v0.7` → `v1.0` **Auditable rehearsal core** | Run the pinned USGS Potomac observed-flow study; rehearse pulse and step forcing with intermittent finite-capacity servicing and terminal custody, with independent falsifiers (`v0.7`); create, inspect, export and reproduce a study through `earth.py quickstart` and offline HTML without editing Python (`v0.8`); run bounded, recoverable multi-station batches (`v0.9`); download a `v1.0` bundle and reproduce it. | All `v1.0` contract gates in [`docs/V1-CONTRACT.md`](docs/V1-CONTRACT.md), including a real outside reproduction and human domain review; ≥5 admitted observed records; Windows in CI. | `W05`, `W07`, `W09`, `W10`, `W13`, `W20`, `W21`, `W23`–`W27` | G1, G3, G5, G6 |
+| **Q2** (Apr – Jun 2027) | `v1.1` → `v1.3` **Simulator adapter SDK: SWMM and EPANET** | Run your own SWMM `.inp` or EPANET network through a typed, sandboxed adapter; get a mass-balance and custody ledger that is checked independently of the simulator's own continuity report; compare paired dry and storm cases; see when a hydraulic claim is refused because it falls outside the adapter's declared domain. | Both adapters reproduce the simulators' reference examples; adversarial isolation tests pass; ≥20 records from ≥2 agencies; first public rehearsal case (combined-sewer overflow) in review; guided workflow timed with real participants. | `W15`, `W16` | G1, G2, G3, G4 |
+| **Q3** (Jul – Sep 2027) | `v1.4` → `v1.6` **Heat, climate and coupled custody** | Drive any study with versioned public climate forcing and no hidden interpolation; rehearse urban cooling options with an energy-boundary ledger; inspect coupled water, pollutant and energy tradeoffs side by side, with ranking reversals shown instead of being collapsed into one score. | All four adapters live; second and third public cases in review; ≥50 logged outside reproductions. | `W17`, `W18`, `W19`, `W20` | G2, G4, G5 |
+| **Q4** (Oct – Dec 2027) | `v1.7` → `v2.0` **Public rehearsal archive** | Register a falsifiable multi-domain hypothesis; run budget-matched search and sensitivity sweeps; challenge rankings against locked holdout confirmation; browse, download and reproduce reviewed public cases; file a correction that is tracked to resolution. | G1–G6 measured and published, misses included; `v2.0` archive reproducible offline on three operating systems. | `W21`–`W27` (multi-domain) | G1–G6 |
+
+See [`tanduna/quests.json`](tanduna/quests.json) and GitHub issues labeled `quest` for small, well-scoped contributor tasks; each quest names the targets it ladders to (`ladders_to`).
 
 ## Canonical 28-Wave Research Programme
 

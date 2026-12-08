@@ -13,9 +13,11 @@ Updated: 2026-12-08.
 - **T1 (CI, `review-bound`, `AGENTS.md`, `LICENSE`):** Merged via PR #11 (`e4dc9ed` — `ubuntu-latest` CI, `review-bound` gate, `AGENTS.md`, leading whitespace stripped from `LICENSE`, `AGPL-3.0` verified).
 - **T2 (Contributor-ready launch docs & quests):** `ROADMAP.md` (via `tools/render_plan.py`), `README.md`, `CONTRIBUTING.md`, `PROGRESS.md`, `BLOCKERS.md`, and `tanduna/quests.json` (10 quests `ER-Q01`–`ER-Q10` laddering from `v0.7` through Q2–Q3 SWMM/EPANET/climate contracts), with matching GitHub `quest` issues `#13`–`#22` live.
 
+- **T3 (Ambitious 12-month vision):** Vision rewritten around what users can do by December 2027, with six measurable targets (G1–G6), a quarter-by-quarter arc with exit evidence, quests `ER-Q11` (three-OS CI) and `ER-Q12` (second open data agency), and a test that every quest ladders to a declared target.
+
 ## What Contributors Can Pick Up Now
 
-- Ready-to-claim quests live in [`tanduna/quests.json`](tanduna/quests.json) and GitHub issues `#13`–`#22` labeled `quest` (`good first issue` available on `#13` `ER-Q01`, `#15` `ER-Q03`, and `#16` `ER-Q04`).
+- Ready-to-claim quests live in [`tanduna/quests.json`](tanduna/quests.json) and GitHub issues `#13`–`#24` labeled `quest` (`good first issue` on `#13` `ER-Q01`, `#15` `ER-Q03`, `#16` `ER-Q04` and `#24` `ER-Q12`). Each names the 12-month targets it moves.
 - External contributor PRs `#1`–`#9` are open and queued for maintainer review and triage.
 
 ## Next Autonomous Build Track

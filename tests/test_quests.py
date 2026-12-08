@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +63,27 @@ class QuestCatalogTests(unittest.TestCase):
             any('good first issue' in q['labels'] for q in quests),
             'At least one quest should be labeled good first issue',
         )
+
+    def test_every_quest_ladders_to_a_declared_vision_target(self) -> None:
+        roadmap = (ROOT / 'ROADMAP.md').read_text(encoding='utf-8')
+        # Target rows look like: | **G1** | <target> | <measured by> | <quarter> |
+        rows = re.findall(r'^\| \*\*(G\d+)\*\* \|([^|]+)\|([^|]+)\|([^|]+)\|$', roadmap, re.MULTILINE)
+        targets = [row[0] for row in rows]
+        self.assertGreaterEqual(len(targets), 4, 'ROADMAP.md must declare measurable 12-month targets G1..Gn')
+        self.assertEqual(len(targets), len(set(targets)), 'Duplicate vision target id in ROADMAP.md')
+        for target_id, _target, measured_by, _quarter in rows:
+            self.assertRegex(measured_by, r'\d', f'{target_id} needs a numeric measure')
+
+        payload = json.loads((ROOT / 'tanduna' / 'quests.json').read_text(encoding='utf-8'))
+        covered: set[str] = set()
+        for quest in payload['quests']:
+            ladders = quest.get('ladders_to')
+            self.assertIsInstance(ladders, list, f'{quest["id"]} needs ladders_to')
+            self.assertTrue(ladders, f'{quest["id"]} must ladder to at least one target')
+            for target_id in ladders:
+                self.assertIn(target_id, targets, f'{quest["id"]} ladders to undeclared target {target_id}')
+            covered.update(ladders)
+        self.assertEqual(set(targets) - covered, set(), 'Every vision target needs at least one quest')
 
 
 if __name__ == '__main__':
