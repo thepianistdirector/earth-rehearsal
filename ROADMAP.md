@@ -168,13 +168,13 @@ A temporal-custody study runs from one command into a sealed evidence folder tha
 A first-time user can create, check, read and reproduce a study using only commands and offline pages, every error tells them how to fix it, and the time it takes them can be measured honestly.
 
 - `ER-501` List the pinned river records and save a study file from command-line options (size M; targets G3)
-- `ER-502` Give every error a code and a one-sentence fix (size M; targets G3)
+- `ER-502` Give every error a code and a one-sentence fix (size M; targets G3) — after `ER-201`
 - `ER-503` Add a start page to every evidence folder (size S; targets G3, G5) — after `ER-401`
 - `ER-504` Make reports usable with a keyboard and a screen reader (size S; targets G3)
 - `ER-505` Keep reports readable on a phone-width screen (size S; targets G3) — after `ER-504`
 - `ER-506` Measure honestly how long a first study takes (size S; targets G3)
 - `ER-507` Write the facilitator kit for real first-time user sessions (size S; targets G3, G6) — after `ER-506`
-- `ER-508` Keep the quickstart page runnable by testing every command on it (size M; targets G3) — after `ER-501`
+- `ER-508` Keep the quickstart page runnable by testing every command on it (size M; targets G3) — after `ER-501`, `ER-101`
 - Also in this wave, published earlier: `ER-Q03`, `ER-Q04` (see `tanduna/quests.json`)
 
 ### Wave 5: More rivers, and long batches that stop safely (2027-02-02 to 2027-02-15)

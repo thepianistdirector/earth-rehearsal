@@ -1078,7 +1078,9 @@
         "python3 tools/validate_plan.py --self-test",
         "python3 tools/render_plan.py --check"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "ER-201"
+      ],
       "ladders_to": [
         "G3"
       ],
@@ -1305,7 +1307,8 @@
         "python3 tools/render_plan.py --check"
       ],
       "depends_on": [
-        "ER-501"
+        "ER-501",
+        "ER-101"
       ],
       "ladders_to": [
         "G3"
@@ -1814,17 +1817,19 @@
       "difficulty": "easy",
       "goal": "A hydrologist or engineer can review v1.0 in one sitting with a checklist that matches what ships. Qualified reviewers need to know exactly what to check and what is out of scope. Refreshing the review kit for the observed and custody studies lets a hydrologist or engineer review v1.0 in one sitting.",
       "instructions": [
+        "Add `tests/test_review_kit.py` first: it reads every gate in `docs/V1-CONTRACT.md`, checks each maps to at least one item in the v1.0 section of `docs/REVIEW-KIT.md`, and checks every relative link in the kit resolves to a file in the repository. It must fail before step 2.",
         "Update `docs/REVIEW-KIT.md` with a v1.0 section: what each study claims and does not claim, the commands to run, the falsifiers to try and a short form to record findings.",
         "Cross-link `docs/V1-CONTRACT.md` gates to the checklist items."
       ],
       "acceptance_criteria": [
-        "Every v1.0 contract gate maps to at least one checklist item.",
+        "Every v1.0 contract gate maps to at least one checklist item, checked by `tests/test_review_kit.py`.",
         "The kit states which items need a human domain reviewer.",
-        "Links resolve to files in the repository."
+        "Every relative link in the kit resolves to a file in the repository, checked by the same test."
       ],
       "allowed_paths": [
         "docs/REVIEW-KIT.md",
-        "docs/V1-CONTRACT.md"
+        "docs/V1-CONTRACT.md",
+        "tests/test_review_kit.py"
       ],
       "required_commands": [
         "python3 -I -m unittest discover -s tests -v",
@@ -1839,7 +1844,9 @@
         "G6"
       ],
       "expected_deliverable": "One focused pull request against main with the change and its tests.",
-      "manual_check": [],
+      "manual_check": [
+        "Read the v1.0 section of the kit and confirm which items it marks as needing a human domain reviewer."
+      ],
       "status": "open"
     },
     {
