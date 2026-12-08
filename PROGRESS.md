@@ -19,7 +19,7 @@ Updated: 2026-12-08.
 
 - **Tanduna publication (2026-12-08):** The 11 open quests are published as claimable tasks on [tanduna.com/projects/earth-rehearsal](https://tanduna.com/projects/earth-rehearsal) in two waves (Q1 auditable core: `ER-Q01`–`ER-Q06`, `ER-Q11`, `ER-Q12`; Q2–Q3 simulator adapters: `ER-Q08`–`ER-Q10`), pinned to `1495a28`, after a passing pre-publication review and the owner's recorded approval (publication `tpub_ca5d3d2ba4e432788419d34c2205b08d`). `tanduna/quests.json` mirrors the three text changes that review asked for (ER-Q05 objective, ER-Q10 scope, ER-Q11 objective).
 
-- **Quarter plan (2026-12-08):** The next three months (14 December 2026 to 14 March 2027) are planned as 8 waves and 41 quests in `tanduna/quarter-2026-12.json`, rendered wave by wave into `ROADMAP.md` and checked by `tests/test_quarter_plan.py`. The roadmap now reads in plain words at 3 months, 12 months, 3 years and 5 years, and the project has illustrative images in `docs/assets/` (prompts in `docs/assets/IMAGES.md`).
+- **Quarter plan (2026-12-08):** The next three months (14 December 2026 to 14 March 2027) are planned as 8 waves and 41 quests in `tanduna/quarter-2026-12.json`, rendered wave by wave into `ROADMAP.md` and checked by `tests/test_quarter_plan.py`. The roadmap now reads in plain words at 3 months, 12 months, 3 years and 5 years, and the project has illustrative images in `docs/assets/tanduna/` (prompts in `docs/assets/tanduna/IMAGES.md`).
 
 ## What Contributors Can Pick Up Now
 

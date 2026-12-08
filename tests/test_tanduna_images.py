@@ -1,6 +1,7 @@
 """Project images for Tanduna: listed in docs/assets/tanduna/images.json and within Tanduna's upload limits."""
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 import unittest
@@ -17,6 +18,7 @@ SIGNATURES = {
     '.jpeg': (b'\xff\xd8\xff',),
     '.webp': (b'RIFF',),
 }
+WEBP_TAG = b'WEBP'
 
 
 class TandunaImagesTests(unittest.TestCase):
@@ -32,6 +34,8 @@ class TandunaImagesTests(unittest.TestCase):
         self.assertIs(self.entries[0].get('cover'), True, 'the cover must be listed first')
         for entry in self.entries:
             self.assertLessEqual(set(entry), {'file', 'altText', 'cover', 'caption'})
+            if 'cover' in entry:
+                self.assertIsInstance(entry['cover'], bool, f"{entry['file']}: cover must be true or false")
             self.assertTrue(entry['altText'].strip())
             self.assertLessEqual(len(entry['altText']), 300)
 
@@ -47,6 +51,8 @@ class TandunaImagesTests(unittest.TestCase):
             self.assertIn(suffix, SIGNATURES, f'{name} must be PNG, JPEG or WebP')
             head = path.read_bytes()[:12]
             self.assertTrue(any(head.startswith(sig) for sig in SIGNATURES[suffix]), f'{name} content does not match its extension')
+            if suffix == '.webp':
+                self.assertEqual(head[8:12], WEBP_TAG, f'{name} is a RIFF file but not WebP')
             size = path.stat().st_size
             self.assertLessEqual(size, MAX_IMAGE_BYTES, f'{name} is larger than 3 MiB')
             total += size
@@ -55,6 +61,15 @@ class TandunaImagesTests(unittest.TestCase):
     def test_every_image_in_the_folder_is_listed(self) -> None:
         on_disk = {p.name for p in FOLDER.iterdir() if p.suffix.lower() in SIGNATURES}
         self.assertEqual(on_disk, {e['file'] for e in self.entries})
+
+    def test_release_package_includes_every_listed_image(self) -> None:
+        spec = importlib.util.spec_from_file_location('package_release', ROOT / 'tools' / 'package_release.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        packaged = {name for name, _ in module.inputs()}
+        for entry in self.entries:
+            self.assertIn(f"docs/assets/tanduna/{entry['file']}", packaged)
+        self.assertIn('docs/assets/tanduna/images.json', packaged)
 
 
 if __name__ == '__main__':
