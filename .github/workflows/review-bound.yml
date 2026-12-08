@@ -1,7 +1,7 @@
 name: review-bound
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, edited]
   issue_comment:
     types: [created, edited, deleted]
@@ -13,8 +13,8 @@ permissions:
   statuses: write
 
 jobs:
-  review-bound:
-    if: github.event_name == 'pull_request' || github.event.issue.pull_request != null
+  evaluate-review:
+    if: github.event_name == 'pull_request_target' || github.event.issue.pull_request != null
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -24,7 +24,7 @@ jobs:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
-            const prNumber = context.eventName === 'pull_request'
+            const prNumber = context.eventName === 'pull_request_target'
               ? context.payload.pull_request.number
               : context.payload.issue.number;
 
@@ -36,11 +36,6 @@ jobs:
 
             async function postStatus(state, description) {
               const trimmed = description.slice(0, 140);
-              const isFork = pr.head.repo && pr.head.repo.full_name !== `${owner}/${repo}`;
-              if (context.eventName === 'pull_request' && isFork) {
-                core.info(`Fork PR (${state}): ${trimmed}`);
-                return;
-              }
               await github.rest.repos.createCommitStatus({
                 owner,
                 repo,
@@ -49,17 +44,16 @@ jobs:
                 context: 'review-bound',
                 description: trimmed,
               });
+              core.info(`review-bound [${state}] on ${headSha.slice(0, 7)}: ${trimmed}`);
             }
 
             if (!builtByMatch && pr.user && pr.user.login !== owner) {
-              await postStatus('success', 'External contributor PR without Built-by gate');
+              await postStatus('pending', 'External PR: owner review required before merge');
               return;
             }
 
             if (!builtByMatch) {
-              const msg = 'Missing Built-by: <executed-model-id> line in PR body';
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', 'Missing Built-by: <executed-model-id> line in PR body');
               return;
             }
 
@@ -76,17 +70,13 @@ jobs:
               const decoded = Buffer.from(fileData.content, 'base64').toString('utf8');
               allowlist = JSON.parse(decoded).models || {};
             } catch (err) {
-              const msg = `Base branch ${baseRef} missing valid .github/review-models.json`;
-              await postStatus('failure', msg);
-              core.setFailed(`${msg}: ${err.message}`);
+              await postStatus('failure', `Base branch ${baseRef} missing valid .github/review-models.json`);
               return;
             }
 
             const authorFamily = allowlist[authorModel];
             if (!authorFamily) {
-              const msg = `Built-by model "${authorModel}" is not in base .github/review-models.json`;
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', `Built-by model "${authorModel}" is not in base .github/review-models.json`);
               return;
             }
 
@@ -103,18 +93,14 @@ jobs:
             );
 
             if (ownerVerdicts.length === 0) {
-              const msg = 'No <!-- review-bound v1 --> verdict comment from repo owner yet';
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', 'No <!-- review-bound v1 --> verdict comment from repo owner yet');
               return;
             }
 
             const latest = ownerVerdicts[ownerVerdicts.length - 1];
             const jsonMatch = (latest.body || '').match(/```json\s*([\s\S]*?)```/);
             if (!jsonMatch) {
-              const msg = 'Latest review-bound comment is missing a ```json block';
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', 'Latest review-bound comment is missing a ```json block');
               return;
             }
 
@@ -122,50 +108,37 @@ jobs:
             try {
               record = JSON.parse(jsonMatch[1].trim());
             } catch (err) {
-              const msg = `Malformed JSON in latest review-bound comment: ${err.message}`;
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', `Malformed JSON in latest review-bound comment: ${err.message}`);
               return;
             }
 
             if (record.head_sha !== headSha) {
-              const msg = `Verdict head_sha (${record.head_sha}) does not match PR head (${headSha})`;
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', `Verdict head_sha (${record.head_sha}) does not match PR head (${headSha})`);
               return;
             }
             if (record.verdict !== 'APPROVE') {
-              const msg = `Verdict is "${record.verdict}", expected "APPROVE"`;
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', `Verdict is "${record.verdict}", expected "APPROVE"`);
               return;
             }
             if (!Number.isInteger(record.round) || record.round < 1) {
-              const msg = `Invalid review round: ${record.round}`;
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', `Invalid review round: ${record.round}`);
               return;
             }
             if (record.author_model !== authorModel) {
-              const msg = `Verdict author_model (${record.author_model}) disagrees with Built-by (${authorModel})`;
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', `Verdict author_model (${record.author_model}) disagrees with Built-by (${authorModel})`);
               return;
             }
             const reviewerFamily = allowlist[record.reviewer_model];
             if (!reviewerFamily) {
-              const msg = `reviewer_model "${record.reviewer_model}" is not in base .github/review-models.json`;
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', `reviewer_model "${record.reviewer_model}" is not in base .github/review-models.json`);
               return;
             }
             if (reviewerFamily === authorFamily) {
-              const msg = `Reviewer family (${reviewerFamily}) matches author family (${authorFamily})`;
-              await postStatus('failure', msg);
-              core.setFailed(msg);
+              await postStatus('failure', `Reviewer family (${reviewerFamily}) matches author family (${authorFamily})`);
               return;
             }
 
-            const okMsg = `APPROVE round ${record.round} by ${record.reviewer_model} (${reviewerFamily}) for ${headSha.slice(0, 7)}`;
-            await postStatus('success', okMsg);
-            core.info(okMsg);
+            await postStatus(
+              'success',
+              `APPROVE round ${record.round} by ${record.reviewer_model} (${reviewerFamily}) for ${headSha.slice(0, 7)}`
+            );
