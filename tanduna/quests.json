@@ -125,7 +125,7 @@
     {
       "id": "ER-Q05",
       "title": "Add a second pinned public USGS river-discharge benchmark snapshot",
-      "objective": "Expand v0.9 observed-data coverage beyond Potomac (USGS-01646500) by adding a second pinned public-domain USGS daily-discharge benchmark (e.g., Colorado or Mississippi River, 2021–2024) with raw bytes, attribution, missing/estimated coverage audit, and reproduction test.",
+      "objective": "Expand observed-data coverage beyond Potomac (USGS-01646500) by adding a second pinned public-domain USGS daily-discharge benchmark (e.g., Colorado or Mississippi River, 2021–2024) with raw bytes, attribution, missing/estimated coverage audit, and reproduction test.",
       "acceptance_criteria": [
         "New pinned snapshot under `scenarios/observations/` includes raw USGS JSON bytes, explicit US Government public-domain attribution, parameter `00060`, statistic `00003`, and full calendar denominator accounting.",
         "`python3 earth.py observations run --scenario <new-id> --out <dir>` and `inspect`/`reproduce` pass offline with independent decimal arithmetic verification.",
@@ -274,6 +274,7 @@
       ],
       "scope_paths": [
         "src/earth_rehearsal/",
+        "scenarios/",
         "docs/benchmarks/",
         "tests/"
       ],
@@ -293,7 +294,7 @@
     {
       "id": "ER-Q11",
       "title": "Run the isolated test suite on Windows and macOS in CI and fix what breaks",
-      "objective": "Target G5 needs bit-for-bit reproduction on three operating systems, but only Linux and macOS are verified today. Add `windows-latest` and `macos-latest` to the GitHub Actions matrix and fix any path, newline or encoding assumption that makes the stdlib core behave differently on Windows, without loosening any tolerance or hash check.",
+      "objective": "Target G5 needs bit-for-bit reproduction on three operating systems. Today GitHub Actions CI runs only on `ubuntu-latest`; macOS was verified by hand for the v0.5 release and Windows has never been verified. Add `macos-latest` and `windows-latest` to the CI matrix and fix any path, newline or encoding assumption that makes the stdlib core behave differently there, without loosening any tolerance or hash check.",
       "acceptance_criteria": [
         "`.github/workflows/ci.yml` runs the existing verify steps on `ubuntu-latest`, `macos-latest` and `windows-latest` with Python 3.12, and all three pass.",
         "Any Windows fix comes with a test that fails before it (for example a CRLF or path-separator case) and passes after.",
