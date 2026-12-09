@@ -1,6 +1,6 @@
 {
-  "description": "Six-wave grouping of the 8 December 2026 to 1 March 2027 quarter, to apply in one step with Tanduna's re-plan once it ships. Quest definitions live in quarter-2026-12.json.",
-  "status": "not published: the first submission (poll prp_93cffaa56186ecfacc39a2d0458d16f6) got CHANGES_REQUESTED and froze its tasks; ER-803 was re-created as a new task with its own test path",
+  "description": "Six-wave grouping of the 8 December 2026 to 1 March 2027 quarter as published on Tanduna. Quest definitions live in quarter-2026-12.json.",
+  "status": "published 2026-12-08 as publication tpub_4678e756a84615c6d3ab0d5c26994ee3 from poll prp_2fb7e5be8e85d24e2f872e0042d491f7 (https://tanduna.com/p/earth-rehearsal/proposals/prp_2fb7e5be8e85d24e2f872e0042d491f7 shows the approved option, the maintainer-agent self-review by claude-opus-5-5 and its ten advisory findings; the published tasks are listed at https://tanduna.com/projects/earth-rehearsal/roadmap). The first submission (poll prp_93cffaa56186ecfacc39a2d0458d16f6) got CHANGES_REQUESTED; its frozen tasks stay private. 51 quests point at new task ids; ER-803 keeps tsk_6c823e6c1b607b209faa5296e3287cee, the replacement created after that first review.",
   "waves": [
     {
       "name": "Wave 1 · Dec 8–21: Runs on every laptop; flows keep their books",
@@ -8,39 +8,39 @@
       "quests": [
         {
           "quest": "ER-101",
-          "taskId": "tsk_14ff45dcdca069da67af2b27c8dcf574"
+          "taskId": "tsk_a88dbfaa8461aba73957c378b670bdd1"
         },
         {
           "quest": "ER-102",
-          "taskId": "tsk_ed666904374f6afbc427efca4b93d215"
+          "taskId": "tsk_c3fb287e961250b195001a2661d699f2"
         },
         {
           "quest": "ER-103",
-          "taskId": "tsk_717f82315e5d2c6b9264abd9e704f4d4"
+          "taskId": "tsk_9b7f550e82a1ab23b519cee847632b88"
         },
         {
           "quest": "ER-104",
-          "taskId": "tsk_1c9889f0cb1454566ecee49ca182618b"
+          "taskId": "tsk_c972f3b093a1f1d8707960653c7a3703"
         },
         {
           "quest": "ER-105",
-          "taskId": "tsk_aff9fcae25d64909a1ae1c3f7c84219a"
+          "taskId": "tsk_e32cd96d2292dfb67bfb8c4ff7844e65"
         },
         {
           "quest": "ER-201",
-          "taskId": "tsk_2f154d46fe9aa455c45fde34e7e61b96"
+          "taskId": "tsk_a1f99204c82b8d8e5c23cd20403ceba1"
         },
         {
           "quest": "ER-202",
-          "taskId": "tsk_ad352f880d238eba3d9ac1bcf6415131"
+          "taskId": "tsk_c4927211ee44cd913b5a6a112c592261"
         },
         {
           "quest": "ER-203",
-          "taskId": "tsk_ceb14b379900088cffd27a4afb760362"
+          "taskId": "tsk_ed6d7aa4946904f0847ba562e10b9e49"
         },
         {
           "quest": "ER-204",
-          "taskId": "tsk_5ab64129cba859c0102880d980f78048"
+          "taskId": "tsk_d48ecb582585b103598381f7b9c3163b"
         }
       ]
     },
@@ -50,35 +50,35 @@
       "quests": [
         {
           "quest": "ER-301",
-          "taskId": "tsk_04b7ecb4984350b65f87c6851986cad0"
+          "taskId": "tsk_b15a71daf245db96b4241b33c701d4d1"
         },
         {
           "quest": "ER-302",
-          "taskId": "tsk_f6032dad682ba40e086b813b83fa70ac"
+          "taskId": "tsk_caec2dfe14fa7b4bd94e6bb9f46f7768"
         },
         {
           "quest": "ER-303",
-          "taskId": "tsk_7bbbd6f1b8e18b35588692fed3e2d17d"
+          "taskId": "tsk_81b4d2d5eb6db5af53b8fe1da4e388b8"
         },
         {
           "quest": "ER-304",
-          "taskId": "tsk_f3acd36873fac04d4b214c1ba3d6ae62"
+          "taskId": "tsk_6657965612b28e75cb4551057b78526e"
         },
         {
           "quest": "ER-305",
-          "taskId": "tsk_f217857e2078d4354abfb244db26cb45"
+          "taskId": "tsk_768097946fad591d0a1bd3b96a817585"
         },
         {
           "quest": "ER-306",
-          "taskId": "tsk_c56945451732010ae01d4b0bf6068779"
+          "taskId": "tsk_dbf483d73b2beb9a122785a2db8bab89"
         },
         {
           "quest": "ER-307",
-          "taskId": "tsk_f2669025b356f5458bca6b7b33ef62a2"
+          "taskId": "tsk_d86aa314e075c0fadd82837693478133"
         },
         {
           "quest": "ER-308",
-          "taskId": "tsk_5ad3be470bf48a90b57401706a32939e"
+          "taskId": "tsk_911a7e83e4acc01f42b9d1c8b9730692"
         }
       ]
     },
@@ -88,35 +88,35 @@
       "quests": [
         {
           "quest": "ER-401",
-          "taskId": "tsk_f4f53f28afe40d516f4258fcbd7bd05a"
+          "taskId": "tsk_7f3422944106e786d74e6d1616cf032b"
         },
         {
           "quest": "ER-402",
-          "taskId": "tsk_d29a2f967277f23d59000168d049700f"
+          "taskId": "tsk_ebd68ac859601594d75403d722c2c63f"
         },
         {
           "quest": "ER-403",
-          "taskId": "tsk_506eec86e09b11e205c650f3287b8560"
+          "taskId": "tsk_7fdfb612ddc87400623d8a0520a93893"
         },
         {
           "quest": "ER-404",
-          "taskId": "tsk_e569d6b5e70de8d6282016445cbc59a1"
+          "taskId": "tsk_3a0c33d30ab897735bd3b8d7b5adcd85"
         },
         {
           "quest": "ER-405",
-          "taskId": "tsk_8e56bae106848dbd984eb77e05d86348"
+          "taskId": "tsk_141236c760c1cd6876f16114f8b84e20"
         },
         {
           "quest": "ER-406",
-          "taskId": "tsk_25cc92545a0f41ad40c4d7efab6b0bc6"
+          "taskId": "tsk_34c390769cf1780d6a6182294fa7ca0a"
         },
         {
           "quest": "ER-407",
-          "taskId": "tsk_13172be3ee052c75ec681b40ac3f9094"
+          "taskId": "tsk_4f4fad131a844008dd34c2cb08821cb7"
         },
         {
           "quest": "ER-408",
-          "taskId": "tsk_a3d7271a77805ea0ef6d910e7a35887d"
+          "taskId": "tsk_7840077ba29f9c913df1af5cfe9d25bf"
         }
       ]
     },
@@ -126,35 +126,35 @@
       "quests": [
         {
           "quest": "ER-501",
-          "taskId": "tsk_6c3d3b9db4a98bc1609c872d226a8344"
+          "taskId": "tsk_657431a6455e9f88c6fc60691ad96587"
         },
         {
           "quest": "ER-502",
-          "taskId": "tsk_33576c86889aa44b0ccb30204aa98452"
+          "taskId": "tsk_b29222b3a96dab151510db4c64eb8e44"
         },
         {
           "quest": "ER-503",
-          "taskId": "tsk_dbe3610e7e9b3b0d3a5dba8b11fcbaf1"
+          "taskId": "tsk_ae332cc26315e7eaecd40b514913fccf"
         },
         {
           "quest": "ER-504",
-          "taskId": "tsk_ee23c59a23ce6dc718693f3f04654249"
+          "taskId": "tsk_9565724ee61f6ebcec71e9956e5e3359"
         },
         {
           "quest": "ER-505",
-          "taskId": "tsk_8b0ee6499462a29f41374c742890e2b0"
+          "taskId": "tsk_f7f1ebb2935e885d9aa4eb2b00f5df0f"
         },
         {
           "quest": "ER-506",
-          "taskId": "tsk_7ee5d311fdfb4245d10ee1d50f7341ef"
+          "taskId": "tsk_4a24a4aa81971931b3dd926e5c3b8678"
         },
         {
           "quest": "ER-507",
-          "taskId": "tsk_e51c7a87c1f8717e5809bcc2f3b6c8cb"
+          "taskId": "tsk_ef0f3d53d1090d06e5a58c9b92169c08"
         },
         {
           "quest": "ER-508",
-          "taskId": "tsk_ea6fa8eb474f2df7df73d7fd527d014d"
+          "taskId": "tsk_f9aae906c0be84ddc4e946dfdd541064"
         }
       ]
     },
@@ -164,47 +164,47 @@
       "quests": [
         {
           "quest": "ER-601",
-          "taskId": "tsk_fb11ba1a7e1641cb7f2c348c568e2bf3"
+          "taskId": "tsk_3cd8af181150602384e19820ae09ca4b"
         },
         {
           "quest": "ER-602",
-          "taskId": "tsk_b32a3b91131d29f45ece772bbe7f7f5f"
+          "taskId": "tsk_59a2e64401acc0ba5a25e0426ec69e71"
         },
         {
           "quest": "ER-603",
-          "taskId": "tsk_c190ba6865e9eff25f6d15861c7ec62f"
+          "taskId": "tsk_645194fb99e30c2b1e1392fbd53a5420"
         },
         {
           "quest": "ER-604",
-          "taskId": "tsk_a28465e9aab7401a11c5c875c7f922d1"
+          "taskId": "tsk_26f050412d64fd06bdd86f6e094b75bd"
         },
         {
           "quest": "ER-605",
-          "taskId": "tsk_965c34ceadc4e9a182576bd38cd4ec7b"
+          "taskId": "tsk_d4d95acc8d88417c91f20db79094f30c"
         },
         {
           "quest": "ER-606",
-          "taskId": "tsk_4bde16bb45d24e7843b53e35f3e7ddc3"
+          "taskId": "tsk_a23c1e21b313ceb381e2e1a130d9afb2"
         },
         {
           "quest": "ER-701",
-          "taskId": "tsk_143e1b628d1ae2fc75bfed63db03f5a1"
+          "taskId": "tsk_24aad06a1d68f1ddb780f636d2198fef"
         },
         {
           "quest": "ER-702",
-          "taskId": "tsk_83591893c59e65dd858f198eb7490018"
+          "taskId": "tsk_134d43fee1c60e759364ceabdb95659a"
         },
         {
           "quest": "ER-703",
-          "taskId": "tsk_8411baf57c7221798c62a33b3298eb9a"
+          "taskId": "tsk_617118c0634166c9c296b4a63640ba0b"
         },
         {
           "quest": "ER-704",
-          "taskId": "tsk_1daacc8906b3038621287c05d6ab5bf6"
+          "taskId": "tsk_1767b4d385997214e683f19e87a54abf"
         },
         {
           "quest": "ER-705",
-          "taskId": "tsk_c3d76c37cede1544fc9dec8eb7a84da1"
+          "taskId": "tsk_6cb44d1b7568a3d4fd54902214b7f325"
         }
       ]
     },
@@ -214,11 +214,11 @@
       "quests": [
         {
           "quest": "ER-801",
-          "taskId": "tsk_5935165eaf1c2a7aaf0eb8a90d36956c"
+          "taskId": "tsk_2ec73c2693b26dd6cbf3965d5e077471"
         },
         {
           "quest": "ER-802",
-          "taskId": "tsk_311edaea62a159c7f662f96e73d23226"
+          "taskId": "tsk_81da051761e6c7c5a19f8fb18f304faa"
         },
         {
           "quest": "ER-803",
@@ -226,23 +226,23 @@
         },
         {
           "quest": "ER-804",
-          "taskId": "tsk_efb79a44132b939879be3d37030fb0c6"
+          "taskId": "tsk_286a7209c4c3c35850de55f8bfac67ff"
         },
         {
           "quest": "ER-805",
-          "taskId": "tsk_10e3f0f4c680a774508e5d67adbe5b4f"
+          "taskId": "tsk_7b60a5f901e7f02de0a1b796a23e6722"
         },
         {
           "quest": "ER-806",
-          "taskId": "tsk_747aa8df116f6c2581306d02fe57215b"
+          "taskId": "tsk_ecdcf4d9fec990873a39fd8ee350102c"
         },
         {
           "quest": "ER-807",
-          "taskId": "tsk_cfdde6fb547ce9cab8455a34c09e499b"
+          "taskId": "tsk_b9bc7e761d03cdcb87ba959c57c79fec"
         },
         {
           "quest": "ER-808",
-          "taskId": "tsk_72d3ad87979f17051bf24e03d5c42f9a"
+          "taskId": "tsk_0c9f4168b7591bed9c525ed0432af38a"
         }
       ]
     }
