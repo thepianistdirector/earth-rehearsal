@@ -1,6 +1,6 @@
 {
   "description": "Six-wave grouping of the 8 December 2026 to 1 March 2027 quarter as published on Tanduna. Quest definitions live in quarter-2026-12.json.",
-  "status": "published 2026-12-08: publication tpub_4678e756a84615c6d3ab0d5c26994ee3 (poll prp_2fb7e5be8e85d24e2f872e0042d491f7), self-review PASSED by claude-opus-5-5 with 10 advisory findings, owner-approved option 'yes'. The first submission (poll prp_93cffaa56186ecfacc39a2d0458d16f6) got CHANGES_REQUESTED; its frozen tasks stay private and are superseded by the task ids below.",
+  "status": "published 2026-12-08 as publication tpub_4678e756a84615c6d3ab0d5c26994ee3 from poll prp_2fb7e5be8e85d24e2f872e0042d491f7 (https://tanduna.com/p/earth-rehearsal/proposals/prp_2fb7e5be8e85d24e2f872e0042d491f7 shows the approved option, the maintainer-agent self-review by claude-opus-5-5 and its ten advisory findings; the published tasks are listed at https://tanduna.com/projects/earth-rehearsal/roadmap). The first submission (poll prp_93cffaa56186ecfacc39a2d0458d16f6) got CHANGES_REQUESTED; its frozen tasks stay private. 51 quests point at new task ids; ER-803 keeps tsk_6c823e6c1b607b209faa5296e3287cee, the replacement created after that first review.",
   "waves": [
     {
       "name": "Wave 1 · Dec 8–21: Runs on every laptop; flows keep their books",
