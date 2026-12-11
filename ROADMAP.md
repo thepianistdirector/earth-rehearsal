@@ -1,38 +1,22 @@
 # Earth Rehearsal roadmap
 
-Generated from `plan/tasks.json`; edit the canonical ledger, then run `python3 tools/render_plan.py`. Historical acceptance is preserved in [lineage](plan/lineage/architecture-foundation-2026-09-07/manifest.json). A mapped BOX-001 portion does not complete a broader original contract.
+## Which assumption changes the answer?
 
-## Earth Rehearsal in one minute
+[Try the synthetic block](README.md#rehearse-one-block) and [check the mass balance](docs/BLOCK.md). Today the shipped development example compares source reduction with interception on prescribed flows. A change from 50% to 90% remaining load reverses their order. At 58% the numerical checks disagree. The separate Potomac record describes discharge only.
 
-Before a city spends millions on a stormwater tunnel, a sewer upgrade or street trees to cool hot neighbourhoods, someone runs a computer model to predict what it will do. Almost nobody outside that team can check the model: whether it quietly lost water along the way, filled in missing measurements, or would rank the options differently in a wetter year. **Earth Rehearsal is free, open software that lets anyone rehearse such a decision in the open first:** every kilogram of water and pollutant is accounted for, every gap in the data is shown, and the whole study can be re-run on an ordinary laptop without an internet connection.
+[Choose a demo](#demos-and-review-order) · [Check live claims](https://tanduna.com/projects/earth-rehearsal/quests) · [Read the contract](docs/V1-CONTRACT.md)
 
-**Who it is for.** Hydrologists and environmental scientists who want results others can check; engineers at cities and water utilities who want to know whether their models hold up; and reviewers, journalists and residents who would rather verify a claim than trust it.
-
-**What works today.** You can run a study of four years of real daily river flow on the Potomac, with every missing or estimated day disclosed instead of filled in. You can also run synthetic test catchments in which the software reports water and pollutant mass-balance residuals and checks them against declared tolerances, compares interventions side by side, and compares the answers on coarser and finer grids. Every result comes as a sealed folder that anyone can re-open, check and re-run.
-
-**What does not exist yet.** Capture devices that fill up and get emptied over time, a guided workflow for people who do not write Python, records from more rivers and agencies, connections to the standard drainage and water-network simulators, heat and climate studies, and published case studies of real decisions. This roadmap is how we get there.
-
-**How you can help.** Pick a small, clearly described quest on [Tanduna](https://tanduna.com/projects/earth-rehearsal) or GitHub, write the failing test first, and open a pull request. You can also try the software and tell us how long your first study took, reproduce a published result on your own computer, or review a study in your field.
-
-## The next 3 months (8 December 2026 to 1 March 2027)
-
-The quarter runs as six two-week waves. Each one ends with something a user can do that they could not do before. The full list of quests per wave is below, in [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) and on [Tanduna](https://tanduna.com/projects/earth-rehearsal/roadmap).
-
-**Month 1 (8 December to 4 January): it runs everywhere, and every captured kilogram has a destination.** A newcomer on Linux, macOS or Windows can check their setup, run the real-river study and report whether their results matched. The frozen time-varying custody experiment becomes working code: flows move between hourly and daily grids without losing a kilogram, every moment a capture device fills up or is emptied is handled exactly and checked by a second, independent calculation (wave 1, *Runs on every laptop, and flows over time keep their books*). Then material taken out of a capture device is followed through transport and sorting to four honest end states, including "destination unknown", and doing nothing, reducing the source and capturing at the outlet run side by side, with hundreds of random storms thrown at the ledger (wave 2, *Captured material is followed to its last stop*).
-
-**Month 2 (5 January to 1 February): evidence you can attack, and a study without Python.** Custody results land in a sealed evidence folder with an offline report that anyone can inspect, attack with forged records, compare with another run and reproduce, even after an interrupted run (wave 3, *Custody evidence you can open, attack and rerun*). A first-time user can then create, check, read and reproduce a study using only commands and offline pages, every error says how to fix it, and the time a first study takes can be measured honestly (wave 4, *A full study without writing Python*).
-
-**Month 3 (2 February to 1 March): more rivers, safe batches, and a v1.0 candidate.** At least four real river records sit in one catalogue and can be compared side by side without pooling, and long batches can be cancelled, bounded and resumed without losing count (wave 5, *More rivers, and long batches that stop safely*). The quarter ends with a v1.0 release candidate, a public reproduction ledger, a corrections process, a citation file and a reviewer checklist that matches what ships (wave 6, *A v1.0 candidate anyone can verify*).
+Everything below the baseline is a target unless linked to completed evidence. Run the CLI offline with Python 3.12+. Guided studies, time-varying servicing, heat and real decision cases remain open.
 
 ## Where this is going
 
-Before a city or utility spends public money on a stormwater tunnel, a sewer upgrade, a water-network change or street trees to cool hot neighbourhoods, anyone can rehearse that decision in the open. The model behind it runs on an ordinary laptop, offline and for free; every kilogram of water and pollutant and every unit of heat is accounted for; every gap in the measurements is shown instead of filled; and every ranking of the options is tested against the wetter year, the finer grid or the missing data that could flip it. Residents, journalists and council members ask "show me the rehearsal" as a normal question, independent experts re-run and challenge the answer, and every correction that holds up is published. Years later, the archive compares what each rehearsal expected with what was actually measured, so the whole field learns which predictions deserve trust.
+A resident and a researcher open the same fictional block. One asks how much pollutant escapes. The other changes one assumption until the answer flips. Both can follow each kilogram, see where the methods disagree and repeat the check offline. Over time, extend the same test to heat, with energy and water kept separate. A rehearsal is a research question. It cannot tell a community what to build or how to respond to an emergency.
 
-Generated from [`tanduna/roadmap.json`](tanduna/roadmap.json), the same text Tanduna shows.
+Generated from [`tanduna/roadmap.json`](tanduna/roadmap.json), the proposed public copy.
 
 ## The next 12 months
 
-Within 12 months an engineer can run their own drainage or water-network model through Earth Rehearsal and get an independent check of whether it conserves water and where captured pollution goes; studies can include heat and climate; and anyone can browse, download and re-run at least three rehearsals of real public decisions, each reviewed by two independent experts.
+By December 2027, aim to let two strangers reproduce a water or heat comparison, challenge its assumptions and trace a correction to the affected version. The following targets require published evidence. Count failures, refusals and unfinished attempts separately.
 
 - At least 50 pinned public records from at least 3 agencies, each with raw bytes, quality flags and independent arithmetic.
 - SWMM, EPANET, urban-cooling and climate-forcing adapters, each reproducing at least one named reference example of its simulator.
@@ -41,47 +25,51 @@ Within 12 months an engineer can run their own drainage or water-network model t
 - At least 100 logged outside reproductions on Linux, macOS and Windows, with every disagreement published.
 - At least 25 outside contributors with merged pull requests and at least 5 domain experts maintaining an adapter or benchmark.
 
-### Q1 · Dec 2026–Feb 2027 (now): An auditable rehearsal anyone can run without writing Python
+### Q1 · Dec 2026–Feb 2027 (now): Share a storm and challenge its ranking
 
-Today you need to read code to set up anything beyond the bundled examples. By the end of February you can check your setup, pick a real river record, run a study from the command line, follow captured material to its last stop, open an offline report on any laptop, and hand the folder to someone else who gets the same results, checked file by file, on Linux, macOS or Windows.
+A resident runs a fictional block offline. A researcher changes the source fraction and traces escaped, stored and unknown mass to the same input. A second machine should reproduce the comparison.
 
 - Time-varying storms with capture devices that fill up and are emptied, with every kilogram followed to an honest end state.
 - A sealed custody evidence folder that anyone can inspect, attack with forged records, compare and reproduce.
 - A complete study made, checked and reproduced with commands and offline pages only.
 - At least four pinned public river records in one catalogue, compared side by side without pooling.
 - A v1.0 release candidate with a reproduction ledger, a corrections process and a reviewer checklist.
+- Show a stable reversal bracket and an unresolved sample. Reject a changed ledger even when total mass still closes.
 
-### Q2 · Mar–May 2027 (next): Check your own drainage or water-network model
+### Q2 · Mar–May 2027 (next): Test a drainage boundary
 
-Today the workbench only runs its own models. By the end of May an engineer can run an existing SWMM stormwater model or EPANET water-network model through Earth Rehearsal in a locked-down sandbox and get an independent check of whether it conserves water, where captured pollution ends up, and whether the ranking of options survives a wetter storm or a finer time step.
+A hydrologist imports a bounded drainage example and challenges the result with a finer grid. A second reader checks whether a pressurized example belongs in the same comparison.
 
 - SWMM and EPANET adapters that each reproduce a named reference example of the simulator.
 - Mass-balance and custody ledgers checked independently of each simulator's own continuity report.
 - Claims outside an adapter's declared domain are refused and reported, never counted.
 - At least 20 pinned records from at least 2 agencies.
 - The guided workflow timed with real first-time participants, and the first public rehearsal case in review.
+- Publish the named reference, support, residual and refusals separately for each adapter. Block unsupported transfers.
 
-### Q3 · Jun–Aug 2027 (later): Heat and climate join water
+### Q3 · Jun–Aug 2027 (later): Compare shade and reflective roofs
 
-Today nothing in the workbench handles heat. By the end of August a study can use versioned public climate data with no hidden gap-filling, compare cooling options such as street trees and cool roofs with an energy ledger, and show water, pollution and heat trade-offs side by side instead of one blended score.
+Two readers compare cooling assumptions on the same hours. Each can trace missing forcing, separate energy in joules from water in cubic metres and explain a change of order.
 
 - Climate-forcing and urban-cooling adapters with provenance and energy-boundary checks.
 - Coupled water, pollutant and energy results shown side by side, with ranking reversals visible.
 - Second and third public rehearsal cases in review.
 - At least 50 logged outside reproductions.
+- Keep a missing day in the denominator and reject a ledger with an omitted heat flux.
 
-### Q4 · Sep–Nov 2027 (later): A public archive of rehearsed decisions
+### Q4 · Sep–Nov 2027 (later): Reopen a disputed case
 
-Today there are no published case studies. By the end of November anyone can browse, download and re-run at least three rehearsals of real public decisions, each reviewed by two independent experts, challenge a ranking against locked holdout data, and file a correction that is tracked to its resolution in public.
+An independent reader downloads a reviewed bundle, reproduces a disputed table offline and follows the correction to its exact revision. Preserve the earlier result and the dissent.
 
 - At least three reviewed public rehearsal cases, each reproducible offline on three operating systems.
 - Registered, falsifiable hypotheses with budget-matched search and holdout confirmation.
 - A public corrections log with every accepted correction linked to the affected release.
 - All 12-month targets measured and published, misses included with their denominators.
+- Publish the numerator, denominator, evidence link and shortfall for each of G1 through G6 at the December review.
 
 ## In 3 years (end of 2029)
 
-Earth Rehearsal becomes the place where environmental models are checked before money is spent. Dozens of reviewed rehearsals cover stormwater, water supply, river quality and urban heat in cities on several continents. The main open simulators connect through adapters maintained by the experts who use them, real records from many agencies sit in one catalogue with their terms and gaps visible, and universities teach with it.
+Compare independent reruns across regions and teach with the failures. Require a named maintainer, a reproducible example and a refusal case for each supported adapter. Track who could reproduce which revision and where the evidence stops.
 
 - At least 30 reviewed public rehearsals of real decisions in cities on at least three continents.
 - Anyone can submit a published agency study and have it rehearsed independently in the open.
@@ -92,7 +80,7 @@ Earth Rehearsal becomes the place where environmental models are checked before 
 
 ## In 5 years (end of 2031)
 
-Earth Rehearsal is the open, shared layer for testing environmental decisions before they are built. Large public water and heat investments are routinely rehearsed and reproduced by independent groups before funding is approved, and the archive checks old rehearsals against what was measured after construction. A community of contributors and domain experts governs the project, and checking a model is as ordinary as checking a budget.
+Can a new team revisit an old study after monitoring becomes available? Preserve the original prediction and its uncertainties alongside any later measurements. Publish mismatches, coverage gaps and corrections with a separate review trail.
 
 - Hundreds of public rehearsals of real water and heat decisions, each reproducible offline and reviewed by independent experts.
 - An outcome archive that compares, for every built project with public monitoring data, what its rehearsal expected with what was later measured.
@@ -117,9 +105,160 @@ These are deliberately aggressive planning targets, not promises. Each one is me
 
 **Permanently out of scope:** physical hardware control, field deployment or execution of interventions, and unverified real-world cleanup, disposal, ecological or health efficacy claims. External simulator adapters are explicitly **in scope** via PRs when they satisfy typed domain, provenance, custody and isolation gates. Hashes bind retained bytes; they do not prove the authenticity of an author who controls all files.
 
-## This quarter, wave by wave
+## Demos and review order
 
-Generated from [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) by `python3 tools/render_plan.py`. Each quest is sized so one focused pull request can finish it; later quests name the earlier ones they build on.
+Public snapshot on 2026-12-11 at `86d370e8`. Tanduna listed 40 current quests, zero completions and 51 replacements. All 40 were unclaimed. The site showed 21 open, including four with obsolete dependencies. Check each linked revision and claim before starting.
+
+The first six demos follow the quarter cadence. Related waves from separate publications share a demo here. Adapter references and public cases in the last wave are stretch work grouped with their later milestones. This proposed order preserves the published dates, IDs and limits. See [active briefs](tanduna/active.json) for exact checks, paths, commands, line budgets and previous dependencies. The [research ledger](plan/tasks.json) tracks separate evidence gates.
+
+### 1 · Start with a shared input
+
+Two readers can diagnose a broken download, align a pulse and trace a device filling between time steps.
+
+- [ER-101](https://tanduna.com/projects/earth-rehearsal/quests/tsk_a88dbfaa8461aba73957c378b670bdd1) **Add a setup check command that tells newcomers exactly what to fix** · no prerequisite
+  - Corrupt a temporary scenario and assert a FIX line with a recovery step. No automatic repair or network probe.
+- [ER-110](https://tanduna.com/projects/earth-rehearsal/quests/tsk_9b6fa96ee801d3c8d9ba0e277c6b2317) **Produce identical results and portable evidence on Linux, macOS and Windows, proved in CI** · no prerequisite
+  - Reproduce one forbidden archive path on Linux before adding the OS matrix. No tolerance changes or rebaselining.
+- [ER-202](https://tanduna.com/projects/earth-rehearsal/quests/tsk_c4927211ee44cd913b5a6a112c592261) **Move flow rates between time grids without creating or losing material** · no prerequisite
+  - Coarsen a short pulse across a fractional boundary and hand-integrate it. No gap filling or extrapolation.
+- [ER-111](https://tanduna.com/projects/earth-rehearsal/quests/tsk_e5cd0fc5d3ce6d8019812e867eacee80) **Run a time-varying custody study from a validated file, split exactly at every fill, overflow and service moment** · no prerequisite
+  - Split one constant interval at a hand-computed saturation time. Leave downstream transfer to ER-210.
+
+### 2 · Account for the last kilogram
+
+Compare three arms on one storm, then catch a destination swap even when total mass still balances.
+
+- [ER-210](https://tanduna.com/projects/earth-rehearsal/quests/tsk_145c1636eb5a239fb6527ca41c7fe7db) **Follow serviced material through scheduled clearing, transport and sorting to four honest end states, with its handling energy** · ER-111
+  - Send the whole first transfer to leakage and check sorting receives zero. No disposal credit or energy in mass totals.
+- [ER-211](https://tanduna.com/projects/earth-rehearsal/quests/tsk_06a763a0345370f3851f2851581b15d8) **Check every custody total against an independent decimal calculation across hundreds of random storms** · ER-111
+  - Swap two terminal stocks while preserving the sum and record the seed. Never import the production kernel into the reference.
+- [ER-303](https://tanduna.com/projects/earth-rehearsal/quests/tsk_81b4d2d5eb6db5af53b8fe1da4e388b8) **Run the three compared options side by side from one study file** · ER-111, ER-210, ER-211 (published dependencies — ER-203, ER-302, ER-204)
+  - Replay a single forcing file for all arms and compare each destination with ER-211. No blended score or new solver.
+- [ER-212](https://tanduna.com/projects/earth-rehearsal/quests/tsk_02cfb6fa33f410098a614a64bc31a593) **Attack the custody model with contract edge cases, time-step refinement and an overflow negative control** · ER-210, ER-211, ER-303 (published dependencies — ER-210, ER-211)
+  - Force end-of-interval saturation and check the refinement test catches it. Keep the frozen tolerances.
+- [ER-213](https://tanduna.com/projects/earth-rehearsal/quests/tsk_e5327125b3f1a5c0e24d91d69e15e564) **Explain the custody study with a hand-checkable worked example and a glossary of every report term** · ER-210
+  - Work one transfer by hand and change a printed value to break the test. No new physical parameters.
+
+### 3 · Challenge a replay
+
+Interrupt a run, reopen its evidence and distinguish a changed result from a different machine.
+
+- [ER-310](https://tanduna.com/projects/earth-rehearsal/quests/tsk_2013adc81e35d1768c6412294ddb5b7d) **Write custody results into a sealed evidence folder that is never left half-written** · ER-210, ER-212, ER-303 (published dependencies — ER-210, ER-212)
+  - Kill a writer before activation and inspect the target on restart. Never overwrite an existing directory.
+- [ER-311](https://tanduna.com/projects/earth-rehearsal/quests/tsk_779fb2cccf82850c175b8181e1307ec5) **Let skeptics rebuild every balance from raw records, catch forged ledgers and see the full list of attacks refused** · ER-310
+  - Substitute a second study and require the inspector to name the mismatch. Keep the inspector independent of the kernel.
+- [ER-312](https://tanduna.com/projects/earth-rehearsal/quests/tsk_57402a053942ab60e4e48d1508a33bfd) **Show custody results in an offline report that keeps trade-offs apart, opened from a start page in every evidence folder** · ER-310
+  - Render a class label containing markup and check the literal text. No external assets or disposal claim.
+- [ER-404](https://tanduna.com/projects/earth-rehearsal/quests/tsk_3a0c33d30ab897735bd3b8d7b5adcd85) **Run, inspect, reproduce and export custody studies from the command line** · ER-311, ER-312 (published dependencies — ER-402, ER-403)
+  - Run custody into a temporary folder and require the exported report to reopen. No alternate evidence format.
+- [ER-406](https://tanduna.com/projects/earth-rehearsal/quests/tsk_34c390769cf1780d6a6182294fa7ca0a) **Compare two evidence folders and show exactly which results differ** · no prerequisite
+  - Replay a bundled catchment and change one CSV byte in a disposable copy. Never repair a manifest or suppress a scientific difference.
+- [ER-313](https://tanduna.com/projects/earth-rehearsal/quests/tsk_2d1c86e7a31f6decb91cf133739e00fd) **Give outside reproductions a report form, a checker and a public ledger that keeps agent runs apart** · no prerequisite
+  - Submit the same synthetic receipt twice and check the ledger grows once. Exclude agents from human counts.
+
+### 4 · Hand the study to a newcomer
+
+A first-time user can make a study, recover from a bad input and read the report with a keyboard.
+
+- [ER-410](https://tanduna.com/projects/earth-rehearsal/quests/tsk_dc2402d09ca4a3708f862108084138b4) **Give newcomers a guided `earth.py quickstart` and one first-run page whose every command is tested** · ER-110
+  - Run the guide twice against one output and check the fresh-path hint. No edits to the first run.
+- [ER-411](https://tanduna.com/projects/earth-rehearsal/quests/tsk_c85aa3c0854c152b836bfcd2804265cb) **Make every report usable by keyboard, screen reader, phone and print, with an evidence-tier badge** · ER-312
+  - Tab through a report at 390 px and print its longest table. Keep numeric content unchanged.
+- [ER-412](https://tanduna.com/projects/earth-rehearsal/quests/tsk_d9b7adc48fcf4ba3dffdfff51a0e3936) **Measure honestly how long a first study takes, with a facilitator kit for real first-time sessions** · ER-410
+  - Reverse start and end times and require refusal before computing a median. No identifying details or simulated participants in G3.
+- [ER-501](https://tanduna.com/projects/earth-rehearsal/quests/tsk_657431a6455e9f88c6fc60691ad96587) **Start your own river study from a few command-line options** · no prerequisite
+  - Round-trip one split date and reject a date leaving an empty period. No new download path.
+- [ER-502](https://tanduna.com/projects/earth-rehearsal/quests/tsk_b29222b3a96dab151510db4c64eb8e44) **Give every error a code and a one-sentence fix** · ER-111 (published dependencies — ER-201)
+  - Trigger an existing invalid-unit refusal and map its code to a short fix. No changes to rejection conditions.
+
+### 5 · Change the record without hiding gaps
+
+Compare stations separately, interrupt a batch and account for every skipped case after restart.
+
+- [ER-510](https://tanduna.com/projects/earth-rehearsal/quests/tsk_87cf32afd29a247a5a55ae130d07e5fe) **Keep one fingerprinted catalogue of pinned river records that refuses silently replaced data and generates the G1 count** · no prerequisite
+  - Remove one catalogue row in a copy and require the inventory check to fail. Do not change snapshot bytes.
+- [ER-Q12](https://tanduna.com/projects/earth-rehearsal/quests/tsk_a055795fcb2f24e94f6a27f96a8ec85c) **Find and document a second open hydrometric agency whose terms permit a pinned snapshot** · no prerequisite
+  - Record one provider clause and a dated admit, refuse or unresolved verdict. No data ingestion.
+- [ER-511](https://tanduna.com/projects/earth-rehearsal/quests/tsk_3f62084f47a9f24969a998979f5d1a78) **Pin two contrasting public USGS records: a dry western river and a snowmelt river** · ER-510
+  - Test a dry day beside a missing day before admitting either record. No implicit zeros or scaled partial months.
+- [ER-514](https://tanduna.com/projects/earth-rehearsal/quests/tsk_612c30bb509beffe2627a2bbf6c0b539) **Admit daily-discharge records from a second public agency, with its own quality flags preserved** · ER-510, ER-Q12 (published dependencies — ER-510)
+  - Reject an unmapped provider flag before parsing an admitted snapshot. No assumptions borrowed from USGS.
+- [ER-515](https://tanduna.com/projects/earth-rehearsal/quests/tsk_a44802f9334203f068487c90df1508c3) **Pin public USGS records in bulk from one reviewed manifest** · ER-510
+  - Duplicate one site in a development manifest and assert a refusal. No unchecked bulk fetch or silent replacement.
+- [ER-604](https://tanduna.com/projects/earth-rehearsal/quests/tsk_26f050412d64fd06bdd86f6e094b75bd) **Compare several river stations side by side without pooling them** · ER-510, ER-511 (published dependencies — ER-601)
+  - Compare two stations with different coverage and forbid a pooled key. Keep single-station behavior unchanged.
+- [ER-512](https://tanduna.com/projects/earth-rehearsal/quests/tsk_63582f686f2b88297571355a068c8a17) **Stop and resume long batches without losing or repeating a case** · no prerequisite
+  - Cancel after case one and count each ID exactly once after resume. No restart on changed inputs.
+- [ER-513](https://tanduna.com/projects/earth-rehearsal/quests/tsk_368daf894fe5ce96bd66b090c757331d) **Bound disk, steps and time for studies and batches, and keep every budget-stopped run as sealed evidence** · ER-512
+  - Stop a tiny batch at the first budget boundary and inspect the denominator. Never mark skipped work successful.
+
+### 6 · Challenge a release candidate
+
+A reviewer can reproduce a reversal, file a correction and identify an unmet release gate.
+
+- [ER-613](https://tanduna.com/projects/earth-rehearsal/quests/tsk_978156863a26bd84f96b5239a2131315) **Show which conditions would flip the ranking of the compared options** · ER-312
+  - Bracket a hand-derived crossing, then drop a failed sample to test refusal. No extrapolation or ranking through unresolved grids.
+- [ER-612](https://tanduna.com/projects/earth-rehearsal/quests/tsk_5f3300de89170ff69f0969fc52009234) **Give contributors a short path from quest to merged PR, and corrections a public home** · no prerequisite
+  - Remove a required template heading and make the repository test fail. No automatic closure or release edits.
+- [ER-610](https://tanduna.com/projects/earth-rehearsal/quests/tsk_ee696da8372d83515e1683e3b5b63391) **Package a v1.0 release candidate with the real-river and custody studies, its limitations and a citation** · ER-311, ER-312, ER-410, ER-404 (published dependencies — ER-311, ER-312, ER-410)
+  - Build an isolated candidate and check one deliberately absent citation field. No public release or unsupported platform claim.
+- [ER-611](https://tanduna.com/projects/earth-rehearsal/quests/tsk_15b16d517859dfc0ae262901e4c00b2a) **Give reviewers a v1.0 checklist that is also the live status of every contract gate** · ER-610
+  - Remove a gate evidence file and require the checklist check to fail. No agent substitution for human review.
+
+### Water models · Q2
+
+A hydrologist can refuse an invalid boundary transfer and trace a stormwater case to its reference.
+
+- [ER-Q08](https://tanduna.com/projects/earth-rehearsal/quests/tsk_eaf75dc267a3e1e82ee1128bdbb5bcc2) **Build an offline SWMM urban-drainage report parser and mass-balance custody falsifier** · no prerequisite
+  - Change one SI outfall balance in a synthetic report and require rejection. No simulator installation or pressurized domain.
+- [ER-Q09](https://tanduna.com/projects/earth-rehearsal/quests/tsk_069382b941e5f46638ec57a8680f6e29) **Build an offline EPANET pressurized-water boundary adapter and claim-separation check** · no prerequisite
+  - Pass drainage support into a pressurized ledger and require refusal. No drainage substitution or external executable.
+- [ER-615](https://tanduna.com/projects/earth-rehearsal/quests/tsk_ee9aa190f0f9cd6d9f77c66995f63778) **Reproduce a named EPA SWMM reference example through the SWMM adapter** · ER-Q08 (published dependencies — none)
+  - Pin a reference tolerance and mutate one report unit. Do not count refusals as reproductions.
+- [ER-614](https://tanduna.com/projects/earth-rehearsal/quests/tsk_74bf58b4441fdd6e3c303e6f08c0ca29) **Publish the first public rehearsal of a real stormwater decision, ready for two outside reviewers** · ER-613
+  - Trace one case number to its retained source and break that link in a test. No design recommendation or inferred public benefit.
+
+### Heat and forcing · Q3
+
+A reader can trace missing days, check a joule balance and review a separate heat case.
+
+- [ER-Q10](https://tanduna.com/projects/earth-rehearsal/quests/tsk_fbd94c7be7ac1f250f2be7b8e96aa7fd) **Define climate and urban-cooling provenance input schema with energy-boundary checks** · no prerequisite
+  - Omit a timestamp and check the uncovered interval remains visible. No silent interpolation or exposure claims.
+- [ER-616](https://tanduna.com/projects/earth-rehearsal/quests/tsk_040b24a1e2e452ccfc6b1db434ca5d6f) **Drive a study with a public climate-forcing series and reproduce a named reference example** · ER-Q10 (published dependencies — none)
+  - Remove a forcing day and check the full denominator survives. No inferred climate attribution.
+- [ER-617](https://tanduna.com/projects/earth-rehearsal/quests/tsk_46ae41f74dc159fe9bb11e18b794a30a) **Rehearse an urban-cooling option with a joule ledger that reproduces a named reference example** · ER-Q10 (published dependencies — none)
+  - Drop one energy term and require a joule imbalance. No comfort or health inference.
+- [ER-618](https://tanduna.com/projects/earth-rehearsal/quests/tsk_07c3aceda3fe400c6f31ef164ada0769) **Publish a public rehearsal of a real urban-heat decision** · ER-614, ER-617, ER-616 (published dependencies — ER-614, ER-617)
+  - Change one reported temperature in a draft and require a citation mismatch. No risk prediction or field advice.
+
+### Replaced work
+
+Use the successor for new work. Older GitHub issues can remain open. Only ER-Q07 has a completed adapter contract in the original catalogue. That does not establish any working external adapter.
+
+- ER-102, ER-103, ER-Q11 → ER-110
+- ER-201, ER-203 → ER-111
+- ER-301, ER-302, ER-Q02 → ER-210
+- ER-204, ER-306 → ER-211
+- ER-304, ER-305, ER-Q01 → ER-212
+- ER-307, ER-308 → ER-213
+- ER-401, ER-405 → ER-310
+- ER-402, ER-407, ER-408 → ER-311
+- ER-403, ER-503 → ER-312
+- ER-105, ER-802 → ER-313
+- ER-104, ER-508, ER-Q03 → ER-410
+- ER-504, ER-505, ER-Q04 → ER-411
+- ER-506, ER-507 → ER-412
+- ER-601, ER-605, ER-606 → ER-510
+- ER-602, ER-603, ER-Q05 → ER-511
+- ER-701, ER-702 → ER-512
+- ER-703, ER-704, ER-705, ER-Q06 → ER-513
+- ER-801, ER-804, ER-806 → ER-610
+- ER-803, ER-807 → ER-611
+- ER-805, ER-808 → ER-612
+
+## Historical quarter publication · 8 December 2026
+
+Generated from [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) by `python3 tools/render_plan.py`. This earlier six-wave plan is retained for traceability. Use the demo index above for current work.
 
 ### Wave 1: Runs on every laptop, and flows over time keep their books (2026-12-08 to 2026-12-21)
 
@@ -134,7 +273,7 @@ A newcomer on Linux, macOS or Windows can check their setup and run the real-riv
 - `ER-202` Move flow rates between time grids without creating or losing material (size M; targets G4)
 - `ER-203` Split time exactly at every capture, saturation and service moment (size M; targets G4) — after `ER-201`
 - `ER-204` Check every total with an independent decimal calculation (size M; targets G4) — after `ER-201`, `ER-203`
-- Also in this wave, published earlier: `ER-Q11` (see `tanduna/quests.json`)
+- Earlier assignments: `ER-Q11` (see `tanduna/quests.json`)
 
 ### Wave 2: Captured material is followed to its last stop (2026-12-22 to 2027-01-04)
 
@@ -148,7 +287,7 @@ Material taken out of a capture device is followed through transport and sorting
 - `ER-306` Throw hundreds of random storms at the custody ledger (size M; targets G4, G5) — after `ER-301`
 - `ER-307` Explain the custody study with a worked example a newcomer can check by hand (size S; targets G3, G4) — after `ER-303`
 - `ER-308` Add a plain-language glossary for every term the reports use (size S; targets G3, G6)
-- Also in this wave, published earlier: `ER-Q01`, `ER-Q02` (see `tanduna/quests.json`)
+- Earlier assignments: `ER-Q01`, `ER-Q02` (see `tanduna/quests.json`)
 
 ### Wave 3: Custody evidence you can open, attack and rerun (2027-01-05 to 2027-01-18)
 
@@ -175,7 +314,7 @@ A first-time user can create, check, read and reproduce a study using only comma
 - `ER-506` Measure honestly how long a first study takes (size S; targets G3)
 - `ER-507` Write the facilitator kit for real first-time user sessions (size S; targets G3, G6) — after `ER-506`
 - `ER-508` Keep the quickstart page runnable by testing every command on it (size M; targets G3) — after `ER-501`, `ER-101`
-- Also in this wave, published earlier: `ER-Q03`, `ER-Q04` (see `tanduna/quests.json`)
+- Earlier assignments: `ER-Q03`, `ER-Q04` (see `tanduna/quests.json`)
 
 ### Wave 5: More rivers, and long batches that stop safely (2027-02-02 to 2027-02-15)
 
@@ -192,7 +331,7 @@ At least four pinned public river records sit in one catalogue and can be compar
 - `ER-703` Stop a study or batch before it fills the disk (size M; targets G5)
 - `ER-704` Bound steps and time for a single catchment study (size S; targets G5)
 - `ER-705` Keep a budget-stopped catchment study as inspectable evidence (size M; targets G5) — after `ER-704`
-- Also in this wave, published earlier: `ER-Q05`, `ER-Q12`, `ER-Q06` (see `tanduna/quests.json`)
+- Earlier assignments: `ER-Q05`, `ER-Q12`, `ER-Q06` (see `tanduna/quests.json`)
 
 ### Wave 6: A v1.0 candidate anyone can verify (2027-02-16 to 2027-03-01)
 
@@ -208,6 +347,8 @@ A v1.0 release candidate bundles the real-river and custody studies, reproductio
 - `ER-808` Give first-time contributors a short path from quest to merged pull request (size S; targets G6)
 
 ## Canonical 28-Wave Research Programme
+
+Generated from `plan/tasks.json`; edit the canonical ledger, then run `python3 tools/render_plan.py`. Historical acceptance is preserved in [lineage](plan/lineage/architecture-foundation-2026-09-07/manifest.json). A mapped BOX-001 portion does not complete a broader original contract.
 
 Reproduce and challenge the fictional BOX-001 water, pollutant and custody calculation; no cleanup efficacy claim.
 

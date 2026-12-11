@@ -1,9 +1,9 @@
 {
-  "vision": "Before a city or utility spends public money on a stormwater tunnel, a sewer upgrade, a water-network change or street trees to cool hot neighbourhoods, anyone can rehearse that decision in the open. The model behind it runs on an ordinary laptop, offline and for free; every kilogram of water and pollutant and every unit of heat is accounted for; every gap in the measurements is shown instead of filled; and every ranking of the options is tested against the wetter year, the finer grid or the missing data that could flip it. Residents, journalists and council members ask \"show me the rehearsal\" as a normal question, independent experts re-run and challenge the answer, and every correction that holds up is published. Years later, the archive compares what each rehearsal expected with what was actually measured, so the whole field learns which predictions deserve trust.",
+  "vision": "A resident and a researcher open the same fictional block. One asks how much pollutant escapes. The other changes one assumption until the answer flips. Both can follow each kilogram, see where the methods disagree and repeat the check offline. Over time, extend the same test to heat, with energy and water kept separate. A rehearsal is a research question. It cannot tell a community what to build or how to respond to an emergency.",
   "horizons": [
     {
       "label": "5 years",
-      "summary": "Earth Rehearsal is the open, shared layer for testing environmental decisions before they are built. Large public water and heat investments are routinely rehearsed and reproduced by independent groups before funding is approved, and the archive checks old rehearsals against what was measured after construction. A community of contributors and domain experts governs the project, and checking a model is as ordinary as checking a budget.",
+      "summary": "Can a new team revisit an old study after monitoring becomes available? Preserve the original prediction and its uncertainties alongside any later measurements. Publish mismatches, coverage gaps and corrections with a separate review trail.",
       "goals": [
         "Hundreds of public rehearsals of real water and heat decisions, each reproducible offline and reviewed by independent experts.",
         "An outcome archive that compares, for every built project with public monitoring data, what its rehearsal expected with what was later measured.",
@@ -14,7 +14,7 @@
     },
     {
       "label": "3 years",
-      "summary": "Earth Rehearsal becomes the place where environmental models are checked before money is spent. Dozens of reviewed rehearsals cover stormwater, water supply, river quality and urban heat in cities on several continents. The main open simulators connect through adapters maintained by the experts who use them, real records from many agencies sit in one catalogue with their terms and gaps visible, and universities teach with it.",
+      "summary": "Compare independent reruns across regions and teach with the failures. Require a named maintainer, a reproducible example and a refusal case for each supported adapter. Track who could reproduce which revision and where the evidence stops.",
       "goals": [
         "At least 30 reviewed public rehearsals of real decisions in cities on at least three continents.",
         "Anyone can submit a published agency study and have it rehearsed independently in the open.",
@@ -26,7 +26,7 @@
     },
     {
       "label": "12 months",
-      "summary": "Within 12 months an engineer can run their own drainage or water-network model through Earth Rehearsal and get an independent check of whether it conserves water and where captured pollution goes; studies can include heat and climate; and anyone can browse, download and re-run at least three rehearsals of real public decisions, each reviewed by two independent experts.",
+      "summary": "By December 2027, aim to let two strangers reproduce a water or heat comparison, challenge its assumptions and trace a correction to the affected version. The following targets require published evidence. Count failures, refusals and unfinished attempts separately.",
       "goals": [
         "At least 50 pinned public records from at least 3 agencies, each with raw bytes, quality flags and independent arithmetic.",
         "SWMM, EPANET, urban-cooling and climate-forcing adapters, each reproducing at least one named reference example of its simulator.",
@@ -41,51 +41,55 @@
     {
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
-      "theme": "An auditable rehearsal anyone can run without writing Python",
-      "summary": "Today you need to read code to set up anything beyond the bundled examples. By the end of February you can check your setup, pick a real river record, run a study from the command line, follow captured material to its last stop, open an offline report on any laptop, and hand the folder to someone else who gets the same results, checked file by file, on Linux, macOS or Windows.",
+      "theme": "Share a storm and challenge its ranking",
+      "summary": "A resident runs a fictional block offline. A researcher changes the source fraction and traces escaped, stored and unknown mass to the same input. A second machine should reproduce the comparison.",
       "goals": [
         "Time-varying storms with capture devices that fill up and are emptied, with every kilogram followed to an honest end state.",
         "A sealed custody evidence folder that anyone can inspect, attack with forged records, compare and reproduce.",
         "A complete study made, checked and reproduced with commands and offline pages only.",
         "At least four pinned public river records in one catalogue, compared side by side without pooling.",
-        "A v1.0 release candidate with a reproduction ledger, a corrections process and a reviewer checklist."
+        "A v1.0 release candidate with a reproduction ledger, a corrections process and a reviewer checklist.",
+        "Show a stable reversal bracket and an unresolved sample. Reject a changed ledger even when total mass still closes."
       ]
     },
     {
       "label": "Q2 · Mar–May 2027",
       "status": "next",
-      "theme": "Check your own drainage or water-network model",
-      "summary": "Today the workbench only runs its own models. By the end of May an engineer can run an existing SWMM stormwater model or EPANET water-network model through Earth Rehearsal in a locked-down sandbox and get an independent check of whether it conserves water, where captured pollution ends up, and whether the ranking of options survives a wetter storm or a finer time step.",
+      "theme": "Test a drainage boundary",
+      "summary": "A hydrologist imports a bounded drainage example and challenges the result with a finer grid. A second reader checks whether a pressurized example belongs in the same comparison.",
       "goals": [
         "SWMM and EPANET adapters that each reproduce a named reference example of the simulator.",
         "Mass-balance and custody ledgers checked independently of each simulator's own continuity report.",
         "Claims outside an adapter's declared domain are refused and reported, never counted.",
         "At least 20 pinned records from at least 2 agencies.",
-        "The guided workflow timed with real first-time participants, and the first public rehearsal case in review."
+        "The guided workflow timed with real first-time participants, and the first public rehearsal case in review.",
+        "Publish the named reference, support, residual and refusals separately for each adapter. Block unsupported transfers."
       ]
     },
     {
       "label": "Q3 · Jun–Aug 2027",
       "status": "later",
-      "theme": "Heat and climate join water",
-      "summary": "Today nothing in the workbench handles heat. By the end of August a study can use versioned public climate data with no hidden gap-filling, compare cooling options such as street trees and cool roofs with an energy ledger, and show water, pollution and heat trade-offs side by side instead of one blended score.",
+      "theme": "Compare shade and reflective roofs",
+      "summary": "Two readers compare cooling assumptions on the same hours. Each can trace missing forcing, separate energy in joules from water in cubic metres and explain a change of order.",
       "goals": [
         "Climate-forcing and urban-cooling adapters with provenance and energy-boundary checks.",
         "Coupled water, pollutant and energy results shown side by side, with ranking reversals visible.",
         "Second and third public rehearsal cases in review.",
-        "At least 50 logged outside reproductions."
+        "At least 50 logged outside reproductions.",
+        "Keep a missing day in the denominator and reject a ledger with an omitted heat flux."
       ]
     },
     {
       "label": "Q4 · Sep–Nov 2027",
       "status": "later",
-      "theme": "A public archive of rehearsed decisions",
-      "summary": "Today there are no published case studies. By the end of November anyone can browse, download and re-run at least three rehearsals of real public decisions, each reviewed by two independent experts, challenge a ranking against locked holdout data, and file a correction that is tracked to its resolution in public.",
+      "theme": "Reopen a disputed case",
+      "summary": "An independent reader downloads a reviewed bundle, reproduces a disputed table offline and follows the correction to its exact revision. Preserve the earlier result and the dissent.",
       "goals": [
         "At least three reviewed public rehearsal cases, each reproducible offline on three operating systems.",
         "Registered, falsifiable hypotheses with budget-matched search and holdout confirmation.",
         "A public corrections log with every accepted correction linked to the affected release.",
-        "All 12-month targets measured and published, misses included with their denominators."
+        "All 12-month targets measured and published, misses included with their denominators.",
+        "Publish the numerator, denominator, evidence link and shortfall for each of G1 through G6 at the December review."
       ]
     }
   ]

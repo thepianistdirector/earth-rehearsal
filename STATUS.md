@@ -1,6 +1,6 @@
 # Current state
 
-Updated September 8, 2026. Maintainer: Lucas Santana. The canonical task/status authority is [plan/tasks.json](plan/tasks.json); TASKS.md and ROADMAP.md are generated views. This file summarizes evidence and unresolved gates.
+For the December publication and development snapshot see [Progress](PROGRESS.md). The evidence below records September 8, 2026. Publication of contributor quests is separate from native delivery of the full research ledger. Maintainer: Lucas Santana. The canonical task/status authority is [plan/tasks.json](plan/tasks.json); TASKS.md and ROADMAP.md are generated views. This file summarizes evidence and unresolved gates.
 
 **[Earth Rehearsal v0.5.0 is public](https://github.com/thepianistdirector/earth-rehearsal/releases/tag/v0.5.0), and its publicly downloaded source artifact passes 47 isolated command outcomes and 83 tests on Linux. Required human review, external participant evidence and native Tanduna publication remain incomplete.** The owner approved the exact v0.5 release on September 8. The overall delivery remains incomplete; the exact public v0.1.0 release is preserved.
 
@@ -12,7 +12,7 @@ The [v0.6 preparation record](docs/evidence/v06-preparation.json) records 54 iso
 
 The real [observed-study workflow](docs/OBSERVED-STUDIES.md) retains 1,461 daily records at USGS-01646500 for 2021–2024. Primary statistics exclude 30 approved estimates and report their inclusion as a separate sensitivity. The period comparison is descriptive only. The [executed notebook](notebooks/observed-potomac.ipynb) and [source contract](docs/benchmarks/observations/USGS-DAILY-001.md) retain the method and limitations. The exact v0.1 and v0.5 releases remain immutable.
 
-## Active v0.5 delivery
+## Historical v0.5 delivery
 
 The owner expanded the active objective to v0.5 on September 8; [GOAL.md](GOAL.md) and [milestones](plan/milestones.json) preserve all unfinished v0.1 gates. The implemented source now provides compartment networks and source rights, finite capture/storage/leakage, explicit sensitivity with invalid samples and reversal guards, separate spatial/time/remapping controls, frozen synthetic calibration/confirmation, exposure/consumption records and offline inspect/export/replay. Runtime version 0.5.0 is published at source commit `f9ca645370b545e313610861bf7cd5e2ee9e7015`, release ID `384874809`. All six approved assets and their checksum manifest were downloaded without authentication and matched the approved bytes. The release archive retains its original candidate-status snapshot; current main records subsequent evidence.
 

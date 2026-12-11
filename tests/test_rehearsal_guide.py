@@ -1,0 +1,58 @@
+"""Keep the public rehearsal and the active quest index reproducible offline."""
+import csv
+import json
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class GuideTests(unittest.TestCase):
+    def test_published_constraints_and_execution_order(self):
+        plan = json.loads((ROOT / 'tanduna/active.json').read_text())
+        roadmap = (ROOT / 'ROADMAP.md').read_text()
+        seen = set()
+        tasks = set()
+        for demo in plan['demos']:
+            self.assertIn(demo['outcome'], roadmap)
+            for q in demo['quests']:
+                self.assertNotIn(q['id'], seen)
+                self.assertNotIn(q['taskId'], tasks)
+                self.assertIn(q['taskId'], roadmap)
+                self.assertTrue(set(q['after']) <= seen, q['id'])
+                self.assertTrue(q['first'] and q['exclude'] and q['allowedPaths'])
+                self.assertGreaterEqual(len(q['acceptanceCriteria']), 2)
+                self.assertIn('python3 tools/render_plan.py --check', q['requiredCommands'])
+                seen.add(q['id'])
+                tasks.add(q['taskId'])
+        self.assertEqual(len(seen), 40)
+        self.assertEqual(len(plan['replacements']), 51)
+        self.assertFalse(seen.intersection(plan['replacements']))
+        self.assertTrue(set(plan['replacements'].values()) <= seen)
+
+    def test_readme_walkthrough(self):
+        guide = (ROOT / 'README.md').read_text(encoding='utf-8')
+        commands = re.findall(r'^python3 earth.py (.+)$', guide, re.M)
+        self.assertGreaterEqual(len(commands), 4)
+        with tempfile.TemporaryDirectory() as tmp:
+            for command in commands:
+                run = subprocess.run([sys.executable, '-I', str(ROOT / 'earth.py'), *shlex.split(command)],
+                                     cwd=tmp, capture_output=True, text=True, timeout=90)
+                self.assertEqual(run.returncode, 0, command + run.stderr)
+            output = Path(tmp) / 'runs/block'
+            self.assertEqual((output / 'summary.csv').read_bytes(),
+                             (Path(tmp) / 'runs/replay/summary.csv').read_bytes())
+            summary = json.loads((output / 'summary.json').read_text())
+            self.assertEqual(summary['counts'], dict(SUCCEEDED=5, INVALID=1, FAILED=0, NOT_RUN_BUDGET=0))
+            with (output / 'summary.csv').open(newline='') as f:
+                rows = {(r['case'], r['arm']): float(r['escaped_kg']) for r in csv.DictReader(f)}
+            for case in ('default', 'prevention_weak'):
+                for arm in ('BASELINE', 'SOURCE_REDUCTION', 'OUTLET_CAPTURE'):
+                    self.assertIn(f'{rows[case, arm]:.6f}', guide)
+            self.assertLess(rows['default', 'SOURCE_REDUCTION'], rows['default', 'OUTLET_CAPTURE'])
+            self.assertGreater(rows['prevention_weak', 'SOURCE_REDUCTION'], rows['prevention_weak', 'OUTLET_CAPTURE'])
