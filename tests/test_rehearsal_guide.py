@@ -56,3 +56,9 @@ class GuideTests(unittest.TestCase):
                     self.assertIn(f'{rows[case, arm]:.6f}', guide)
             self.assertLess(rows['default', 'SOURCE_REDUCTION'], rows['default', 'OUTLET_CAPTURE'])
             self.assertGreater(rows['prevention_weak', 'SOURCE_REDUCTION'], rows['prevention_weak', 'OUTLET_CAPTURE'])
+
+    def test_cross_publication_prerequisites_in_public_briefs(self):
+        plan = json.loads((ROOT / 'tanduna/active.json').read_text(encoding='utf-8'))
+        by_id = {q['id']: q['after'] for d in plan['demos'] for q in d['quests']}
+        for quest, earlier in [('ER-613', 'ER-303'), ('ER-615', 'ER-Q08'), ('ER-616', 'ER-Q10')]:
+            self.assertIn(earlier, by_id[quest])

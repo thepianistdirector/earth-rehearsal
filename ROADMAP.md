@@ -196,7 +196,7 @@ Compare stations separately, interrupt a batch and account for every skipped cas
 
 A reviewer can reproduce a reversal, file a correction and identify an unmet release gate.
 
-- [ER-613](https://tanduna.com/projects/earth-rehearsal/quests/tsk_978156863a26bd84f96b5239a2131315) **Show which conditions would flip the ranking of the compared options** · ER-312
+- [ER-613](https://tanduna.com/projects/earth-rehearsal/quests/tsk_978156863a26bd84f96b5239a2131315) **Show which conditions would flip the ranking of the compared options** · ER-303, ER-312 (published dependencies — ER-312)
   - Bracket a hand-derived crossing, then drop a failed sample to test refusal. No extrapolation or ranking through unresolved grids.
 - [ER-612](https://tanduna.com/projects/earth-rehearsal/quests/tsk_5f3300de89170ff69f0969fc52009234) **Give contributors a short path from quest to merged PR, and corrections a public home** · no prerequisite
   - Remove a required template heading and make the repository test fail. No automatic closure or release edits.
