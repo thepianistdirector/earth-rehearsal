@@ -41,6 +41,9 @@ def main(argv=None):
     parser.add_argument('--version', action='version', version=__version__)
     commands = parser.add_subparsers(dest='command', required=True)
     for name,help_text in [('observations','real daily-flow data, quality, comparisons and portable evidence'),('catchment','source-bound compartment networks and finite capture'),('campaign','frozen sensitivity samples and reversal guards'),('resolution','separate spatial/time error and conservative remapping'),('calibration','freeze, fit, confirm and consume synthetic holdouts')]:commands.add_parser(name,help=help_text,add_help=False)
+    diff = commands.add_parser('diff', help='verify and compare two catchment, campaign, BOX or observation folders')
+    diff.add_argument('left', type=Path)
+    diff.add_argument('right', type=Path)
     run = commands.add_parser('run', help='run all three arms into a new evidence directory')
     run.add_argument('--study', type=Path, default=default_path())
     run.add_argument('--out', type=Path, required=True)
@@ -61,6 +64,9 @@ def main(argv=None):
     negative.add_argument('--out', type=Path, required=True, help='new JSON diagnostic file')
     args = parser.parse_args(args_in)
     try:
+        if args.command == 'diff':
+            from .bundle_diff import compare
+            return compare(args.left, args.right)
         if args.command == 'run':
             study = load(args.study)
             parent_study_id = identity(study)
