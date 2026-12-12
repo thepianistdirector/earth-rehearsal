@@ -121,6 +121,8 @@ def development_only(root):
 @contextmanager
 def exclusive(root):
     path=Path(root)/'operation.lock'
+    # Refuse before creating the lock, so a mistaken directory keeps its exact artifact set.
+    if not (Path(root)/'frozen.json').is_file():raise BundleError('frozen cohort required: frozen.json is absent')
     if path.is_symlink():raise BundleError('linked operation lock is forbidden')
     with path.open('a') as file:
         try:fcntl.flock(file,fcntl.LOCK_EX|fcntl.LOCK_NB)

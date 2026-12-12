@@ -171,7 +171,7 @@ def render_confirmation(attempts,summary,*,reproduction=False):
 
 
 def confirm(cohort_path,fit_path,output,*,replay=False,checkpoint=None):
-    cohort_path=Path(cohort_path);fit_path=Path(fit_path)
+    cohort_path=Path(cohort_path);fit_path=Path(fit_path);archive.require_distinct_output(fit_path,output)
     with cohort.exclusive(cohort_path):
         m,p,_=cohort.development_only(cohort_path);archive.require_matching_source(m);chosen=inspect_fit(fit_path)
         if chosen['selected'] is None:raise BundleError('no valid frozen parameter selection to confirm')

@@ -138,6 +138,20 @@ class ProtocolFalsifiers(unittest.TestCase):
             receipt=next((root/'cohort/fit-attempts').glob('*.json'));value=_read(receipt);value['selection_sha256']='0'*64;_json(receipt,value)
             with self.assertRaisesRegex(BundleError,'original successful'):calibration.confirm(root/'cohort',root/'fit',root/'confirmation')
             self.assertFalse((root/'cohort/holdout-access.json').exists())
+    def test_refused_confirmation_output_inside_fit_leaves_fit_evidence_intact(self):
+        p,d,h=small_cohort()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);cohort.freeze(p,d,h,root/'cohort');s=calibration.fit(root/'cohort',root/'fit')
+            with self.assertRaisesRegex(BundleError,'outside the source'):calibration.confirm(root/'cohort',root/'fit',root/'fit/nested')
+            self.assertFalse((root/'fit/nested').exists());self.assertEqual(calibration.inspect_fit(root/'fit'),s)
+            self.assertFalse((root/'cohort/holdout-access.json').exists())
+    def test_archive_mistaken_for_a_cohort_keeps_its_exact_artifact_set(self):
+        p,d,h=small_cohort()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);cohort.freeze(p,d,h,root/'cohort');s=calibration.fit(root/'cohort',root/'fit')
+            for action in (lambda:calibration.fit(root/'fit',root/'refit'),lambda:calibration.confirm(root/'fit',root/'fit',root/'confirmation'),lambda:cohort.consume(root/'fit',p,d,h,root/'consumed')):
+                with self.assertRaisesRegex(BundleError,'frozen cohort required'):action()
+            self.assertFalse((root/'fit/operation.lock').exists());self.assertEqual(calibration.inspect_fit(root/'fit'),s)
     def test_holdout_support_is_not_new_after_metadata_or_parameter_edit(self):
         p,_,_=small_cohort()
         for mode in ('identical','metadata','fitted_value'):
