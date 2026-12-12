@@ -50,7 +50,23 @@ class GuideTests(unittest.TestCase):
             summary = json.loads((output / 'summary.json').read_text())
             self.assertEqual(summary['counts'], dict(SUCCEEDED=5, INVALID=1, FAILED=0, NOT_RUN_BUDGET=0))
             with (output / 'summary.csv').open(newline='') as f:
-                rows = {(r['case'], r['arm']): float(r['escaped_kg']) for r in csv.DictReader(f)}
+                table = {(r['case'], r['arm']): r for r in csv.DictReader(f)}
+            rows = {k: float(r['escaped_kg']) for k, r in table.items()}
+            explanation = (ROOT / 'docs/BLOCK.md').read_text(encoding='utf-8')
+            capture = table['default', 'OUTLET_CAPTURE']
+            parts = [float(capture[k]) for k in ('mass_kg', 'stored_kg', 'unknown_kg', 'escaped_kg')]
+            self.assertAlmostEqual(sum(parts), 9.0, places=10)
+            for part in parts:
+                self.assertIn(f'{part:.6f} kg', explanation)
+            near = json.loads((Path(tmp) / 'runs/near/result.json').read_bytes())
+            pair, = [r for r in near['evaluation']['comparisons']
+                     if r['arms'] == ['SOURCE_REDUCTION', 'OUTLET_CAPTURE']]
+            self.assertEqual(pair['status'], 'UNRESOLVED_NUMERICAL_ORDER')
+            coarse, _, fine, _ = pair['differences']
+            self.assertGreater(coarse, 0)
+            self.assertLess(fine, 0)
+            for value in (coarse, fine):
+                self.assertIn(f'{value:+.6f} kg'.replace('-', '−'), explanation)
             for case in ('default', 'prevention_weak'):
                 for arm in ('BASELINE', 'SOURCE_REDUCTION', 'OUTLET_CAPTURE'):
                     self.assertIn(f'{rows[case, arm]:.6f}', guide)
@@ -90,3 +106,15 @@ class GuideTests(unittest.TestCase):
             for field in ('proposedOn', 'reviewOn', 'prediction', 'alternative'):
                 self.assertTrue(trial[field])
                 self.assertIn(trial[field], road)
+
+    def test_walkthrough_platform_and_source_inventory(self):
+        from unittest.mock import patch
+        sys.path.insert(0, str(ROOT / 'tools'))
+        import package_release
+        # Inventory only. The walkthrough needs no calibration content.
+        with patch.object(Path, 'read_bytes', return_value=b''):
+            names = {name for name, _ in package_release.inputs()}
+        for filename in ('docs/BLOCK.md', 'docs/INVESTMENTS.md'):
+            with self.subTest(filename=filename):
+                self.assertIn(filename, names)
+        self.assertIn('requires POSIX', (ROOT / 'README.md').read_text(encoding='utf-8'))

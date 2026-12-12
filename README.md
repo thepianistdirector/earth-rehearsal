@@ -10,7 +10,7 @@
 
 ## Rehearse one block
 
-From the source root with Python 3.12+ and fresh output names, run these commands offline. No installation, account or data download is needed after checkout. On Windows use the equivalent Python 3.12 launcher. Linux is the current CI platform.
+From the source root with Python 3.12+ and fresh output names, run these commands offline. No installation, account or data download is needed after checkout. This campaign requires POSIX file locking (`fcntl`). Use Linux or macOS. Native Windows cannot run this walkthrough yet. CI runs on Linux.
 
 ```sh
 python3 earth.py campaign run --out runs/block

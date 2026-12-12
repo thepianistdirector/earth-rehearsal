@@ -1,12 +1,16 @@
 # Progress
 
+## 12 December 2026 · draft inventory
+
+PRs #33–36 cover the guide, replay comparison, synthetic neighborhood and interval exchange. PRs #37–44 cover dated investment evidence, portable review, fictional access, local operations, the hearing, follow-up, transfer and the review assistant. These are separate drafts. Check [current work](https://github.com/thepianistdirector/earth-rehearsal/pulls) before contributing. The index below records the earlier planning snapshot. Live brief revisions take precedence.
+
 ## 11 December 2026 · reconciliation at 86d370e8
 
 The Linux Python 3.12.14 baseline passed 163 isolated tests. The [block example](docs/BLOCK.md) reproduces a reversal with five successful samples and one invalid control. The 104-test count below belongs to the earlier baseline. See [STATUS.md](STATUS.md) for release-specific evidence.
 
 The [public project](https://tanduna.com/projects/earth-rehearsal) lists 40 current quests, zero complete, 51 replaced, and 13 counted waves. Fourteen wave IDs survive across three publications, including one entirely replaced wave. The latest publication (`tpub_b26127ccec3c790ce733d5f4376ea28e`) adds 28 current quests to eight surviving quarter tasks and four original tasks. [Review order](ROADMAP.md#demos-and-review-order) resolves superseded references for ER-303, ER-404, ER-502 and ER-604. The written briefs for ER-613, ER-615 and ER-616 also name prerequisites missing from the public graph. Proposed edges are local until separately accepted and read back.
 
-GitHub issues #13–18 and #23 map to successors. #19 closed with the adapter contract. #20–22 and #24 retain their task identities. The nine open PRs at this snapshot concern JSON admission (#1), calibration (#2), network errors (#3), observation handling (#4, #6), certificates (#5), packaging (#7), output paths (#8) and numerical regression tests (#9). None supplies a completed live quest.
+GitHub issues #13–18 and #23 map to successors. #19 closed with the adapter contract. #20–22 and #24 retain their task identities. The nine earlier PRs concern JSON admission (#1), calibration (#2), network errors (#3), observation handling (#4, #6), certificates (#5), packaging (#7), output paths (#8) and numerical regression tests (#9). None supplies a completed live quest.
 
 ## Historical notes · 8 December 2026
 

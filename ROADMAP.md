@@ -112,7 +112,7 @@ These are deliberately aggressive planning targets, not promises. Each one is me
 
 ## Demos and review order
 
-Public snapshot on 2026-12-11 at `86d370e8`. Tanduna listed 40 current quests, zero completions and 51 replacements. All 40 were unclaimed. The site showed 21 open, including four with obsolete dependencies. Check each linked revision and claim before starting.
+Public snapshot on 2026-12-11 at `86d370e8`. This snapshot tracks 40 quest briefs and 51 replacements. Availability, revisions and claims can change. Check the linked live brief before starting.
 
 The first six demos follow the quarter cadence. Related waves from separate publications share a demo here. Adapter references and public cases in the last wave are stretch work grouped with their later milestones. The proposed trial dates are planning assumptions. Published quest dates, IDs and limits stand. See [active briefs](tanduna/active.json) for exact checks, paths, commands, line budgets and previous dependencies. The [research ledger](plan/tasks.json) tracks separate evidence gates.
 

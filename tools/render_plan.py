@@ -56,11 +56,12 @@ def roadmap_block(root=ROOT):
 
 def demo_block(root):
     plan = json.loads((root / 'tanduna/active.json').read_text(encoding='utf-8'))
+    count = sum(len(demo['quests']) for demo in plan['demos'])
+    retired = len(plan['replacements'])
     lines = ['## Demos and review order\n\n',
              'Public snapshot on ' + plan['asOf'] + ' at `' + plan['base'][:8] + '`. '
-             'Tanduna listed 40 current quests, zero completions and 51 replacements. '
-             'All 40 were unclaimed. The site showed 21 open, including four with obsolete dependencies. '
-             'Check each linked revision and claim before starting.\n\n',
+             f'This snapshot tracks {count} quest briefs and {retired} replacements. '
+             'Availability, revisions and claims can change. Check the linked live brief before starting.\n\n',
              'The first six demos follow the quarter cadence. Related waves from separate publications share a demo here. '
              'Adapter references and public cases in the last wave are stretch work grouped with their later milestones. '
              'The proposed trial dates are planning assumptions. Published quest dates, IDs and limits stand. '
