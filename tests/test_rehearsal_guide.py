@@ -118,3 +118,11 @@ class GuideTests(unittest.TestCase):
             with self.subTest(filename=filename):
                 self.assertIn(filename, names)
         self.assertIn('requires POSIX', (ROOT / 'README.md').read_text(encoding='utf-8'))
+
+    def test_review_guidance_distinguishes_author_and_reviewer_families(self):
+        guidance = (ROOT / 'CONTRIBUTING.md').read_text(encoding='utf-8')
+        self.assertIn('gpt-6.3-astra', guidance)
+        self.assertIn('high effort or higher', guidance)
+        self.assertIn('For OpenAI-authored work', guidance)
+        self.assertIn('two other families', guidance)
+        self.assertIn('#45', (ROOT / 'PROGRESS.md').read_text(encoding='utf-8'))

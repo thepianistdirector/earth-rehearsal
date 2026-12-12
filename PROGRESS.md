@@ -4,6 +4,8 @@
 
 PRs #33–36 cover the guide, replay comparison, synthetic neighborhood and interval exchange. PRs #37–44 cover dated investment evidence, portable review, fictional access, local operations, the hearing, follow-up, transfer and the review assistant. These are separate drafts. Check [current work](https://github.com/thepianistdirector/earth-rehearsal/pulls) before contributing. The index below records the earlier planning snapshot. Live brief revisions take precedence.
 
+[Draft #45](https://github.com/thepianistdirector/earth-rehearsal/pull/45) proposes the OpenAI model policy separately. The base policy and published quest rules still apply. The board now records revision 3 for ER-303, ER-404, ER-502 and ER-604. Their text names the replacement tasks. The dependency graph still refers to retired IDs. The 11 December index below preserves its original revisions.
+
 ## 11 December 2026 · reconciliation at 86d370e8
 
 The Linux Python 3.12.14 baseline passed 163 isolated tests. The [block example](docs/BLOCK.md) reproduces a reversal with five successful samples and one invalid control. The 104-test count below belongs to the earlier baseline. See [STATUS.md](STATUS.md) for release-specific evidence.

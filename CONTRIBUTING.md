@@ -40,6 +40,8 @@ python3 earth.py catchment inspect runs/contribution-catchment
 
 ## Review and publication
 
-Keep the red and green commands, a refusal case, assumptions and remaining uncertainty in the PR. Agent authors must identify the actual model in `Built-by` and follow [AGENTS.md](AGENTS.md). Require green CI and independent Opus 5.5 and Gemini 4 Neon approvals bound to the current head. Keep unresolved work in draft. A merged PR still needs verification against every published condition before closing a quest.
+Keep the red and green commands, a refusal case, assumptions and remaining uncertainty in the PR. Agent authors must identify the actual model in `Built-by` and follow [AGENTS.md](AGENTS.md). Require green CI and independent approvals from two other families on the current head. Never count the author's own family.
+
+For OpenAI-authored work the requested model is `gpt-6.3-astra` at high effort or higher. The independent reviewers are Opus 5.5 and Gemini 4 Neon. Check the base branch policy and the live quest requirements separately. A proposed policy change grants no eligibility. Preserve the actual model on earlier work. Keep unresolved work in draft. A merged PR still needs verification against every published condition before closing a quest.
 
 Edit long-term copy in `tanduna/roadmap.json` and proposed demo order in `tanduna/active.json`. Regenerate with `python3 tools/render_plan.py`. Preserve the dated publications and use the research ledger for research status. External adapters need explicit domain, SI units, provenance, isolation and independent ledger checks.
