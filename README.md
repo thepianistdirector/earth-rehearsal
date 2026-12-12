@@ -1,83 +1,58 @@
 # Earth Rehearsal
 
-![Illustrated cutaway of a riverside city where teal ribbons trace rainwater through green roofs, pipes and an underground storage tank into the river](docs/assets/tanduna/cover.png)
+**What should we fund next?** We want anyone to reconstruct a public investment using only the evidence available at the time, check the outcome later and challenge the next decision. Start with one question that you can already test offline.
 
-Before a city spends millions on a stormwater tunnel, a sewer upgrade or street trees to cool hot neighbourhoods, someone runs a computer model to predict what it will do. Almost nobody outside that team can check the model: whether it quietly lost water along the way, filled in missing measurements, or would rank the options differently in a wetter year. **Earth Rehearsal is free, open software that lets anyone rehearse such a decision in the open first:** every kilogram of water and pollutant is accounted for, every gap in the data is shown, and the whole study can be re-run on an ordinary laptop without an internet connection.
+**Which keeps more pollutant from leaving a fictional neighborhood during a storm?** Reduce the load upstream or intercept it near the outlet. A resident can see why the answer changes. A researcher can check every transfer and rerun the same experiment offline.
 
-**Who it is for:** hydrologists and environmental scientists who want results others can check, engineers at cities and water utilities who want to know whether their models hold up, and reviewers, journalists and residents who would rather verify a claim than trust it. **Today** it runs four years of real daily river flow on the Potomac with every missing or estimated day disclosed, plus synthetic test catchments that report water and pollutant mass-balance residuals and check them against declared tolerances. **Not yet:** capture devices that fill and get emptied over time, a no-code workflow, more rivers, connections to standard drainage and water-network simulators, heat and climate studies, and published case studies. The [roadmap](ROADMAP.md) (long-term version in [`tanduna/roadmap.json`](tanduna/roadmap.json)) explains the next 3 months wave by wave, the next 12 months quarter by quarter, and where the project aims to be in 3 and 5 years.
+[Try the study](#rehearse-one-block) · [Trace the numbers](docs/BLOCK.md) · [Demo roadmap](ROADMAP.md) · [Project on Tanduna](https://tanduna.com/projects/earth-rehearsal)
 
-Created and maintained by **Lucas Santana** ([thepianistdirector](https://github.com/thepianistdirector)). [Public source](https://github.com/thepianistdirector/earth-rehearsal) · [Contributor quests (`#13`–`#24`)](https://github.com/thepianistdirector/earth-rehearsal/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) · [12-Month Roadmap](ROADMAP.md) · [Current Progress](PROGRESS.md) · [Tanduna project `earth-rehearsal`](https://tanduna.com/projects/earth-rehearsal) (roadmap and this quarter's claimable quests).
+**First contribution** — reproduce the comparison below. Try 0.58 and check whether every time step gives the same ordering. Include your revision, Python version, OS, disagreement and command in a [reproduction report or focused test](CONTRIBUTING.md).
 
-## Status
+## Rehearse one block
 
-- **Public releases verified:** [v0.5.0](https://github.com/thepianistdirector/earth-rehearsal/releases/tag/v0.5.0) (prescribed-flow compartment networks, finite capture and storage custody, sensitivity campaigns with reversal guards, spatial/time resolution controls, and frozen synthetic calibration) passes 47 packaged command outcomes and 83 tests on both Linux and macOS. The historical [v0.1.0](https://github.com/thepianistdirector/earth-rehearsal/releases/tag/v0.1.0) BOX-001 release is preserved.
-- **Active development (`0.6.0.dev1` → `v1.0`):** Adds a pinned, real USGS Potomac daily-discharge observed-flow study (`2021–2024`, 1,461 calendar days) under the [v1.0 delivery contract](docs/V1-CONTRACT.md), with 104 isolated unit/integration tests and zero third-party core dependencies.
-- **12-month targets (December 2027, measured in public, misses reported):** G1 ≥50 pinned public records from ≥3 agencies; G2 SWMM, EPANET, urban-cooling and climate adapters, each reproducing at least one named in-domain reference example (refusals reported separately); G3 a first-time user reaches a reproducible study without editing Python in a median ≤60 minutes; G4 ≥3 public rehearsal cases of real decision questions, each reviewed by ≥2 qualified independent reviewers; G5 ≥100 outside reproductions on Linux, macOS and Windows; G6 ≥25 external contributors. Delivery arc: `v1.0` auditable core (Q1) → SWMM/EPANET adapter SDK (Q2) → heat, climate and coupled custody (Q3) → `v2.0` public rehearsal archive (Q4). See [ROADMAP.md](ROADMAP.md) and [STATUS.md](STATUS.md).
-- **Evidence boundary:** Bundled v0.5 scenarios are `A0_KNOWN_ANSWER` synthetic controls; the USGS Potomac study is `OBSERVED_DESCRIPTIVE`. No real-world cleanup, disposal, lifecycle, ecological, or health benefit is claimed. Hashes bind retained bytes, not the authenticity of an author who controls all files. Human domain review is tracked separately in [STATUS.md](STATUS.md) and [BLOCKERS.md](BLOCKERS.md).
-
-## How to run
-
-Use **Python 3.12+** on Linux or macOS. The core workbench runs completely offline with the Python standard library—no `pip install`, account, or network connection is needed for bundled studies.
-
-### 1. Real observed river-flow study (`0.6.0.dev1`)
+From the source root with Python 3.12+ and fresh output names, run these commands offline. No installation, account or data download is needed after checkout. This campaign requires POSIX file locking (`fcntl`). Use Linux or macOS. Native Windows cannot run this walkthrough yet. CI runs on Linux.
 
 ```sh
-python3 earth.py observations run --out runs/potomac
-python3 earth.py observations inspect runs/potomac
-python3 earth.py observations reproduce runs/potomac --out runs/potomac-reproduced
+python3 earth.py campaign run --out runs/block
+python3 earth.py campaign inspect runs/block
+python3 earth.py campaign reproduce runs/block --out runs/replay
+python3 earth.py campaign inspect runs/replay
 ```
 
-Open `runs/potomac/report.html` for the pinned 2021–2024 USGS-01646500 daily-discharge record, explicit quality/estimate flags (30 approved estimates reported in a separate sensitivity), raw source bytes, and CSV/JSON exports. [Observed-study guide](docs/OBSERVED-STUDIES.md) · [Executed notebook](notebooks/observed-potomac.ipynb).
+Open **runs/block/report.html** locally. Read the six attempts first. Five succeeded. One deliberately invalid factor (1.1) remains in the denominator. Compare the following rows in **summary.csv**. Each number is mass that crossed the outer boundary in 5,400 seconds, rounded to six decimals.
 
-### 2. Synthetic catchment network, custody, sensitivity, resolution & calibration
+| Case | Source remaining | No change (kg) | Reduce upstream (kg) | Capture near outlet (kg) |
+| --- | ---: | ---: | ---: | ---: |
+| default | 50% | 0.433710 | 0.216855 | 0.251584 |
+| prevention_weak | 90% | 0.433710 | 0.390339 | 0.251584 |
+
+**Less escapes with source reduction at 50% and with capture at 90%.** Capacity stays at 0.4 kg. This brackets a reversal. The sampled cases give no probability or exact tipping point.
 
 ```sh
-python3 earth.py catchment run --out runs/catchment
-python3 earth.py catchment inspect runs/catchment
-python3 earth.py catchment run --source-factor 0.25 --out runs/quarter-source
-python3 earth.py catchment run --capture-capacity 0.1 --out runs/small-capture
-python3 earth.py catchment negative-control --kind custody --out runs/broken-custody.json
-python3 earth.py catchment reproduce runs/catchment --out runs/reproduced
-python3 earth.py catchment export runs/catchment --out runs/exported
+python3 earth.py catchment run --source-factor 0.58 --out runs/near
+python3 earth.py catchment inspect runs/near
 ```
 
-Explore sensitivity campaigns, grid/timestep resolution, frozen holdout calibration, and the original `BOX-001` reservoir benchmark:
+Open **runs/near/result.json** and find the comparison between SOURCE_REDUCTION and OUTLET_CAPTURE. At 58% the methods disagree. Keep the result unresolved even if the printed numbers look decisive. Repeat with 0.55 and 0.60 in fresh folders. Keep the original evidence and matching code together.
 
-```sh
-python3 earth.py campaign run --out runs/campaign
-python3 earth.py resolution run --out runs/resolution
-python3 earth.py calibration freeze --out runs/cohort
-python3 earth.py calibration fit runs/cohort --out runs/fit
-python3 earth.py calibration confirm runs/cohort --fit runs/fit --out runs/confirmation
-python3 earth.py run --out runs/box
-```
+### Challenge a conclusion
 
-`inspect` verifies content hashes, independently reconstructs physics and conclusions without calling the trajectory generator, and checks CSV/HTML agreement. Successful negative controls print `EXPECTED_REJECTION`. Detailed schemas and budgets are in [docs/STUDIES.md](docs/STUDIES.md) and [docs/benchmarks/CATCHMENT-001.md](docs/benchmarks/CATCHMENT-001.md).
+At 0.4 kg capacity, change only the remaining fraction from 0.55 to 0.60. Compare escaped kg under each option, then check 0.58. If a draft names a winner at 0.58 from the finest grid alone, preserve that row and link a correction to “unresolved” with the grid and reference differences.
 
-### 3. Run the verification suite
+Ask a second operator to replay both versions offline from the same source revision. Keep their input hashes, results and any disagreement. Separately check how resampling shifts the time when half the load has passed, even when mass is conserved. A local rerun cannot establish independent reproduction.
 
-```sh
-python3 -I -m unittest discover -s tests -v
-python3 tools/validate_plan.py --self-test
-python3 tools/render_plan.py --check
-python3 tools/manufacture_calibration.py --check
-python3 tools/verify_observed_notebook.py
-```
+## From a storm to an investment hearing
 
-## How to contribute (GitHub PR or Tanduna)
+The [investment plan](docs/INVESTMENTS.md) starts with Uruguay’s [Casupá dossier](https://www.ambiente.gub.uy/oan/proyectos/presa-del-arroyo-casupa/) and the existing Paso Severino reservoir. An announced budget, a financing agreement and a paid invoice answer different questions. A first contribution can be as small as a dated source that resolves one missing entry. Keep the disputed row and explain why it changed.
 
-We welcome **environmental data scientists, hydrologists/researchers, and Python developers** who care about rigorous, falsifiable reproducibility:
+The six [proposed two-week trials](ROADMAP.md#demos-and-review-order) accompany the existing scientific quests. Tools under review are separate from the commands above.
 
-1. **Pick a quest right now:** This quarter (8 December 2026 to 1 March 2027) is planned as 6 two-week waves of 52 small quests in [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) (listed wave by wave in [ROADMAP.md](ROADMAP.md)), alongside the 11 earlier open quests in [`tanduna/quests.json`](tanduna/quests.json) (ER-Q07 is done) and the live GitHub issues labeled [`quest`](https://github.com/thepianistdirector/earth-rehearsal/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) (including [`good first issue`](https://github.com/thepianistdirector/earth-rehearsal/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) on `#13`, `#15`, `#16`, `#24`). Each quest names the 12-month targets (G1–G6) it moves. The Tanduna project page carries the same roadmap and quest list; the 11 open quests are published there as claimable tasks on [Tanduna](https://tanduna.com/projects/earth-rehearsal).
-2. **External simulator adapters welcome via PR:** Have expertise in **SWMM**, **EPANET**, public hydrology/climate datasets, or urban energy modeling? Adapter PRs are explicitly in scope when they preserve typed domain boundaries, SI units, provenance, conservation/custody ledgers, and clean isolation so the core workbench remains stdlib-only.
-3. **Open a focused PR:** Write a failing test or falsifier first, keep changes bounded, run the verification commands above, and follow [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+## What the experiment can tell you
 
-## Documentation & Governance
+This is a **synthetic research exercise** with prescribed flows. It tracks stored mass and unknown destinations separately. It cannot predict local flooding, disposal, health effects or heat exposure. Never use it for infrastructure or emergency decisions. The separate [Potomac record](docs/OBSERVED-STUDIES.md) describes river discharge only. It does not validate the interventions.
 
-- [12-Month Roadmap & 28-Wave Programme](ROADMAP.md) · [Progress](PROGRESS.md) · [Blockers](BLOCKERS.md) · [Detailed Status](STATUS.md)
-- [Architecture](ARCHITECTURE.md) · [v1.0 Delivery Contract](docs/V1-CONTRACT.md) · [Limitations](docs/LIMITATIONS.md) · [v0.5 Human Review Kit](docs/V05-REVIEW-KIT.md)
-- [Contributing Guide](CONTRIBUTING.md) · [Agent & Contributor Rules](AGENTS.md) · [Canonical Task Ledger](plan/tasks.json)
+- [Study formats and controls](docs/STUDIES.md) · [Limits](docs/LIMITATIONS.md) · [Architecture](ARCHITECTURE.md)
+- [Development evidence](PROGRESS.md) · [Published v0.5.0](https://github.com/thepianistdirector/earth-rehearsal/releases/tag/v0.5.0) · [Open gates](BLOCKERS.md) · [v1 contract](docs/V1-CONTRACT.md)
+- [Contributor guide](CONTRIBUTING.md) · [Agent rules](AGENTS.md) · [Research ledger](plan/tasks.json) · [Check current claims](https://tanduna.com/projects/earth-rehearsal/quests)
 
-## License
-
-Original source, manufactured fixtures, and project-generated artifacts are **AGPL-3.0-only**; see [LICENSE](LICENSE), [NOTICE](NOTICE), and [SOURCES.md](SOURCES.md). External references retain their own terms. The admitted USGS observation snapshot is US Government work in the public domain, with original attribution and terms retained. No third-party solver, font, model weights, or production library is bundled in the core workbench.
+Created and maintained by [Lucas Santana](https://github.com/thepianistdirector). Original code and synthetic fixtures are [AGPL-3.0-only](LICENSE). See [NOTICE](NOTICE) and [source terms](SOURCES.md) for external materials.

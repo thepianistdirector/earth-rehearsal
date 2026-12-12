@@ -1,11 +1,10 @@
 # Contributing to Earth Rehearsal
 
-Welcome! Earth Rehearsal is an open-source (**AGPL-3.0-only**) environmental rehearsal workbench and multi-domain scientific simulation platform. Read [README.md](README.md), [ROADMAP.md](ROADMAP.md), [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md), and [ARCHITECTURE.md](ARCHITECTURE.md) before starting.
+## Start with a discrepancy
 
-## Where to start
+Run the [block walkthrough](README.md#rehearse-one-block) twice. If an ordering changes, include the exact source SHA, OS, Python version, input factors with units, attempted and refused counts, expected ordering and observed differences in a focused test or [GitHub issue](https://github.com/thepianistdirector/earth-rehearsal/issues). Keep private machine paths out of evidence. Label automated runs separately.
 
-- **Quest catalog & GitHub issues:** Pick a well-scoped quest from [`tanduna/quests.json`](tanduna/quests.json) and the matching GitHub issues labeled `quest` (`#13`–`#24`, with `good first issue` on `#13`, `#15`, `#16` and `#24`); each quest lists the 12-month targets (G1–G6 in `ROADMAP.md`) it moves. The [Tanduna project `earth-rehearsal`](https://tanduna.com/projects/earth-rehearsal) shows the same roadmap and quest list; its 11 open quests are published there as claimable tasks.
-- **External simulator adapters:** PRs introducing or advancing adapters for **SWMM**, **EPANET**, climate/meteorology provenance, or urban cooling are welcome! Adapters must declare explicit domain boundaries, SI units, spatial/temporal support, conservation/custody hooks, and verified isolation so the core workbench remains pure Python 3.12+ standard library and runnable offline.
+For implementation work, use the [demo index](ROADMAP.md#demos-and-review-order) and [active briefs](tanduna/active.json). Recheck the [published task](https://tanduna.com/projects/earth-rehearsal/quests), revision, dependencies, allowed paths, line budget, model requirements and claim. Stop on conflict. Existing issue numbers and historical open flags do not establish availability. Check [open PRs](https://github.com/thepianistdirector/earth-rehearsal/pulls) for overlap. A small first test can show a short pulse losing timing while conserving mass (ER-202).
 
 ## Workflow & verification
 
@@ -39,6 +38,10 @@ python3 earth.py catchment inspect runs/contribution-catchment
 - **Scope boundaries:** Physical hardware control, field intervention, and unverified real-world cleanup, disposal, ecological, or health efficacy claims remain permanently out of scope. Qualified human review is required before promoting any real environmental interpretation.
 - **License & provenance:** Original contributions must be compatible with [AGPL-3.0-only](LICENSE). Preserve external dataset attributions and terms ([NOTICE](NOTICE), [SOURCES.md](SOURCES.md)); public data are not automatically licensed for redistribution.
 
-## Coordination
+## Review and publication
 
-Use [GitHub](https://github.com/thepianistdirector/earth-rehearsal) for pull requests and issue tracking; the 11 open quests can also be claimed as tasks on [Tanduna](https://tanduna.com/projects/earth-rehearsal).
+Keep the red and green commands, a refusal case, assumptions and remaining uncertainty in the PR. Agent authors must identify the actual model in `Built-by` and follow [AGENTS.md](AGENTS.md). Require green CI and independent approvals from two other families on the current head. Never count the author's own family.
+
+For OpenAI-authored work the requested model is `gpt-6.3-astra` at high effort or higher. The independent reviewers are Opus 5.5 and Gemini 4 Neon. Check the base branch policy and the live quest requirements separately. A proposed policy change grants no eligibility. Preserve the actual model on earlier work. Keep unresolved work in draft. A merged PR still needs verification against every published condition before closing a quest.
+
+Edit long-term copy in `tanduna/roadmap.json` and proposed demo order in `tanduna/active.json`. Regenerate with `python3 tools/render_plan.py`. Preserve the dated publications and use the research ledger for research status. External adapters need explicit domain, SI units, provenance, isolation and independent ledger checks.

@@ -1,0 +1,1591 @@
+{
+  "asOf": "2026-12-11",
+  "project": "earth-rehearsal",
+  "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+  "demos": [
+    {
+      "title": "1 · Start with a shared input",
+      "outcome": "Two readers can diagnose a broken download, align a pulse and trace a device filling between time steps.",
+      "quests": [
+        {
+          "id": "ER-101",
+          "taskId": "tsk_a88dbfaa8461aba73957c378b670bdd1",
+          "revision": 2,
+          "waveId": "wave_fe419b0f3e707d490e43090d1fe13cea",
+          "title": "Add a setup check command that tells newcomers exactly what to fix",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Corrupt a temporary scenario and assert a FIX line with a recovery step.",
+          "exclude": "No automatic repair or network probe.",
+          "limit": 300,
+          "acceptanceCriteria": [
+            "`python3 earth.py doctor` exits 0 on a clean checkout and prints one PASS line per check.",
+            "Tests cover a too-old Python version, an unwritable folder and a corrupted scenario copy, each producing a FIX line with a concrete instruction and a non-zero exit.",
+            "No network access and no third-party import is added."
+          ],
+          "allowedPaths": [
+            "earth.py",
+            "src/earth_rehearsal/cli.py",
+            "src/earth_rehearsal/doctor.py",
+            "tests/test_doctor.py"
+          ],
+          "requiredCommands": [
+            "python3 earth.py doctor",
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-110",
+          "taskId": "tsk_9b6fa96ee801d3c8d9ba0e277c6b2317",
+          "revision": 2,
+          "waveId": "wave_ecfa3c4ab3bffa4b8d099c7007929ca9",
+          "title": "Produce identical results and portable evidence on Linux, macOS and Windows, proved in CI",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Reproduce one forbidden archive path on Linux before adding the OS matrix.",
+          "exclude": "No tolerance changes or rebaselining.",
+          "limit": 1200,
+          "acceptanceCriteria": [
+            "The new test fails on the current code and passes after the fix.",
+            "Every existing hash and expected artifact stays byte-identical on Linux (no regenerated fixtures).",
+            "The full test suite passes.",
+            "A test feeds each forbidden path shape to the verifier and expects a clear rejection naming the path.",
+            "All existing bundles still verify.",
+            "The check lives in one function used by every bundle type.",
+            "`.github/workflows/ci.yml` runs the existing verify steps on `ubuntu-latest`, `macos-latest` and `windows-latest` with Python 3.12, and all three pass.",
+            "Any Windows fix comes with a test that fails before it (for example a CRLF or path-separator case) and passes after.",
+            "No numerical tolerance, hash comparison or expected artifact is relaxed or regenerated to make a platform pass; if a hash genuinely differs by platform, the PR stops and documents it in `docs/LIMITATIONS.md` instead."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/",
+            ".github/workflows/ci.yml",
+            "tests/",
+            "docs/LIMITATIONS.md"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-202",
+          "taskId": "tsk_c4927211ee44cd913b5a6a112c592261",
+          "revision": 2,
+          "waveId": "wave_fe419b0f3e707d490e43090d1fe13cea",
+          "title": "Move flow rates between time grids without creating or losing material",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Coarsen a short pulse across a fractional boundary and hand-integrate it.",
+          "exclude": "No gap filling or extrapolation.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "Tests cover constant rate, a finite pulse, a step, unequal widths, identical grids, coarse-to-fine, fine-to-coarse and fractional boundaries, each matching the independent reference within 1e-12 relative.",
+            "Whole-interval totals are conserved in every case.",
+            "Missing coverage, negative or duplicate bounds and unit mismatches are rejected."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/temporal_exchange.py",
+            "tests/test_temporal_exchange.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-111",
+          "taskId": "tsk_e5cd0fc5d3ce6d8019812e867eacee80",
+          "revision": 2,
+          "waveId": "wave_ecfa3c4ab3bffa4b8d099c7007929ca9",
+          "title": "Run a time-varying custody study from a validated file, split exactly at every fill, overflow and service moment",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Split one constant interval at a hand-computed saturation time.",
+          "exclude": "Leave downstream transfer to ER-210.",
+          "limit": 1200,
+          "acceptanceCriteria": [
+            "The bundled example parses and round-trips without change and declares its envelopes and tolerances.",
+            "Each rejection listed in the instructions has its own test with a clear error message, including one-class studies and values just inside and just outside each envelope.",
+            "The module imports only the standard library.",
+            "A hand-checkable case with a saturation partway through an interval matches values computed by hand in the test.",
+            "Refining a constant-forcing interval into smaller pieces leaves captured, escaped and stored totals unchanged within 1e-12 relative.",
+            "Events are strictly ordered and every service records capacity before and after."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/temporal_contract.py",
+            "scenarios/temporal-custody-001.json",
+            "tests/test_temporal_contract.py",
+            "src/earth_rehearsal/temporal_kernel.py",
+            "tests/test_temporal_kernel.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        }
+      ],
+      "investment": {
+        "title": "Index a decision",
+        "first": "Find two dated Casupá notices and record publication dates and digests.",
+        "deliverable": "A source table with both versions and an as-of query.",
+        "agent": "Suggest an evidence class for each amount.",
+        "test": "A 2016 view excludes the 2025 loan. Reject a loan recorded as payment.",
+        "exclude": "No assumed construction award.",
+        "related": [
+          "ER-612",
+          "ER-510"
+        ],
+        "proposedOn": "2026-12-14",
+        "reviewOn": "2026-12-28",
+        "prediction": "The same two source IDs will recover the original estimate and subsequent financing without a date leak.",
+        "alternative": "If dates disagree, hold the undated row aside and compare the dated notices only."
+      }
+    },
+    {
+      "title": "2 · Account for the last kilogram",
+      "outcome": "Compare three arms on one storm, then catch a destination swap even when total mass still balances.",
+      "quests": [
+        {
+          "id": "ER-210",
+          "taskId": "tsk_145c1636eb5a239fb6527ca41c7fe7db",
+          "revision": 2,
+          "waveId": "wave_c107381779b40fc8bc43c66742898845",
+          "title": "Follow serviced material through scheduled clearing, transport and sorting to four honest end states, with its handling energy",
+          "publishedAfter": [
+            "ER-111"
+          ],
+          "after": [
+            "ER-111"
+          ],
+          "first": "Send the whole first transfer to leakage and check sorting receives zero.",
+          "exclude": "No disposal credit or energy in mass totals.",
+          "limit": 1200,
+          "acceptanceCriteria": [
+            "Per-transfer and global balances close within the declared tolerance on the bundled study.",
+            "A test with total transport leakage sends everything to the environment and nothing to sorting.",
+            "A test with an all-unknown destination keeps the whole mass in `destination_unknown`.",
+            "Energy totals equal the sum of factor × gross input for every step, checked in a test by hand.",
+            "Adding a credit or terminal factor to the study is rejected.",
+            "Energy never appears in any mass balance.",
+            "Scenario schema accepts an explicit service schedule (timestamps and fraction cleared) and rejects non-monotonic, out-of-range, or unlabelled destinations.",
+            "Independent numerical and evaluator ledgers verify mass conservation across every service event and across timestep refinement.",
+            "Reverting the custody transfer check causes a new falsifier test to fail."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/custody_chain.py",
+            "tests/test_custody_chain.py",
+            "src/earth_rehearsal/temporal_contract.py",
+            "src/earth_rehearsal/network_study.py",
+            "src/earth_rehearsal/network_numerical.py",
+            "src/earth_rehearsal/network_evaluator.py",
+            "tests/test_network.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-211",
+          "taskId": "tsk_06a763a0345370f3851f2851581b15d8",
+          "revision": 2,
+          "waveId": "wave_c107381779b40fc8bc43c66742898845",
+          "title": "Check every custody total against an independent decimal calculation across hundreds of random storms",
+          "publishedAfter": [
+            "ER-111"
+          ],
+          "after": [
+            "ER-111"
+          ],
+          "first": "Swap two terminal stocks while preserving the sum and record the seed.",
+          "exclude": "Never import the production kernel into the reference.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "A test asserts the reference module imports none of the kernel or custody modules.",
+            "On the bundled study the reference and the ER-111 kernel agree on input, captured, escaped and stored totals for every arm and class; destination totals match values computed by hand in the test.",
+            "Falsifiers: a changed captured mass and a swap between two destination totals that keeps the overall sum are both reported as mismatches.",
+            "The test runs offline in under 30 seconds and is deterministic for a fixed seed.",
+            "Deliberately dropping one custody destination in a local experiment makes the test fail with a printed seed.",
+            "No tolerance is changed."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/temporal_reference.py",
+            "tests/test_temporal_reference.py",
+            "tests/test_temporal_random.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-303",
+          "taskId": "tsk_81b4d2d5eb6db5af53b8fe1da4e388b8",
+          "revision": 2,
+          "waveId": "wave_bb1e560e6d0cd67a783a819c17ab6427",
+          "title": "Run the three compared options side by side from one study file",
+          "publishedAfter": [
+            "ER-203",
+            "ER-302",
+            "ER-204"
+          ],
+          "after": [
+            "ER-111",
+            "ER-210",
+            "ER-211"
+          ],
+          "first": "Replay a single forcing file for all arms and compare each destination with ER-211.",
+          "exclude": "No blended score or new solver.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "The terminal balance input = stream escape + leaked handling + final stored + named terminal stocks holds for every arm, and the ER-204 reference agrees on every total including each destination.",
+            "The summary never merges the three dimensions into one score.",
+            "Running twice gives byte-identical CSV files."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/temporal_study.py",
+            "tests/test_temporal_study.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-212",
+          "taskId": "tsk_02cfb6fa33f410098a614a64bc31a593",
+          "revision": 2,
+          "waveId": "wave_c107381779b40fc8bc43c66742898845",
+          "title": "Attack the custody model with contract edge cases, time-step refinement and an overflow negative control",
+          "publishedAfter": [
+            "ER-210",
+            "ER-211"
+          ],
+          "after": [
+            "ER-210",
+            "ER-211",
+            "ER-303"
+          ],
+          "first": "Force end-of-interval saturation and check the refinement test catches it.",
+          "exclude": "Keep the frozen tolerances.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "All listed cases exist as separately named tests and pass.",
+            "Any defect fixed comes with the test that exposed it.",
+            "No tolerance value changes in the diff.",
+            "Totals agree within the declared tolerance at both refinements on the bundled study.",
+            "A deliberately broken kernel (capacity applied per interval end) is caught by the check in a test.",
+            "Information loss appears as its own field in the summary.",
+            "Running `python3 earth.py catchment negative-control --kind overflow-custody --out <path>` prints `EXPECTED_REJECTION` and writes a JSON rejection artifact with the violated custody invariant.",
+            "The independent evaluator rejects a forged bundle where overflow mass above capture capacity is omitted from downstream or unknown custody.",
+            "Unit tests fail before the change and pass under `python3 -I -m unittest discover -s tests -v`."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/temporal_kernel.py",
+            "src/earth_rehearsal/custody_chain.py",
+            "src/earth_rehearsal/temporal_study.py",
+            "tests/test_temporal_edges.py",
+            "tests/test_temporal_study.py",
+            "src/earth_rehearsal/network_cli.py",
+            "src/earth_rehearsal/network_evaluator.py",
+            "tests/test_network.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-213",
+          "taskId": "tsk_e5327125b3f1a5c0e24d91d69e15e564",
+          "revision": 2,
+          "waveId": "wave_c107381779b40fc8bc43c66742898845",
+          "title": "Explain the custody study with a hand-checkable worked example and a glossary of every report term",
+          "publishedAfter": [
+            "ER-210"
+          ],
+          "after": [
+            "ER-210"
+          ],
+          "first": "Work one transfer by hand and change a printed value to break the test.",
+          "exclude": "No new physical parameters.",
+          "limit": 300,
+          "acceptanceCriteria": [
+            "Every number on the page is checked by the test.",
+            "The page is under two printed pages and uses no unexplained term.",
+            "Changing the example in code without updating the page fails the test.",
+            "Every listed term has an entry of at most three sentences.",
+            "Removing an entry for a used evidence tier fails the test.",
+            "README links the glossary."
+          ],
+          "allowedPaths": [
+            "docs/TEMPORAL-CUSTODY.md",
+            "tests/test_temporal_docs.py",
+            "docs/GLOSSARY.md",
+            "README.md",
+            "tests/test_report.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        }
+      ],
+      "investment": {
+        "title": "Separate evidence from prediction",
+        "first": "Pin the unit and date of a reported reserve level.",
+        "deliverable": "A forecast, its review date and a corrective alternative.",
+        "agent": "Preview a wrong forecast-to-observation change and preserve the human text.",
+        "test": "Reject the reclassification. Restore the previous revision and compare its contents.",
+        "exclude": "No benefit inferred from completion.",
+        "related": [
+          "ER-211",
+          "ER-406"
+        ],
+        "proposedOn": "2026-12-28",
+        "reviewOn": "2027-01-11",
+        "prediction": "A reader will catch one proposed relabeling and restore the original record after a correction.",
+        "alternative": "If a source can be rewritten, restrict the workflow to separate dated notes and replay the rejection."
+      }
+    },
+    {
+      "title": "3 · Challenge a replay",
+      "outcome": "Interrupt a run, reopen its evidence and distinguish a changed result from a different machine.",
+      "quests": [
+        {
+          "id": "ER-310",
+          "taskId": "tsk_2013adc81e35d1768c6412294ddb5b7d",
+          "revision": 2,
+          "waveId": "wave_2556a1fd278be541ecf6ecb622123018",
+          "title": "Write custody results into a sealed evidence folder that is never left half-written",
+          "publishedAfter": [
+            "ER-210",
+            "ER-212"
+          ],
+          "after": [
+            "ER-210",
+            "ER-212",
+            "ER-303"
+          ],
+          "first": "Kill a writer before activation and inspect the target on restart.",
+          "exclude": "Never overwrite an existing directory.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "Two runs of the same study produce byte-identical scientific artifacts (ledgers, tables, balances, summary), compared file by file; the provenance record and the manifest that hashes it may differ between runs and are verified independently for each run.",
+            "Writing into an existing folder fails without touching its contents.",
+            "Every file listed in the manifest exists and its hash matches.",
+            "After a forced kill, the target folder does not exist or verifies completely.",
+            "A rerun afterwards succeeds.",
+            "The test-only hook is inert unless its environment variable is set."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/temporal_bundle.py",
+            "tests/test_temporal_bundle.py",
+            "src/earth_rehearsal/temporal_cli.py",
+            "tests/test_temporal_interrupt.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-311",
+          "taskId": "tsk_779fb2cccf82850c175b8181e1307ec5",
+          "revision": 2,
+          "waveId": "wave_2556a1fd278be541ecf6ecb622123018",
+          "title": "Let skeptics rebuild every balance from raw records, catch forged ledgers and see the full list of attacks refused",
+          "publishedAfter": [
+            "ER-310"
+          ],
+          "after": [
+            "ER-310"
+          ],
+          "first": "Substitute a second study and require the inspector to name the mismatch.",
+          "exclude": "Keep the inspector independent of the kernel.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "Each forgery, including the two-study substitution, is rejected with a message naming the broken invariant.",
+            "An untouched bundle passes inspection.",
+            "The inspector does not import the kernel (checked by a test).",
+            "Every CSV column maps to a JSON field and matches it exactly.",
+            "Every existing expected artifact stays byte-identical.",
+            "The test fails when one CSV value is edited.",
+            "Every negative-control kind has a row with a runnable command.",
+            "Adding a new kind without a row fails the test.",
+            "Each documented command prints `EXPECTED_REJECTION` when run."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/temporal_inspect.py",
+            "tests/test_temporal_inspect.py",
+            "tests/test_csv_roundtrip.py",
+            "src/earth_rehearsal/bundle.py",
+            "src/earth_rehearsal/network_bundle.py",
+            "src/earth_rehearsal/observed_bundle.py",
+            "docs/FALSIFIERS.md",
+            "tests/test_falsifier_docs.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-312",
+          "taskId": "tsk_57402a053942ab60e4e48d1508a33bfd",
+          "revision": 2,
+          "waveId": "wave_2556a1fd278be541ecf6ecb622123018",
+          "title": "Show custody results in an offline report that keeps trade-offs apart, opened from a start page in every evidence folder",
+          "publishedAfter": [
+            "ER-310"
+          ],
+          "after": [
+            "ER-310"
+          ],
+          "first": "Render a class label containing markup and check the literal text.",
+          "exclude": "No external assets or disposal claim.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "A written bundle contains `report.html`, listed and hashed in its manifest, and still verifies.",
+            "The report shows the three dimensions in separate tables and no combined score; a test checks the evidence tier label, escaping of a malicious class name and absence of `http` URLs.",
+            "The report states that no real disposal or cleanup benefit is claimed.",
+            "Every bundle type, including the temporal-custody bundle, gains an `index.html` that is listed and hashed in its manifest.",
+            "A test checks all links point to files inside the bundle.",
+            "Existing inspect and reproduce still pass."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/temporal_report.py",
+            "src/earth_rehearsal/temporal_bundle.py",
+            "tests/test_temporal_report.py",
+            "src/earth_rehearsal/bundle_index.py",
+            "src/earth_rehearsal/bundle.py",
+            "src/earth_rehearsal/network_bundle.py",
+            "src/earth_rehearsal/observed_bundle.py",
+            "tests/test_report.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-404",
+          "taskId": "tsk_3a0c33d30ab897735bd3b8d7b5adcd85",
+          "revision": 2,
+          "waveId": "wave_777c16a08a073d04bcb10efb2bd8f8d2",
+          "title": "Run, inspect, reproduce and export custody studies from the command line",
+          "publishedAfter": [
+            "ER-402",
+            "ER-403"
+          ],
+          "after": [
+            "ER-311",
+            "ER-312"
+          ],
+          "first": "Run custody into a temporary folder and require the exported report to reopen.",
+          "exclude": "No alternate evidence format.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "Each subcommand has a CLI test using temporary folders.",
+            "`python3 earth.py custody run --out <tmp>/a`, then `inspect <tmp>/a`, `reproduce <tmp>/a --out <tmp>/b` and `export <tmp>/a --out <tmp>/c` succeed, and the export contains `report.html`.",
+            "Each negative-control kind prints `EXPECTED_REJECTION`."
+          ],
+          "allowedPaths": [
+            "earth.py",
+            "src/earth_rehearsal/cli.py",
+            "src/earth_rehearsal/temporal_cli.py",
+            "tests/test_temporal_cli.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-406",
+          "taskId": "tsk_34c390769cf1780d6a6182294fa7ca0a",
+          "revision": 2,
+          "waveId": "wave_777c16a08a073d04bcb10efb2bd8f8d2",
+          "title": "Compare two evidence folders and show exactly which results differ",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Replay a bundled catchment and change one CSV byte in a disposable copy.",
+          "exclude": "Never repair a manifest or suppress a scientific difference.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "Two runs of the same study compare as identical apart from provenance.",
+            "Changing one byte of a result table is reported as a difference with a non-zero exit.",
+            "A tampered manifest is refused before any comparison."
+          ],
+          "allowedPaths": [
+            "earth.py",
+            "src/earth_rehearsal/cli.py",
+            "src/earth_rehearsal/bundle_diff.py",
+            "tests/test_bundle_diff.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-313",
+          "taskId": "tsk_2d1c86e7a31f6decb91cf133739e00fd",
+          "revision": 2,
+          "waveId": "wave_2556a1fd278be541ecf6ecb622123018",
+          "title": "Give outside reproductions a report form, a checker and a public ledger that keeps agent runs apart",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Submit the same synthetic receipt twice and check the ledger grows once.",
+          "exclude": "Exclude agents from human counts.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "The template appears in the GitHub issue chooser with all required fields.",
+            "The guide states clearly what counts as an outside reproduction.",
+            "The test fails if a required field is removed.",
+            "Valid reports append exactly one line; invalid ones change nothing.",
+            "The summary never counts agent runs toward the human total.",
+            "Tests cover duplicates, missing fields and each OS."
+          ],
+          "allowedPaths": [
+            ".github/ISSUE_TEMPLATE/",
+            "docs/REPRODUCING.md",
+            "tests/test_repo_hygiene.py",
+            "tools/record_reproduction.py",
+            "docs/reproductions/",
+            "tests/test_record_reproduction.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        }
+      ],
+      "investment": {
+        "title": "Test maintenance and deferral",
+        "first": "Hold demand fixed and change one synthetic inflow.",
+        "deliverable": "A water balance and a ranking with ties and missing evidence.",
+        "agent": "Find the assumption that reverses the order.",
+        "test": "Check each balance by hand and keep pulse timing loss separate from mass.",
+        "exclude": "No engineering recommendation.",
+        "related": [
+          "ER-202",
+          "ER-303",
+          "ER-613"
+        ],
+        "proposedOn": "2027-01-11",
+        "reviewOn": "2027-01-25",
+        "prediction": "Repair will leave less demand unmet at 40 m³ inflow and expansion at 120 m³ for the same synthetic day.",
+        "alternative": "If balance or support fails, withhold the ranking and rerun a single hand-calculated day."
+      }
+    },
+    {
+      "title": "4 · Hand the study to a newcomer",
+      "outcome": "A first-time user can make a study, recover from a bad input and read the report with a keyboard.",
+      "quests": [
+        {
+          "id": "ER-410",
+          "taskId": "tsk_dc2402d09ca4a3708f862108084138b4",
+          "revision": 2,
+          "waveId": "wave_1d256d6b896fab1b750e2559e74cc600",
+          "title": "Give newcomers a guided `earth.py quickstart` and one first-run page whose every command is tested",
+          "publishedAfter": [
+            "ER-110"
+          ],
+          "after": [
+            "ER-110"
+          ],
+          "first": "Run the guide twice against one output and check the fresh-path hint.",
+          "exclude": "No edits to the first run.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "The guide covers the three operating systems and fits on one screen per system.",
+            "The doc test fails if a command in the guide names a subcommand that does not exist.",
+            "README links to the guide.",
+            "Every command on the page runs successfully in the test.",
+            "Breaking one command on the page fails the test with its line number.",
+            "README links the page.",
+            "`python3 earth.py quickstart --out runs/demo` executes a bundled study, runs offline inspection, and exits 0 with a summary pointing to `report.html`.",
+            "Re-running against an existing output directory exits non-zero without overwriting prior evidence and prints a concrete fresh-directory recovery command.",
+            "CLI tests cover both first-run success and collision recovery without touching real user directories."
+          ],
+          "allowedPaths": [
+            "docs/FIRST-RUN.md",
+            "README.md",
+            "tests/test_first_run_doc.py",
+            "docs/QUICKSTART.md",
+            "tests/test_quickstart.py",
+            "earth.py",
+            "src/earth_rehearsal/cli.py",
+            "tests/test_study.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-411",
+          "taskId": "tsk_c85aa3c0854c152b836bfcd2804265cb",
+          "revision": 2,
+          "waveId": "wave_1d256d6b896fab1b750e2559e74cc600",
+          "title": "Make every report usable by keyboard, screen reader, phone and print, with an evidence-tier badge",
+          "publishedAfter": [
+            "ER-312"
+          ],
+          "after": [
+            "ER-312"
+          ],
+          "first": "Tab through a report at 390 px and print its longest table.",
+          "exclude": "Keep numeric content unchanged.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "Each report type passes the structure test.",
+            "No visual or numeric content changes beyond markup.",
+            "Manual check: tab through one report and confirm every link and table is reachable.",
+            "Each report type contains the narrow-screen rule and table wrappers.",
+            "No numeric content changes.",
+            "Manual check at 390 px width shows no page-level horizontal scroll.",
+            "Generated HTML reports from both synthetic (`report.py`, `network_report.py`) and observed (`observed_report.py`) workflows include a semantic evidence-tier badge with explicit scope warning text.",
+            "Reports remain 100% offline (no remote fonts, scripts, or stylesheets) and include `@media print` rules that keep comparison tables legible.",
+            "Report unit tests verify badge text, HTML escaping, and absence of external URLs."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/report.py",
+            "src/earth_rehearsal/network_report.py",
+            "src/earth_rehearsal/observed_report.py",
+            "tests/test_report.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-412",
+          "taskId": "tsk_d9b7adc48fcf4ba3dffdfff51a0e3936",
+          "revision": 2,
+          "waveId": "wave_1d256d6b896fab1b750e2559e74cc600",
+          "title": "Measure honestly how long a first study takes, with a facilitator kit for real first-time sessions",
+          "publishedAfter": [
+            "ER-410"
+          ],
+          "after": [
+            "ER-410"
+          ],
+          "first": "Reverse start and end times and require refusal before computing a median.",
+          "exclude": "No identifying details or simulated participants in G3.",
+          "limit": 300,
+          "acceptanceCriteria": [
+            "The timing file contains only step names, timestamps, OS family and Python version.",
+            "The summary command handles zero, one and many sessions.",
+            "Tests cover tampered files (end before start) being rejected.",
+            "The kit fits in two pages and covers consent, script and submission.",
+            "The issue form loads with its required fields (checked by the repo hygiene test).",
+            "The counting rule for G3 is stated explicitly."
+          ],
+          "allowedPaths": [
+            "tools/time_first_run.py",
+            "docs/FIRST-RUN-TIMING.md",
+            "tests/test_time_first_run.py",
+            "docs/USER-SESSIONS.md",
+            ".github/ISSUE_TEMPLATE/",
+            "tests/test_repo_hygiene.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-501",
+          "taskId": "tsk_657431a6455e9f88c6fc60691ad96587",
+          "revision": 3,
+          "waveId": "wave_521bdcd0c538336d61ae5a1a3ef109a6",
+          "title": "Start your own river study from a few command-line options",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Round-trip one split date and reject a date leaving an empty period.",
+          "exclude": "No new download path.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "A study saved by `observations new` runs through `observations run --snapshot <folder> --study <study.json> --out <new-folder>` without edits and gives byte-identical result files to `run --split-date` with the same snapshot and date.",
+            "An unknown snapshot folder and a split date outside the coverage (or one leaving an empty period) each produce a specific error naming the valid folders or date range; a test asserts each message.",
+            "Tests use temporary folders only."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/observed_cli.py",
+            "src/earth_rehearsal/observed_data.py",
+            "tests/test_observed.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-502",
+          "taskId": "tsk_b29222b3a96dab151510db4c64eb8e44",
+          "revision": 2,
+          "waveId": "wave_521bdcd0c538336d61ae5a1a3ef109a6",
+          "title": "Give every error a code and a one-sentence fix",
+          "publishedAfter": [
+            "ER-201"
+          ],
+          "after": [
+            "ER-111"
+          ],
+          "first": "Trigger an existing invalid-unit refusal and map its code to a short fix.",
+          "exclude": "No changes to rejection conditions.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "A test raises every catalogued error at least once or asserts each code is referenced in source.",
+            "`docs/ERRORS.md` matches the generator output.",
+            "Existing tests still pass with unchanged rejection behaviour."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/errors.py",
+            "src/earth_rehearsal/study.py",
+            "src/earth_rehearsal/network_study.py",
+            "src/earth_rehearsal/observed_data.py",
+            "src/earth_rehearsal/temporal_contract.py",
+            "tools/render_errors.py",
+            "docs/ERRORS.md",
+            "tests/test_errors.py"
+          ],
+          "requiredCommands": [
+            "python3 tools/render_errors.py --check",
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        }
+      ],
+      "investment": {
+        "title": "Replay the comparator",
+        "first": "Locate the report of completed work at Paso Severino.",
+        "deliverable": "Two dated views and a list of unavailable approval and expenditure records.",
+        "agent": "Flag absent evidence instead of backdating it.",
+        "test": "Prove the first view cannot see later work. Ask a second operator to replay both.",
+        "exclude": "No pooling across reservoirs.",
+        "related": [
+          "ER-313",
+          "ER-406"
+        ],
+        "proposedOn": "2027-01-25",
+        "reviewOn": "2027-02-08",
+        "prediction": "A second reader will reproduce both cutoffs and identify the missing comparable payment and water-quality series.",
+        "alternative": "If the replay differs, preserve both reports and isolate the first divergent record before comparing effects."
+      }
+    },
+    {
+      "title": "5 · Change the record without hiding gaps",
+      "outcome": "Compare stations separately, interrupt a batch and account for every skipped case after restart.",
+      "quests": [
+        {
+          "id": "ER-510",
+          "taskId": "tsk_87cf32afd29a247a5a55ae130d07e5fe",
+          "revision": 2,
+          "waveId": "wave_ce79ca903861d9b18b6417fb80d5eb6f",
+          "title": "Keep one fingerprinted catalogue of pinned river records that refuses silently replaced data and generates the G1 count",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Remove one catalogue row in a copy and require the inventory check to fail.",
+          "exclude": "Do not change snapshot bytes.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "The Potomac snapshot is listed with correct hash.",
+            "Adding a folder without a catalogue entry, or the reverse, fails the test.",
+            "No data file changes.",
+            "A silent replacement is rejected with a clear message.",
+            "A declared supersession is accepted and shown in the catalogue.",
+            "Existing snapshots are untouched.",
+            "`docs/OBSERVED-RECORDS.md` matches the generator.",
+            "`--check` fails after a catalogue change until regenerated.",
+            "README and the generated ROADMAP.md G1 row link the page, and `python3 tools/render_plan.py --check` passes."
+          ],
+          "allowedPaths": [
+            "scenarios/observations/CATALOG.json",
+            "tests/test_observed.py",
+            "src/earth_rehearsal/observed_data.py",
+            "tools/render_records.py",
+            "docs/OBSERVED-RECORDS.md",
+            "README.md",
+            "tools/render_plan.py",
+            "ROADMAP.md",
+            "src/earth_rehearsal/observed_cli.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 tools/render_records.py --check"
+          ]
+        },
+        {
+          "id": "ER-Q12",
+          "taskId": "tsk_a055795fcb2f24e94f6a27f96a8ec85c",
+          "revision": 2,
+          "waveId": "wave_7cd6e08e77fd6093a0600a1279560781",
+          "title": "Find and document a second open hydrometric agency whose terms permit a pinned snapshot",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Record one provider clause and a dated admit, refuse or unresolved verdict.",
+          "exclude": "No data ingestion.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "`SOURCES.md` gains an entry per evaluated provider with the licence or terms name, the URL it was read from, the date read, and a verdict (admit / refuse / needs owner) with one sentence of reasoning.",
+            "If a provider is admitted, a decision note in `docs/decisions/` names one station, the date window, the expected file format and the quality-flag vocabulary that ingestion must preserve; no data file is added in this quest.",
+            "The full test suite still passes."
+          ],
+          "allowedPaths": [
+            "SOURCES.md",
+            "docs/decisions/"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-511",
+          "taskId": "tsk_3f62084f47a9f24969a998979f5d1a78",
+          "revision": 2,
+          "waveId": "wave_ce79ca903861d9b18b6417fb80d5eb6f",
+          "title": "Pin two contrasting public USGS records: a dry western river and a snowmelt river",
+          "publishedAfter": [
+            "ER-510"
+          ],
+          "after": [
+            "ER-510"
+          ],
+          "first": "Test a dry day beside a missing day before admitting either record.",
+          "exclude": "No implicit zeros or scaled partial months.",
+          "limit": 20000,
+          "acceptanceCriteria": [
+            "`python3 earth.py observations run --snapshot scenarios/observations/<new-folder> --out <tmp>` then `inspect` and `reproduce` pass offline for both new records.",
+            "Zero-flow, estimated and missing days are reported in separate counts.",
+            "Monthly coverage tables show the snowmelt season without rescaling partial months.",
+            "Each new snapshot includes raw USGS JSON bytes, parameter `00060`, statistic `00003`, full calendar denominator accounting and US Government public-domain attribution in `SOURCES.md`.",
+            "Observed tests reject mutated raw bytes or mismatched site/unit metadata for both records."
+          ],
+          "allowedPaths": [
+            "scenarios/observations/",
+            "src/earth_rehearsal/observed_data.py",
+            "SOURCES.md",
+            "tests/test_observed.py",
+            "src/earth_rehearsal/observed_cli.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-514",
+          "taskId": "tsk_612c30bb509beffe2627a2bbf6c0b539",
+          "revision": 2,
+          "waveId": "wave_ce79ca903861d9b18b6417fb80d5eb6f",
+          "title": "Admit daily-discharge records from a second public agency, with its own quality flags preserved",
+          "publishedAfter": [
+            "ER-510"
+          ],
+          "after": [
+            "ER-510",
+            "ER-Q12"
+          ],
+          "first": "Reject an unmapped provider flag before parsing an admitted snapshot.",
+          "exclude": "No assumptions borrowed from USGS.",
+          "limit": 2500,
+          "acceptanceCriteria": [
+            "`python3 earth.py observations run` on the new snapshot passes offline, and `inspect` and `reproduce` agree.",
+            "Tests reject a mutated raw file, an unmapped quality flag and a unit mismatch, each with a specific error.",
+            "`SOURCES.md` and `NOTICE` carry the provider's terms, URL and the date they were read."
+          ],
+          "allowedPaths": [
+            "scenarios/observations/",
+            "src/earth_rehearsal/observed_data.py",
+            "src/earth_rehearsal/observed_fetch.py",
+            "src/earth_rehearsal/sources.py",
+            "SOURCES.md",
+            "NOTICE",
+            "tests/test_observed.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-515",
+          "taskId": "tsk_a44802f9334203f068487c90df1508c3",
+          "revision": 2,
+          "waveId": "wave_ce79ca903861d9b18b6417fb80d5eb6f",
+          "title": "Pin public USGS records in bulk from one reviewed manifest",
+          "publishedAfter": [
+            "ER-510"
+          ],
+          "after": [
+            "ER-510"
+          ],
+          "first": "Duplicate one site in a development manifest and assert a refusal.",
+          "exclude": "No unchecked bulk fetch or silent replacement.",
+          "limit": 20000,
+          "acceptanceCriteria": [
+            "`python3 tools/pin_records.py --check` verifies every manifest entry against its pinned bytes offline and exits non-zero on any mismatch.",
+            "At least ten new records are pinned, each passing `earth.py observations run` offline, and the G1 table counts them.",
+            "Tests cover a refused entry, a duplicate site and a tampered pinned file."
+          ],
+          "allowedPaths": [
+            "tools/pin_records.py",
+            "scenarios/observations/",
+            "src/earth_rehearsal/sources.py",
+            "SOURCES.md",
+            "tests/test_pin_records.py"
+          ],
+          "requiredCommands": [
+            "python3 tools/pin_records.py --check",
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-604",
+          "taskId": "tsk_26f050412d64fd06bdd86f6e094b75bd",
+          "revision": 2,
+          "waveId": "wave_b5ef91ebccb1522e616fb814aaaa904b",
+          "title": "Compare several river stations side by side without pooling them",
+          "publishedAfter": [
+            "ER-601"
+          ],
+          "after": [
+            "ER-510",
+            "ER-511"
+          ],
+          "first": "Compare two stations with different coverage and forbid a pooled key.",
+          "exclude": "Keep single-station behavior unchanged.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "A two-station run produces per-station tables and no pooled statistic (checked by a test that searches summary keys).",
+            "Inspect and reproduce work on the multi-station bundle.",
+            "Single-station behaviour is unchanged."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/observed_cli.py",
+            "src/earth_rehearsal/observed_bundle.py",
+            "src/earth_rehearsal/observed_report.py",
+            "tests/test_observed.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-512",
+          "taskId": "tsk_63582f686f2b88297571355a068c8a17",
+          "revision": 2,
+          "waveId": "wave_ce79ca903861d9b18b6417fb80d5eb6f",
+          "title": "Stop and resume long batches without losing or repeating a case",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Cancel after case one and count each ID exactly once after resume.",
+          "exclude": "No restart on changed inputs.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "After cancellation, run plus not-run cases equal the declared total.",
+            "The summary and report state that the batch was cancelled.",
+            "No half-written case folder remains.",
+            "Resuming a cancelled batch completes it with each case run exactly once.",
+            "Resuming against a changed study is refused with a clear reason.",
+            "Final summary equals a never-interrupted run on the same study."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/campaign.py",
+            "src/earth_rehearsal/protocol_cli.py",
+            "tests/test_protocols.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-513",
+          "taskId": "tsk_368daf894fe5ce96bd66b090c757331d",
+          "revision": 2,
+          "waveId": "wave_ce79ca903861d9b18b6417fb80d5eb6f",
+          "title": "Bound disk, steps and time for studies and batches, and keep every budget-stopped run as sealed evidence",
+          "publishedAfter": [
+            "ER-512"
+          ],
+          "after": [
+            "ER-512"
+          ],
+          "first": "Stop a tiny batch at the first budget boundary and inspect the denominator.",
+          "exclude": "Never mark skipped work successful.",
+          "limit": 1600,
+          "acceptanceCriteria": [
+            "Running a campaign through the normal `earth.py` command with a tiny limit stops with a fix-it message, leaves no partial case folder, and records the stop in the summary counts.",
+            "The default limit does not affect any bundled study or campaign.",
+            "The limit appears in the settings section of the report.",
+            "Running `python3 earth.py catchment run` on a copy of the bundled study with tiny limits stops with the budget message, exits non-zero, and leaves no partial output and no success artifacts (no success summary, result tables or success report).",
+            "Bundled network studies are unaffected by the defaults.",
+            "Both limits are covered by tests.",
+            "A run stopped through the normal `catchment run` command writes a stopped-run bundle that `catchment inspect` accepts and whose report shows the stop.",
+            "A forged stopped-run bundle that adds a success summary is rejected.",
+            "Successful runs are unchanged.",
+            "`campaign run` accepts an explicit budget flag (e.g. `--max-total-steps` or `--max-wall-seconds`) and records budget exhaustion explicitly in `summary.json` and `report.html`.",
+            "Unrun cases remain visible in `counts['NOT_RUN_BUDGET']` and cannot be silently dropped from denominators.",
+            "Protocol tests verify both budget enforcement and forged-denominator rejection."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/bundle.py",
+            "src/earth_rehearsal/network_bundle.py",
+            "src/earth_rehearsal/campaign.py",
+            "src/earth_rehearsal/study.py",
+            "src/earth_rehearsal/network_study.py",
+            "tests/test_bundle.py",
+            "tests/test_protocols.py",
+            "src/earth_rehearsal/network_numerical.py",
+            "src/earth_rehearsal/network_cli.py",
+            "tests/test_network.py",
+            "src/earth_rehearsal/network_report.py",
+            "src/earth_rehearsal/network_evaluator.py",
+            "src/earth_rehearsal/protocol_cli.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        }
+      ],
+      "investment": {
+        "title": "Price a correction",
+        "first": "Identify one disputed row and preserve its original source.",
+        "deliverable": "An itemized hypothetical remedy and a linked correction.",
+        "agent": "Return a proposed change against the exported digest.",
+        "test": "Reject a stale edit after a manual change and retain the earlier record.",
+        "exclude": "No inferred payment or unauthorized write.",
+        "related": [
+          "ER-612",
+          "ER-406"
+        ],
+        "proposedOn": "2027-02-08",
+        "reviewOn": "2027-02-22",
+        "prediction": "A reviewer will distinguish a hypothetical repair budget from actual expenditure and reject an outdated change.",
+        "alternative": "If price bases differ, remove the variance, keep itemized quantities and request a common basis."
+      }
+    },
+    {
+      "title": "6 · Challenge a release candidate",
+      "outcome": "A reviewer can reproduce a reversal, file a correction and identify an unmet release gate. Trace the v0.7 timing check (ER-202) and independent calculation (ER-211) to the ranking (ER-613). For v1.0, link the correction (ER-612) to a second operator’s comparison (ER-406) and external record (ER-313).",
+      "quests": [
+        {
+          "id": "ER-613",
+          "taskId": "tsk_978156863a26bd84f96b5239a2131315",
+          "revision": 2,
+          "waveId": "wave_364315c02340f213b295aeedc306338b",
+          "title": "Show which conditions would flip the ranking of the compared options",
+          "publishedAfter": [
+            "ER-312"
+          ],
+          "after": [
+            "ER-303",
+            "ER-312"
+          ],
+          "first": "Bracket a hand-derived crossing, then drop a failed sample to test refusal.",
+          "exclude": "No extrapolation or ranking through unresolved grids.",
+          "limit": 1200,
+          "acceptanceCriteria": [
+            "A synthetic study with a known flip threshold reports that threshold within the grid step.",
+            "A study with no flip in range says so and names the range tested.",
+            "Failed reruns appear in the denominator and the report; a forged result that drops them is refused."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/flip.py",
+            "src/earth_rehearsal/cli.py",
+            "src/earth_rehearsal/report.py",
+            "tests/test_flip.py",
+            "docs/STUDIES.md"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-612",
+          "taskId": "tsk_5f3300de89170ff69f0969fc52009234",
+          "revision": 2,
+          "waveId": "wave_364315c02340f213b295aeedc306338b",
+          "title": "Give contributors a short path from quest to merged PR, and corrections a public home",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Remove a required template heading and make the repository test fail.",
+          "exclude": "No automatic closure or release edits.",
+          "limit": 300,
+          "acceptanceCriteria": [
+            "The form loads with its required fields (repo hygiene test).",
+            "The process says who decides and how a correction is linked to a release.",
+            "README links the corrections page.",
+            "The section fits on one screen.",
+            "The template has the four headings and the test checks them.",
+            "Links point to files and pages that exist."
+          ],
+          "allowedPaths": [
+            "docs/CORRECTIONS.md",
+            ".github/ISSUE_TEMPLATE/",
+            "README.md",
+            "tests/test_repo_hygiene.py",
+            "CONTRIBUTING.md",
+            ".github/PULL_REQUEST_TEMPLATE.md"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-610",
+          "taskId": "tsk_ee696da8372d83515e1683e3b5b63391",
+          "revision": 2,
+          "waveId": "wave_364315c02340f213b295aeedc306338b",
+          "title": "Package a v1.0 release candidate with the real-river and custody studies, its limitations and a citation",
+          "publishedAfter": [
+            "ER-311",
+            "ER-312",
+            "ER-410"
+          ],
+          "after": [
+            "ER-311",
+            "ER-312",
+            "ER-410",
+            "ER-404"
+          ],
+          "first": "Build an isolated candidate and check one deliberately absent citation field.",
+          "exclude": "No public release or unsupported platform claim.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "`python3 tools/package_release.py --out <tmp>/rc.tar.gz` builds a candidate and `python3 tools/verify_package.py <tmp>/rc.tar.gz --out <tmp>/verify` passes on it.",
+            "The package contains no home-directory paths or credentials (existing check).",
+            "Release notes draft lists exactly what changed since v0.5.",
+            "Each evidence tier string used in reports appears in `docs/LIMITATIONS.md` (test).",
+            "The page states the per-OS verification status as it really is.",
+            "No limitation is removed without a linked evidence change.",
+            "`CITATION.cff` has cff-version, title, license, repository-code and authors.",
+            "The license matches `LICENSE`.",
+            "The test fails if a required key is removed."
+          ],
+          "allowedPaths": [
+            "tools/package_release.py",
+            "tools/verify_package.py",
+            "docs/RELEASE-V1-NOTES.md",
+            "tests/test_repo_hygiene.py",
+            "docs/LIMITATIONS.md",
+            "tests/test_report.py",
+            "CITATION.cff",
+            "README.md"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-611",
+          "taskId": "tsk_15b16d517859dfc0ae262901e4c00b2a",
+          "revision": 2,
+          "waveId": "wave_364315c02340f213b295aeedc306338b",
+          "title": "Give reviewers a v1.0 checklist that is also the live status of every contract gate",
+          "publishedAfter": [
+            "ER-610"
+          ],
+          "after": [
+            "ER-610"
+          ],
+          "first": "Remove a gate evidence file and require the checklist check to fail.",
+          "exclude": "No agent substitution for human review.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "Every v1.0 contract gate maps to at least one checklist item, checked by `tests/test_review_kit.py`.",
+            "The kit states which items need a human domain reviewer.",
+            "Every relative link in the kit resolves to a file in the repository, checked by the same test.",
+            "Every gate in the contract appears exactly once.",
+            "`--check` fails for a missing evidence file and for an unsupported human-review claim.",
+            "Open gates are reported as open, never hidden."
+          ],
+          "allowedPaths": [
+            "docs/REVIEW-KIT.md",
+            "docs/V1-CONTRACT.md",
+            "tests/test_review_kit.py",
+            "docs/v1-gates.json",
+            "tools/check_v1_gates.py",
+            "tests/test_v1_gates.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        }
+      ],
+      "investment": {
+        "title": "Transfer the lesson",
+        "first": "Select one alternative and a fictional second region.",
+        "deliverable": "A portable source table, Markdown brief and editable JSON inputs.",
+        "agent": "Reopen the selection in a different client and identify missing local inputs.",
+        "test": "Withhold the ranking on incompatible units. Reopen offline and check that omitted fields stay absent.",
+        "exclude": "No automatic transfer of effectiveness.",
+        "related": [
+          "ER-313",
+          "ER-611"
+        ],
+        "proposedOn": "2027-02-22",
+        "reviewOn": "2027-03-08",
+        "prediction": "A new operator will detect the incompatible region and recover only after supplying local, compatible inputs.",
+        "alternative": "If transfer fails, keep the receiving case unranked and list the missing observations and support."
+      }
+    },
+    {
+      "title": "Water models · Q2",
+      "outcome": "A hydrologist can refuse an invalid boundary transfer and trace a stormwater case to its reference.",
+      "quests": [
+        {
+          "id": "ER-Q08",
+          "taskId": "tsk_eaf75dc267a3e1e82ee1128bdbb5bcc2",
+          "revision": 2,
+          "waveId": "wave_8c4a66fc1c6e1d669c671fefbc0381c9",
+          "title": "Build an offline SWMM urban-drainage report parser and mass-balance custody falsifier",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Change one SI outfall balance in a synthetic report and require rejection.",
+          "exclude": "No simulator installation or pressurized domain.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "The adapter declares an `AdapterSpec` admitted by `earth_rehearsal.adapter_contract.parse_spec`, closes its conserved ledgers through `check_ledger`, and makes claims only through `admit_claim` (see `docs/decisions/0006-external-adapter-contract.md`).",
+            "Pure-stdlib parser reads a pinned synthetic SWMM `.rpt` fixture, extracts inflow, outflow, storage change, and continuity error in SI units, and records full raw-byte provenance.",
+            "Independent evaluator flags and rejects continuity errors exceeding declared bounds or missing outfall custody destinations.",
+            "Unit tests include a tampered `.rpt` continuity falsifier and run completely offline without SWMM installed."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/",
+            "scenarios/",
+            "tests/"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-Q09",
+          "taskId": "tsk_069382b941e5f46638ec57a8680f6e29",
+          "revision": 2,
+          "waveId": "wave_8c4a66fc1c6e1d669c671fefbc0381c9",
+          "title": "Build an offline EPANET pressurized-water boundary adapter and claim-separation check",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Pass drainage support into a pressurized ledger and require refusal.",
+          "exclude": "No drainage substitution or external executable.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "The adapter declares an `AdapterSpec` admitted by `earth_rehearsal.adapter_contract.parse_spec`, closes its conserved ledgers through `check_ledger`, and makes claims only through `admit_claim` (see `docs/decisions/0006-external-adapter-contract.md`).",
+            "Pure-stdlib EPANET boundary module validates pressurized-flow units, node/link continuity, and explicit domain claim labels (`PRESSURIZED_WATER_NETWORK`).",
+            "Cross-domain transfer check rejects mixing incompatible spatial/temporal supports or unguarded drainage-to-pressurized substitutions.",
+            "Unit tests verify valid ingestion and negative controls for unit/domain conflation offline without EPANET installed."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/",
+            "scenarios/",
+            "tests/"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-615",
+          "taskId": "tsk_ee9aa190f0f9cd6d9f77c66995f63778",
+          "revision": 2,
+          "waveId": "wave_364315c02340f213b295aeedc306338b",
+          "title": "Reproduce a named EPA SWMM reference example through the SWMM adapter",
+          "publishedAfter": [],
+          "after": [
+            "ER-Q08"
+          ],
+          "first": "Pin a reference tolerance and mutate one report unit.",
+          "exclude": "Do not count refusals as reproductions.",
+          "limit": 1200,
+          "acceptanceCriteria": [
+            "The reference example reproduces within the stated tolerance in an offline test.",
+            "A mutated report and an unsupported unit system are each refused with a specific reason, counted as refusals.",
+            "`docs/benchmarks/` records the example, its source and the tolerance used."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/",
+            "scenarios/swmm/",
+            "docs/benchmarks/",
+            "SOURCES.md",
+            "tests/test_swmm_reference.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-614",
+          "taskId": "tsk_74bf58b4441fdd6e3c303e6f08c0ca29",
+          "revision": 2,
+          "waveId": "wave_364315c02340f213b295aeedc306338b",
+          "title": "Publish the first public rehearsal of a real stormwater decision, ready for two outside reviewers",
+          "publishedAfter": [
+            "ER-613"
+          ],
+          "after": [
+            "ER-613"
+          ],
+          "first": "Trace one case number to its retained source and break that link in a test.",
+          "exclude": "No design recommendation or inferred public benefit.",
+          "limit": 1200,
+          "acceptanceCriteria": [
+            "The case reruns offline from one command and its evidence folder verifies.",
+            "A test fails if the case README cites a number that the evidence folder does not contain.",
+            "The case states its limitations and contains no real-world efficacy, health or disposal claim."
+          ],
+          "allowedPaths": [
+            "scenarios/cases/",
+            "docs/cases/",
+            "SOURCES.md",
+            "tests/test_cases.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Heat and forcing · Q3",
+      "outcome": "A reader can trace missing days, check a joule balance and review a separate heat case.",
+      "quests": [
+        {
+          "id": "ER-Q10",
+          "taskId": "tsk_fbd94c7be7ac1f250f2be7b8e96aa7fd",
+          "revision": 2,
+          "waveId": "wave_8c4a66fc1c6e1d669c671fefbc0381c9",
+          "title": "Define climate and urban-cooling provenance input schema with energy-boundary checks",
+          "publishedAfter": [],
+          "after": [],
+          "first": "Omit a timestamp and check the uncovered interval remains visible.",
+          "exclude": "No silent interpolation or exposure claims.",
+          "limit": 600,
+          "acceptanceCriteria": [
+            "The adapter declares an `AdapterSpec` admitted by `earth_rehearsal.adapter_contract.parse_spec`, closes its conserved ledgers through `check_ledger`, and makes claims only through `admit_claim` (see `docs/decisions/0006-external-adapter-contract.md`).",
+            "Schema validator requires dataset version, source attribution, SI energy/temperature units, explicit spatial/temporal support, and separate accounting for missing intervals.",
+            "Evaluator rejects inputs that silently interpolate missing timestamps or assert health-effect claims without an independently reviewed exposure model.",
+            "Unit tests cover valid synthetic meteorological fixtures and negative controls for hidden gaps and forbidden health claims."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/",
+            "scenarios/",
+            "docs/benchmarks/",
+            "tests/"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-616",
+          "taskId": "tsk_040b24a1e2e452ccfc6b1db434ca5d6f",
+          "revision": 2,
+          "waveId": "wave_364315c02340f213b295aeedc306338b",
+          "title": "Drive a study with a public climate-forcing series and reproduce a named reference example",
+          "publishedAfter": [],
+          "after": [
+            "ER-Q10"
+          ],
+          "first": "Remove a forcing day and check the full denominator survives.",
+          "exclude": "No inferred climate attribution.",
+          "limit": 1200,
+          "acceptanceCriteria": [
+            "The reference example reproduces within its stated tolerance offline.",
+            "A series with missing days reports them in every denominator and never fills them silently.",
+            "A unit mismatch and a series outside the declared time support are refused with specific reasons."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/climate_adapter.py",
+            "scenarios/climate/",
+            "docs/benchmarks/",
+            "SOURCES.md",
+            "tests/test_climate_adapter.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-617",
+          "taskId": "tsk_46ae41f74dc159fe9bb11e18b794a30a",
+          "revision": 2,
+          "waveId": "wave_364315c02340f213b295aeedc306338b",
+          "title": "Rehearse an urban-cooling option with a joule ledger that reproduces a named reference example",
+          "publishedAfter": [],
+          "after": [
+            "ER-Q10"
+          ],
+          "first": "Drop one energy term and require a joule imbalance.",
+          "exclude": "No comfort or health inference.",
+          "limit": 1200,
+          "acceptanceCriteria": [
+            "The reference example reproduces and its energy ledger closes within the stated tolerance offline.",
+            "A forged ledger that drops a term is refused.",
+            "Reports state that no health or comfort benefit is claimed."
+          ],
+          "allowedPaths": [
+            "src/earth_rehearsal/cooling_adapter.py",
+            "scenarios/cooling/",
+            "docs/benchmarks/",
+            "SOURCES.md",
+            "tests/test_cooling_adapter.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        },
+        {
+          "id": "ER-618",
+          "taskId": "tsk_07c3aceda3fe400c6f31ef164ada0769",
+          "revision": 2,
+          "waveId": "wave_364315c02340f213b295aeedc306338b",
+          "title": "Publish a public rehearsal of a real urban-heat decision",
+          "publishedAfter": [
+            "ER-614",
+            "ER-617"
+          ],
+          "after": [
+            "ER-614",
+            "ER-617",
+            "ER-616"
+          ],
+          "first": "Change one reported temperature in a draft and require a citation mismatch.",
+          "exclude": "No risk prediction or field advice.",
+          "limit": 1200,
+          "acceptanceCriteria": [
+            "The case reruns offline from one command and its evidence folder verifies.",
+            "A test fails if the README cites a number the evidence folder does not contain.",
+            "The case states its limitations and contains no health, comfort or mortality claim."
+          ],
+          "allowedPaths": [
+            "scenarios/cases/",
+            "docs/cases/",
+            "SOURCES.md",
+            "tests/test_cases.py"
+          ],
+          "requiredCommands": [
+            "python3 -I -m unittest discover -s tests -v",
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check"
+          ]
+        }
+      ]
+    }
+  ],
+  "replacements": {
+    "ER-102": "ER-110",
+    "ER-103": "ER-110",
+    "ER-104": "ER-410",
+    "ER-105": "ER-313",
+    "ER-201": "ER-111",
+    "ER-203": "ER-111",
+    "ER-204": "ER-211",
+    "ER-301": "ER-210",
+    "ER-302": "ER-210",
+    "ER-304": "ER-212",
+    "ER-305": "ER-212",
+    "ER-306": "ER-211",
+    "ER-307": "ER-213",
+    "ER-308": "ER-213",
+    "ER-401": "ER-310",
+    "ER-402": "ER-311",
+    "ER-403": "ER-312",
+    "ER-405": "ER-310",
+    "ER-407": "ER-311",
+    "ER-408": "ER-311",
+    "ER-503": "ER-312",
+    "ER-504": "ER-411",
+    "ER-505": "ER-411",
+    "ER-506": "ER-412",
+    "ER-507": "ER-412",
+    "ER-508": "ER-410",
+    "ER-601": "ER-510",
+    "ER-602": "ER-511",
+    "ER-603": "ER-511",
+    "ER-605": "ER-510",
+    "ER-606": "ER-510",
+    "ER-701": "ER-512",
+    "ER-702": "ER-512",
+    "ER-703": "ER-513",
+    "ER-704": "ER-513",
+    "ER-705": "ER-513",
+    "ER-801": "ER-610",
+    "ER-802": "ER-313",
+    "ER-803": "ER-611",
+    "ER-804": "ER-610",
+    "ER-805": "ER-612",
+    "ER-806": "ER-610",
+    "ER-807": "ER-611",
+    "ER-808": "ER-612",
+    "ER-Q01": "ER-212",
+    "ER-Q02": "ER-210",
+    "ER-Q03": "ER-410",
+    "ER-Q04": "ER-411",
+    "ER-Q05": "ER-511",
+    "ER-Q06": "ER-513",
+    "ER-Q11": "ER-110"
+  }
+}

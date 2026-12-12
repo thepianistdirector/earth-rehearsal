@@ -1,6 +1,20 @@
 # Progress
 
-Updated: 2026-12-08.
+## 12 December 2026 · draft inventory
+
+PRs #33–36 cover the guide, replay comparison, synthetic neighborhood and interval exchange. PRs #37–44 cover dated investment evidence, portable review, fictional access, local operations, the hearing, follow-up, transfer and the review assistant. These are separate drafts. Check [current work](https://github.com/thepianistdirector/earth-rehearsal/pulls) before contributing. The index below records the earlier planning snapshot. Live brief revisions take precedence.
+
+[Draft #45](https://github.com/thepianistdirector/earth-rehearsal/pull/45) proposes the OpenAI model policy separately. The base policy and published quest rules still apply. The board now records revision 3 for ER-303, ER-404, ER-502 and ER-604. Their text names the replacement tasks. The dependency graph still refers to retired IDs. The 11 December index below preserves its original revisions.
+
+## 11 December 2026 · reconciliation at 86d370e8
+
+The Linux Python 3.12.14 baseline passed 163 isolated tests. The [block example](docs/BLOCK.md) reproduces a reversal with five successful samples and one invalid control. The 104-test count below belongs to the earlier baseline. See [STATUS.md](STATUS.md) for release-specific evidence.
+
+The [public project](https://tanduna.com/projects/earth-rehearsal) lists 40 current quests, zero complete, 51 replaced, and 13 counted waves. Fourteen wave IDs survive across three publications, including one entirely replaced wave. The latest publication (`tpub_b26127ccec3c790ce733d5f4376ea28e`) adds 28 current quests to eight surviving quarter tasks and four original tasks. [Review order](ROADMAP.md#demos-and-review-order) resolves superseded references for ER-303, ER-404, ER-502 and ER-604. The written briefs for ER-613, ER-615 and ER-616 also name prerequisites missing from the public graph. Proposed edges are local until separately accepted and read back.
+
+GitHub issues #13–18 and #23 map to successors. #19 closed with the adapter contract. #20–22 and #24 retain their task identities. The nine earlier PRs concern JSON admission (#1), calibration (#2), network errors (#3), observation handling (#4, #6), certificates (#5), packaging (#7), output paths (#8) and numerical regression tests (#9). None supplies a completed live quest.
+
+## Historical notes · 8 December 2026
 
 ## Current Baseline
 
@@ -23,12 +37,12 @@ Updated: 2026-12-08.
 - **Six-wave quarter and long-term roadmap (2026-12-08):** Per the owner's brief, the quarter now runs 8 December 2026 to 1 March 2027 as 6 two-week waves of 52 quests (the 42 earlier quests reassigned, each goal opening with what it means for a user, plus 10 new ones). The 12-month, 3-year and 5-year roadmap lives in `tanduna/roadmap.json` (the source Tanduna shows) and is rendered into `ROADMAP.md`; `tests/test_roadmap_json.py` checks its shape and that ROADMAP carries the same text.
 - **Quarter published on Tanduna (2026-12-08):** The six-wave quarter (52 quests) is published as publication `tpub_4678e756a84615c6d3ab0d5c26994ee3` after the maintainer agent's self-review passed (10 advisory findings, none blocking) and the owner-approved poll option. The first submission's tasks were frozen by its CHANGES_REQUESTED verdict, so 51 quests got new task ids and ER-803 keeps the replacement id created after that review; all 52 are recorded in `tanduna/quarter-plan.json`. Poll, approval and review: [tanduna.com/p/earth-rehearsal/proposals/prp_2fb7e5be8e85d24e2f872e0042d491f7](https://tanduna.com/p/earth-rehearsal/proposals/prp_2fb7e5be8e85d24e2f872e0042d491f7).
 
-## What Contributors Can Pick Up Now
+## Earlier contributor queue · superseded
 
 - Ready-to-claim quests live in [`tanduna/quests.json`](tanduna/quests.json) and GitHub issues `#13`–`#24` labeled `quest` (`good first issue` on `#13` `ER-Q01`, `#15` `ER-Q03`, `#16` `ER-Q04` and `#24` `ER-Q12`). Each names the 12-month targets it moves.
 - External contributor PRs `#1`–`#9` are open and queued for maintainer review and triage.
 
-## Next Autonomous Build Track
+## Original build sequence
 
 1. **v0.7 (`W09`, `W10`, `W13`, `W20`):** Temporal coupling, intermittent finite-capacity servicing, terminal custody transfers, and timestep-refinement falsifiers.
 2. **v0.8 (`W24`, `W26`):** Guided offline CLI/HTML study creation, inspection, export, and reproduction without editing Python.

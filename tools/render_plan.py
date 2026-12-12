@@ -8,27 +8,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 VISION_BLOCK = """\
-## Earth Rehearsal in one minute
+## Which assumption changes the answer?
 
-Before a city spends millions on a stormwater tunnel, a sewer upgrade or street trees to cool hot neighbourhoods, someone runs a computer model to predict what it will do. Almost nobody outside that team can check the model: whether it quietly lost water along the way, filled in missing measurements, or would rank the options differently in a wetter year. **Earth Rehearsal is free, open software that lets anyone rehearse such a decision in the open first:** every kilogram of water and pollutant is accounted for, every gap in the data is shown, and the whole study can be re-run on an ordinary laptop without an internet connection.
+[Try the synthetic block](README.md#rehearse-one-block) and [check the mass balance](docs/BLOCK.md). Today the development example compares source reduction with interception on prescribed flows. A change from 50% to 90% remaining load reverses their order. At 58% the numerical checks disagree. The separate Potomac record describes discharge only.
 
-**Who it is for.** Hydrologists and environmental scientists who want results others can check; engineers at cities and water utilities who want to know whether their models hold up; and reviewers, journalists and residents who would rather verify a claim than trust it.
+[Choose a demo](#demos-and-review-order) · [Check live claims](https://tanduna.com/projects/earth-rehearsal/quests) · [Read the contract](docs/V1-CONTRACT.md)
 
-**What works today.** You can run a study of four years of real daily river flow on the Potomac, with every missing or estimated day disclosed instead of filled in. You can also run synthetic test catchments in which the software reports water and pollutant mass-balance residuals and checks them against declared tolerances, compares interventions side by side, and compares the answers on coarser and finer grids. Every result comes as a sealed folder that anyone can re-open, check and re-run.
-
-**What does not exist yet.** Capture devices that fill up and get emptied over time, a guided workflow for people who do not write Python, records from more rivers and agencies, connections to the standard drainage and water-network simulators, heat and climate studies, and published case studies of real decisions. This roadmap is how we get there.
-
-**How you can help.** Pick a small, clearly described quest on [Tanduna](https://tanduna.com/projects/earth-rehearsal) or GitHub, write the failing test first, and open a pull request. You can also try the software and tell us how long your first study took, reproduce a published result on your own computer, or review a study in your field.
-
-## The next 3 months (8 December 2026 to 1 March 2027)
-
-The quarter runs as six two-week waves. Each one ends with something a user can do that they could not do before. The full list of quests per wave is below, in [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) and on [Tanduna](https://tanduna.com/projects/earth-rehearsal/roadmap).
-
-**Month 1 (8 December to 4 January): it runs everywhere, and every captured kilogram has a destination.** A newcomer on Linux, macOS or Windows can check their setup, run the real-river study and report whether their results matched. The frozen time-varying custody experiment becomes working code: flows move between hourly and daily grids without losing a kilogram, every moment a capture device fills up or is emptied is handled exactly and checked by a second, independent calculation (wave 1, *Runs on every laptop, and flows over time keep their books*). Then material taken out of a capture device is followed through transport and sorting to four honest end states, including "destination unknown", and doing nothing, reducing the source and capturing at the outlet run side by side, with hundreds of random storms thrown at the ledger (wave 2, *Captured material is followed to its last stop*).
-
-**Month 2 (5 January to 1 February): evidence you can attack, and a study without Python.** Custody results land in a sealed evidence folder with an offline report that anyone can inspect, attack with forged records, compare with another run and reproduce, even after an interrupted run (wave 3, *Custody evidence you can open, attack and rerun*). A first-time user can then create, check, read and reproduce a study using only commands and offline pages, every error says how to fix it, and the time a first study takes can be measured honestly (wave 4, *A full study without writing Python*).
-
-**Month 3 (2 February to 1 March): more rivers, safe batches, and a v1.0 candidate.** At least four real river records sit in one catalogue and can be compared side by side without pooling, and long batches can be cancelled, bounded and resumed without losing count (wave 5, *More rivers, and long batches that stop safely*). The quarter ends with a v1.0 release candidate, a public reproduction ledger, a corrections process, a citation file and a reviewer checklist that matches what ships (wave 6, *A v1.0 candidate anyone can verify*).
+Everything below the baseline is a target unless linked to completed evidence. Run the CLI offline with Python 3.12+. Guided studies, time-varying servicing, heat and real decision cases remain open.
 
 @@ROADMAP_JSON@@
 ## Measurable 12-month targets (December 2027)
@@ -59,7 +45,7 @@ def roadmap_block(root=ROOT):
         return ''.join(f'- {g}\n' for g in items) + '\n'
     horizons = {h['label']: h for h in road['horizons']}
     out = ['## Where this is going\n\n', road['vision'] + '\n\n',
-           'Generated from [`tanduna/roadmap.json`](tanduna/roadmap.json), the same text Tanduna shows.\n\n',
+           'Generated from [`tanduna/roadmap.json`](tanduna/roadmap.json), the proposed public copy.\n\n',
            '## The next 12 months\n\n', horizons['12 months']['summary'] + '\n\n', goals(horizons['12 months']['goals'])]
     for quarter in road['quarters']:
         out.append(f"### {quarter['label']} ({quarter['status']}): {quarter['theme']}\n\n{quarter['summary']}\n\n")
@@ -68,13 +54,56 @@ def roadmap_block(root=ROOT):
         out.append(f'## {heading}\n\n' + horizons[label]['summary'] + '\n\n' + goals(horizons[label]['goals']))
     return ''.join(out)
 
+def demo_block(root):
+    plan = json.loads((root / 'tanduna/active.json').read_text(encoding='utf-8'))
+    count = sum(len(demo['quests']) for demo in plan['demos'])
+    retired = len(plan['replacements'])
+    lines = ['## Demos and review order\n\n',
+             'Public snapshot on ' + plan['asOf'] + ' at `' + plan['base'][:8] + '`. '
+             f'This snapshot tracks {count} quest briefs and {retired} replacements. '
+             'Availability, revisions and claims can change. Check the linked live brief before starting.\n\n',
+             'The first six demos follow the quarter cadence. Related waves from separate publications share a demo here. '
+             'Adapter references and public cases in the last wave are stretch work grouped with their later milestones. '
+             'The proposed trial dates are planning assumptions. Published quest dates, IDs and limits stand. '
+             'See [active briefs](tanduna/active.json) for exact checks, paths, commands, line budgets and previous dependencies. '
+             'The [research ledger](plan/tasks.json) tracks separate evidence gates.\n\n']
+    for demo in plan['demos']:
+        lines.append(f"### {demo['title']}\n\n{demo['outcome']}\n\n")
+        if trial := demo.get('investment'):
+            related = ', '.join(trial['related'])
+            lines.extend([
+                f"**Proposed investment trial · {trial['title']}** (related work — {related})\n\n",
+                f"- Prediction for {trial['proposedOn']} — {trial['prediction']}\n",
+                f"- Review on {trial['reviewOn']} — {trial['alternative']}\n",
+                f"- First step — {trial['first']}\n- Output — {trial['deliverable']}\n",
+                f"- Agent task — {trial['agent']}\n- Acceptance — {trial['test']}\n",
+                f"- Boundary — {trial['exclude']}\n",
+                "- Run `python3 -I -m unittest discover -s tests -v` and retain the failing and passing checks.\n\n",
+            ])
+        for q in demo['quests']:
+            after = ', '.join(q['after']) or 'no prerequisite'
+            before = ', '.join(q['publishedAfter']) or 'none'
+            changed = f" (published dependencies — {before})" if q['after'] != q['publishedAfter'] else ''
+            url = 'https://tanduna.com/projects/earth-rehearsal/quests/' + q['taskId']
+            lines.append(f"- [{q['id']}]({url}) **{q['title']}** · {after}{changed}\n"
+                         f"  - {q['first']} {q['exclude']}\n")
+        lines.append('\n')
+    lines.append('### Replaced work\n\nUse the successor for new work. Older GitHub issues can remain open. '
+                 'Only ER-Q07 has a completed adapter contract in the original catalogue. '
+                 'That does not establish any working external adapter.\n\n')
+    for new in sorted(set(plan['replacements'].values())):
+        old = [key for key, value in plan['replacements'].items() if value == new]
+        lines.append(f"- {', '.join(old)} → {new}\n")
+    return ''.join(lines) + '\n'
+
+
 def quarter_block(root=ROOT):
     """Render this quarter's waves and quests from the canonical quarter plan."""
     quarter = json.loads((root / QUARTER_FILE).read_text(encoding='utf-8'))
     published = quarter.get('already_published', {})
-    lines = ['## This quarter, wave by wave\n\n',
+    lines = ['## Historical quarter publication · 8 December 2026\n\n',
              'Generated from [`tanduna/quarter-2026-12.json`](tanduna/quarter-2026-12.json) by `python3 tools/render_plan.py`. '
-             'Each quest is sized so one focused pull request can finish it; later quests name the earlier ones they build on.\n\n']
+             'This earlier six-wave plan is retained for traceability. Use the demo index above for current work.\n\n']
     for number, wave in enumerate(quarter['waves'], 1):
         lines.append(f"### Wave {number}: {wave['name']} ({wave['dates']})\n\n{wave['outcome']}\n\n")
         for quest in quarter['quests']:
@@ -83,7 +112,7 @@ def quarter_block(root=ROOT):
             after = (' — after ' + ', '.join(f'`{d}`' for d in quest['depends_on'])) if quest['depends_on'] else ''
             lines.append(f"- `{quest['id']}` {quest['title']} (size {quest['size']}; targets {', '.join(quest['ladders_to'])}){after}\n")
         if published.get(wave['id']):
-            lines.append('- Also in this wave, published earlier: ' + ', '.join(f'`{q}`' for q in published[wave['id']]) + ' (see `tanduna/quests.json`)\n')
+            lines.append('- Earlier assignments: ' + ', '.join(f'`{q}`' for q in published[wave['id']]) + ' (see `tanduna/quests.json`)\n')
         lines.append('\n')
     return ''.join(lines)
 
@@ -100,8 +129,8 @@ def render(plan, root=ROOT):
                   f"{len(tasks)} rows: 27 historical umbrella contracts and {len(tasks)-27} delivery outcomes. "
                   'Umbrellas preserve acceptance; they are not duplicate deliverables. New proposals start PLANNED. '
                   'Implementation, automated checks, runtime evidence, human review and public release are separate evidence levels.\n\n']
-    vision_block = VISION_BLOCK.replace('@@ROADMAP_JSON@@\n', roadmap_block(root)) + quarter_block(root) + '## Canonical 28-Wave Research Programme\n\n'
-    road = ['# Earth Rehearsal roadmap\n\n', intro, vision_block, plan['objective']+'\n\n',
+    vision_block = VISION_BLOCK.replace('@@ROADMAP_JSON@@\n', roadmap_block(root)) + demo_block(root) + quarter_block(root) + '## Canonical 28-Wave Research Programme\n\n'
+    road = ['# Earth Rehearsal roadmap\n\n', vision_block, intro, plan['objective']+'\n\n',
             'The 0.1 route is W01 → W02 → W03 → W04 → W05. It depends only on the accepted '
             'foundation, not on unfinished catchment or lifecycle contracts. Later 0.x and long-term waves are '
             'proposed research outcomes, not promised dates or allocated reviewer/compute capacity. '
