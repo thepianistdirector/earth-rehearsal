@@ -36,6 +36,10 @@ def evaluated(s):
     r=[reference(s,a) for a in contract.ARMS]
     return n,r,evaluate(s,n,r)
 
+def bound(s,name,value,unit):
+    record=s['source_records'][0];record['values'][name]={'value':value,'unit':unit,'quality_flags':[]};record['content_sha256']=digest(record['values'])
+    return {'value':value,'unit':unit,'source':{'record':record['id'],'variable':name}}
+
 class NetworkControls(unittest.TestCase):
     def test_closed_zero_flow_is_separate_accumulation(self):
         s=simple_study(flow=0);r=reference(s,'BASELINE');l=Layout(s)
@@ -84,6 +88,28 @@ class NetworkControls(unittest.TestCase):
         self.assertAlmostEqual(summaries[2]['captured_kg'],.4)
         self.assertGreater(summaries[2]['leaked_kg'],0)
         self.assertGreater(summaries[2]['unknown_kg'],0)
+
+    def test_comparisons_ledgers_and_gates_follow_the_retained_summaries(self):
+        s=simple_study(duration=1000,capture=True,capacity=.1);_,_,e=evaluated(s)
+        def escaped(arm,method,level):return next(x['escaped_kg'] for x in e['summaries'] if (x['arm'],x['method'],x['refinement'])==(arm,method,level))
+        for comparison,(a,b) in zip(e['comparisons'],[('BASELINE','SOURCE_REDUCTION'),('BASELINE','OUTLET_CAPTURE'),('SOURCE_REDUCTION','OUTLET_CAPTURE')]):
+            self.assertEqual(comparison['arms'],[a,b]);self.assertEqual(comparison['status'],'ORDER_STABLE_IN_TESTED_GRIDS')
+            self.assertEqual(comparison['differences'],[escaped(a,'conservative_euler',k)-escaped(b,'conservative_euler',k) for k in (1,2,4)]+[escaped(a,'affine_exponential_reference',4)-escaped(b,'affine_exponential_reference',4)])
+        # Baseline lets most escape. Capture withholds its full 0.1 kg; halving the source withholds less than that within 1000 s.
+        self.assertTrue(all(d>0 for c in e['comparisons'] for d in c['differences']))
+        self.assertTrue(all(w['in_m3']==w['out_m3'] and w['residual_m3']==0 for w in e['water_ledgers']))
+        # Declared scale is 2 kg initial plus 0.003 kg/s for 1000 s.
+        self.assertAlmostEqual(e['refinement'][0]['fine_bound_kg'],.02*5);self.assertAlmostEqual(e['refinement'][0]['rounding_floor_kg'],1e-9*5)
+    def test_reference_certificate_resolves_ten_nanograms_and_refuses_long_intervals(self):
+        from earth_rehearsal.reference_certificate import certificate
+        s=simple_study(duration=1000,capture=True,capacity=.1);n,r,_=evaluated(s);l=Layout(s)
+        for arm in (0,2):
+            forged=copy.deepcopy(r);forged[arm]['records'][5]['state'][l.at('mass','a','mobile')]+=1e-11
+            with self.assertRaisesRegex(NetworkEvaluationError,'reference ODE residual'):evaluate(s,n,forged)
+        # One transfer of 1e-4 1/s: four times rate times interval may not exceed 16.
+        x=l.initial(s)
+        for dt in (41250.0,-1.0):
+            with self.assertRaisesRegex(ValueError,'residual budget'):certificate(s,s['segments'][0],'BASELINE',set(),x,x,dt)
 
 class NetworkFalsifiers(unittest.TestCase):
     @classmethod
@@ -142,3 +168,26 @@ class NetworkContract(unittest.TestCase):
         s=contract.load(ROOT/'scenarios/catchment-001.json')
         with self.assertRaisesRegex(ValueError,'budget'):contract.set_quantity(s,['conversions',0,'rate'],1)
         with self.assertRaisesRegex(ValueError,'advance'):contract.set_quantity(s,['segments',1,'duration'],1e-300)
+    def test_step_grid_follows_the_fastest_declared_loss(self):
+        # 2.5% loss per coarse step: 10 m3/s through 1000 m3 is 0.01 1/s, so 600 s needs 240 steps.
+        self.assertEqual(contract.grid_counts(simple_study(flow=10)),[240])
+        s=simple_study(flow=10,second_class=True);s['conversions']=[{'id':'change','node':'a','from_class':'retained','to_class':'mobile','rate':bound(s,'change_rate',.03,'1/s')}]
+        self.assertEqual(contract.grid_counts(contract.validate(s)),[720])
+        self.assertEqual(contract.grid_counts(simple_study(flow=10,capture=True,release=.02,leak=.03)),[1200])
+    def test_step_and_retained_budgets_at_their_boundaries(self):
+        def conversion_only(duration):
+            s=simple_study(flow=0,second_class=True,duration=duration);s['conversions']=[{'id':'change','node':'a','from_class':'mobile','to_class':'retained','rate':bound(s,'change_rate',.025,'1/s')}];return contract.validate(s)
+        # One-second coarse steps; levels 1+2+4 allow 40000 steps per arm.
+        self.assertEqual(contract.grid_counts(conversion_only(5714)),[5714])
+        with self.assertRaisesRegex(contract.NetworkStudyError,'step budget'):conversion_only(5715)
+        def every_coordinate(duration):
+            s=simple_study(nodes=2,flow=25,second_class=True,capture=True,duration=duration);s['conversions']=[{'id':'change','node':'a','from_class':'retained','to_class':'mobile','rate':bound(s,'change_rate',1e-6,'1/s')}];return contract.validate(s)
+        # 34 coordinates: 54 retained records per coarse step allow 2,000,000 scalars.
+        s=every_coordinate(1089);self.assertEqual((contract.grid_counts(s),len(Layout(s).slots)),([1089],34))
+        with self.assertRaisesRegex(contract.NetworkStudyError,'retained-trajectory budget'):every_coordinate(1090)
+    def test_time_grid_must_resolve_two_ulps_of_its_absolute_end_time(self):
+        def tail(duration):
+            s=simple_study(flow=0,duration=65536);segment=copy.deepcopy(s['segments'][0]);segment.update(id='tail',duration=bound(s,'tail_duration',duration,'s'));s['segments'].append(segment);return contract.validate(s)
+        # After 65536 s one ulp is 2**-36 s; the single tail step is quartered at the finest level.
+        self.assertEqual(contract.grid_counts(tail(1.4e-10)),[1093,1])
+        with self.assertRaisesRegex(contract.NetworkStudyError,'time grid cannot advance'):tail(1e-10)

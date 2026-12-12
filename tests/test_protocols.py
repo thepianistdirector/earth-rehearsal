@@ -48,7 +48,48 @@ class CampaignControls(unittest.TestCase):
             (root/'archive.json').unlink();(root/'complete.json').unlink();study_archive.seal(root,'campaign')
             with self.assertRaisesRegex(BundleError,'summary'):campaign.inspect(root)
 
+    def test_cross_sample_ordering_is_classified_from_the_reference_difference(self):
+        p=small_campaign();pairs=[['BASELINE','SOURCE_REDUCTION'],['BASELINE','OUTLET_CAPTURE'],['SOURCE_REDUCTION','OUTLET_CAPTURE']]
+        def child(differences,statuses=('ORDER_STABLE_IN_TESTED_GRIDS',)*3):
+            rows=[{'method':method,'arm':arm,'refinement':level,'mass_kg':level,'stored_kg':0.0,'unknown_kg':0.0,'escaped_kg':10.0*level+(method=='affine_exponential_reference'),'prevented_source_kg':0.0} for method,levels in (('conservative_euler',(1,2,4)),('affine_exponential_reference',(4,))) for arm in ('BASELINE','SOURCE_REDUCTION','OUTLET_CAPTURE') for level in levels]
+            return {'evaluation':{'summaries':rows,'comparisons':[{'arms':arms,'quantity':'escaped_kg','differences':d,'status':status} for arms,d,status in zip(pairs,differences,statuses)]}}
+        # Three Euler differences, then the reference difference that decides the sign.
+        results={'valid':child([[-1,-1,-1,.2],[.3,.3,.3,.3],[.1,.1,.1,.1]]),
+                 'last':child([[.5,.5,.5,-.3],[.3,.3,.3,0.0],[-.1,.1,-.1,-.1]],('ORDER_STABLE_IN_TESTED_GRIDS','ORDER_STABLE_IN_TESTED_GRIDS','UNRESOLVED_NUMERICAL_ORDER'))}
+        attempts=[{'id':'valid','status':'SUCCEEDED'},{'id':'invalid','status':'INVALID','reason':'x'},{'id':'last','status':'SUCCEEDED'}]
+        s=campaign.summarize(p,attempts,results)
+        self.assertEqual(s['counts'],{'SUCCEEDED':2,'INVALID':1,'FAILED':0,'NOT_RUN_BUDGET':0})
+        self.assertEqual([(c['arms'],c['status'],[i['sign'] for i in c['cases']]) for c in s['comparisons']],
+                         [(pairs[0],'ORDER_REVERSES_ACROSS_SAMPLES',[1,-1]),(pairs[1],'NO_REVERSAL_IN_VALID_SAMPLES',[1,0]),(pairs[2],'UNRESOLVED_NUMERICAL_ORDER',[1,-1])])
+        # Only the finest Euler row of each arm is tabulated.
+        self.assertEqual([(r['case'],r['arm'],r['escaped_kg']) for r in s['rows']],[(case,arm,40.0) for case in ('valid','last') for arm in ('BASELINE','SOURCE_REDUCTION','OUTLET_CAPTURE')])
+
 class RemapControls(unittest.TestCase):
+    def test_remap_rejects_unordered_unsupported_or_miscounted_cells(self):
+        valid={'source_edges':[0,.5,1],'target_edges':[0,1],'source_mass_kg':[.25,.75],'profile':'piecewise_constant_cell_average'}
+        self.assertEqual(resolution.remap(valid)['target_mass_kg'],[1.0])
+        # Thirty-two target cells are the admitted maximum.
+        self.assertAlmostEqual(sum(resolution.remap({**valid,'target_edges':[i/32 for i in range(33)]})['target_mass_kg']),1)
+        three=[.2,.3,.5]
+        for change,message in [({'source_edges':[0,.5,.9]},'identical'),({'source_edges':[0,.5,.5,1],'source_mass_kg':three},'strictly ordered'),({'source_edges':[0,.6,.5,1],'source_mass_kg':three},'strictly ordered'),
+                               ({'source_edges':[0],'source_mass_kg':[]},'bounded cell edges'),({'target_edges':[i/33 for i in range(34)]},'bounded cell edges'),({'target_edges':(0,1)},'bounded cell edges'),
+                               ({'source_mass_kg':[1.0]},'one source mass'),({'source_mass_kg':(.25,.75)},'one source mass'),({'source_mass_kg':[.25,-.75]},'cell mass'),({'source_mass_kg':[.25,2e6]},'cell mass'),({'profile':'linear'},'profile')]:
+            with self.subTest(change=change),self.assertRaisesRegex(ValueError,message):resolution.remap({**valid,**change})
+    def test_spatial_gate_needs_strict_decrease_and_a_ratio_within_bound(self):
+        p=_read(Path(__file__).resolve().parents[1]/'scenarios/resolution-001.json')
+        exact=p['initial_mass_kg']*(1-p['flow_m3_s']*p['duration_s']/p['total_volume_m3'])
+        def children(errors):
+            # Euler overshoots the cell reference by 0.01/level kg; decoy rows must not be read.
+            return [{'evaluation':{'summaries':[{'method':'conservative_euler','arm':arm,'refinement':level,'mass_kg':(exact+error+.01/level if arm=='BASELINE' else 99.0)} for arm in ('BASELINE','SOURCE_REDUCTION') for level in (1,2,4)]+[{'method':'affine_exponential_reference','arm':arm,'refinement':4,'mass_kg':(exact+error if arm=='BASELINE' else 99.0)} for arm in ('SOURCE_REDUCTION','BASELINE')]}} for error in errors]
+        s=resolution.summarize(p,children([.4,.2,.1,.05]))
+        self.assertEqual(s['status'],'PASSED_MANUFACTURED_REFINEMENT');self.assertAlmostEqual(s['spatial_fine_coarse_ratio'],.125);self.assertEqual(s['spatial_ratio_bound'],.6)
+        self.assertEqual([(r['cells'],r['time_refinement']) for r in s['rows']],[(n,level) for n in (1,2,4,8) for level in (1,2,4)])
+        row=next(r for r in s['rows'] if r['cells']==2 and r['time_refinement']==2)
+        for key,value in [('time_error_kg',.005),('spatial_error_kg',.2),('total_error_kg',.205),('continuous_plug_flow_kg',exact)]:self.assertAlmostEqual(row[key],value)
+        # Not decreasing, not strictly decreasing, fine/coarse ratio 0.625 above the 0.6 bound, and no coarse error to compare.
+        for errors in ([.4,.2,.25,.05],[.4,.2,.2,.05],[.4,.35,.3,.25],[0.0,0.0,0.0,0.0]):
+            with self.subTest(errors=errors):self.assertEqual(resolution.summarize(p,children(errors))['status'],'FAILED_MANUFACTURED_REFINEMENT')
+        self.assertEqual(resolution.summarize(p,children([.5,.4,.35,.29]))['status'],'PASSED_MANUFACTURED_REFINEMENT')
     def test_conserved_mass_is_not_profile_accuracy(self):
         p={'source_edges':[0,.25,.5,.75,1],'target_edges':[0,.5,1],'source_mass_kg':[0,.1,.3,.6],'profile':'piecewise_constant_cell_average'}
         r=resolution.remap(p);self.assertLess(abs(r['mass_residual_kg']),1e-15);self.assertAlmostEqual(r['profile_L1_error_kg'],.4)
@@ -111,6 +152,36 @@ class CalibrationControls(unittest.TestCase):
             nd=copy.deepcopy(d);nd['cases']+=h['cases'];nh={'format':h['format'],'split':'holdout','classification':h['classification'],'cases':[{'id':'new_hold','input_study_id':identity(study),'observations':[{'observable':'mass','value':2+.003*.5*180,'unit':'kg','quality':'SYNTHETIC_CONTROL'}]}]}
             cohort.consume(root/'old',new,nd,nh,root/'new');self.assertTrue((root/'new/lineage.json').exists());self.assertEqual(len(cohort.development_only(root/'new')[1]['development']),2)
             self.assertEqual(calibration.fit(root/'new',root/'newfit')['selected']['id'],'truth')
+
+    def test_selection_status_tie_order_and_incomplete_grid(self):
+        p,_,_=small_cohort();p['loss']['equivalence_absolute']=.5
+        def attempts(*losses):return [{'id':c['id'],'status':'SUCCEEDED','loss_kg2':loss} if loss is not None else {'id':c['id'],'status':'INVALID'} for c,loss in zip(p['candidates'],losses)]
+        chosen=calibration.selection(p,attempts(5.0,1.5,1.0))
+        # Within the frozen tolerance of the minimum, including its boundary; the first declared candidate is retained.
+        self.assertEqual((chosen['status'],chosen['selected']['id'],chosen['equivalent_candidates'],chosen['minimum_loss_kg2'],chosen['candidate_denominator']),('UNRESOLVED_EQUIVALENT_CANDIDATES','truth',['truth','higher'],1.0,3))
+        chosen=calibration.selection(p,attempts(5.0,1.6,1.0))
+        self.assertEqual((chosen['status'],chosen['selected']['id'],chosen['equivalent_candidates']),('SINGLE_BEST_ON_TESTED_GRID','higher',['higher']))
+        chosen=calibration.selection(p,attempts(None,1.6,1.0))
+        self.assertEqual((chosen['status'],chosen['selected']['id'],chosen['candidate_denominator']),('UNRESOLVED_INCOMPLETE_GRID','higher',3))
+        chosen=calibration.selection(p,attempts(None,None,None))
+        self.assertEqual((chosen['status'],chosen['selected'],chosen['minimum_loss_kg2']),('NO_VALID_SELECTION',None,None))
+    def test_confirmation_threshold_is_inclusive_and_counts_every_case(self):
+        p,_,_=small_cohort();p['loss']['confirmation_max_abs']=.02
+        done=[{'id':'hold','status':'SUCCEEDED','residuals':[{'residual_kg':.01},{'residual_kg':-.02}]}]
+        s=calibration.confirmation_summary(p,done,False)
+        self.assertEqual((s['status'],s['mode'],s['max_absolute_residual_kg'],s['successful_cases'],s['case_denominator'],s['threshold_kg']),('PASSED_FROZEN_SYNTHETIC_CONFIRMATION','FIRST_RECORDED_HOLDOUT_EVALUATION',.02,1,1,.02))
+        p['loss']['confirmation_max_abs']=.0199
+        self.assertEqual(calibration.confirmation_summary(p,done,True)['status'],'FAILED_FROZEN_SYNTHETIC_CONFIRMATION')
+        s=calibration.confirmation_summary(p,[{'id':'hold','status':'FAILED','reason':'x'}],False)
+        self.assertEqual((s['status'],s['max_absolute_residual_kg'],s['successful_cases']),('FAILED_FROZEN_SYNTHETIC_CONFIRMATION',None,0))
+    def test_residuals_use_the_finest_numerical_grid(self):
+        from test_network import evaluated
+        from earth_rehearsal.network_layout import Layout
+        study=simple_study(duration=600);n,r,_=evaluated(study);p,_,_=small_cohort()
+        finest=next(x for x in n if x['arm']=='SOURCE_REDUCTION' and x['refinement']==4)['records'][-1]['state'][Layout(study).at('mass','a','mobile')]
+        rows=calibration.residuals(p,{'study':study,'numerical':n},{'observations':[{'value':1.0}]})
+        self.assertEqual(rows,[{'observable':'mass','prediction_kg':finest,'synthetic_observation_kg':1.0,'residual_kg':finest-1.0}])
+        self.assertNotEqual(finest,next(x for x in n if x['arm']=='SOURCE_REDUCTION' and x['refinement']==1)['records'][-1]['state'][Layout(study).at('mass','a','mobile')])
 
 class ProtocolFalsifiers(unittest.TestCase):
     def reseal(self,root,kind):

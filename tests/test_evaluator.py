@@ -151,5 +151,79 @@ class EvaluatorTests(unittest.TestCase):
         self.assertEqual([s['step_count'] for s in baseline], [10, 20, 40])
 
 
+    def test_default_bounds_ratios_and_rankings_match_hand_derivation(self):
+        result = evaluate(self.study, self.runs)
+        # BOX-EULER-1: B_end = B_start + T*h*k*|L - k*M_start|/2, with h = 60 s on the coarse grid.
+        dry = 3600 * 60 * 1e-4 * .001 / 2
+        storm = 1800 * 60 * 5e-4 * abs(.003 - 5e-4 * 10 * -math.expm1(-.36)) / 2
+        for summary in result['summaries']:
+            if summary['arm'] == 'BASELINE':
+                level = summary['refinement']
+                self.assertAlmostEqual(summary['stock_error_bound_kg'], (dry + storm) / level, places=14)
+                self.assertAlmostEqual(summary['segments'][0]['error_bound_kg'], dry / level, places=14)
+                # The outlet comparison carries the incoming stock bound once more.
+                self.assertAlmostEqual(summary['error_bound_kg'], (2 * dry + storm) / level, places=14)
+                self.assertAlmostEqual(summary['segments'][1]['error_bound_kg'], (2 * dry + storm) / level, places=14)
+        for item in result['refinement']:
+            for field in ('max_stock_error_kg', 'max_outlet_error_kg'):
+                self.assertAlmostEqual(item[field + '_fine_coarse_ratio'], .25, delta=.01)
+        finest = {s['arm']: s for s in result['summaries'] if s['refinement'] == 4}
+        # Half of the same analytic outlet is captured, half escapes.
+        for key in ('analytic_escaped_kg', 'analytic_captured_kg'):
+            self.assertAlmostEqual(finest['OUTLET_CAPTURE'][key], finest['BASELINE']['analytic_escaped_kg'] / 2, places=12)
+        # Pairs are baseline/reduction, baseline/capture, reduction/capture; the two equal halves tie.
+        self.assertEqual({r['metric']: r['pairwise_signatures'] for r in result['rankings']},
+                         {'final_mass_kg': [[1, 0, -1]] * 3, 'escaped_kg': [[1, 1, 0]] * 3, 'captured_kg': [[0, -1, -1]] * 3})
+
+    def test_ordering_that_flips_with_refinement_invalidates_the_comparison(self):
+        study = copy.deepcopy(self.study)
+        study['initial_mass']['value'] = 2
+        def escaped_share(level):
+            reduced, baseline = (math.fsum(step['escaped_kg'] for step in run_arm(study, arm, level)['steps']) for arm in ('SOURCE_REDUCTION', 'BASELINE'))
+            return reduced / baseline
+        # Capture lets the same mass escape as source reduction when its fraction is 1 - share. A fraction
+        # between the coarse and fine break-even values ranks the two arms differently on those grids.
+        study['capture_fraction'] = 1 - (escaped_share(1) + escaped_share(4)) / 2
+        with self.assertRaisesRegex(EvaluationError, 'ranking reversal: escaped_kg'):
+            evaluate(study, execute(study))
+
+    def test_balance_allowance_is_1e_10_of_the_larger_of_one_and_the_scale(self):
+        # Below unit scale the allowance is absolute: 0.06 kg of source per step tolerates 1e-10 kg.
+        runs = copy.deepcopy(self.runs)
+        runs[0]['steps'][2]['source_kg'] += 1.5e-10
+        with self.assertRaisesRegex(EvaluationError, 'source flux'):
+            evaluate(self.study, runs)
+        # Above it the allowance is relative: the 1000 m3 volume tolerates 1e-7 m3.
+        for shift, accepted in [(5e-8, True), (2e-7, False)]:
+            runs = copy.deepcopy(self.runs)
+            for key in ('opening_volume_m3', 'closing_volume_m3'):
+                runs[0]['steps'][2][key] += shift
+            with self.subTest(shift=shift):
+                if accepted:
+                    self.assertTrue(evaluate(self.study, runs)['valid'])
+                else:
+                    with self.assertRaisesRegex(EvaluationError, 'fixed volume'):
+                        evaluate(self.study, runs)
+
+    def test_small_time_shift_and_typed_identities_are_rejected(self):
+        runs = copy.deepcopy(self.runs)
+        for key in ('t_start_s', 't_end_s'):
+            runs[0]['steps'][2][key] += 1e-9
+        with self.assertRaisesRegex(EvaluationError, 'time grid'):
+            evaluate(self.study, runs)
+        runs = copy.deepcopy(self.runs)
+        runs[0]['steps'][2]['t_start_s'] = math.nan
+        with self.assertRaisesRegex(EvaluationError, 't_start_s'):
+            evaluate(self.study, runs)
+        runs = copy.deepcopy(self.runs)
+        runs[6]['custody']['stored_kg'] = False
+        with self.assertRaisesRegex(EvaluationError, 'stored_kg'):
+            evaluate(self.study, runs)
+        runs = copy.deepcopy(self.runs)
+        runs[0]['arm'] = 'UNLISTED'
+        with self.assertRaisesRegex(EvaluationError, 'unknown arm'):
+            evaluate(self.study, runs)
+
+
 if __name__ == '__main__':
     unittest.main()

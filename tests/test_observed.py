@@ -123,6 +123,31 @@ class ObservationArithmetic(unittest.TestCase):
                 with self.assertRaises(data.ObservationError):verify_statistics(study, encode(source, site, raw)[0], forged)
 
 
+    def test_period_difference_labels_direction_and_relative_change(self):
+        source, site, raw, study = fixture(('2', '4', '3', '9'))
+        station, rows = normalize(source, site, raw);summary = data.analyze(study, station, rows)
+        difference = summary['period_difference']['primary'];factor = .3048**3
+        # Period means are 3 and 6 ft3/s: the second is 3 ft3/s and 100 % above the first.
+        self.assertEqual((difference['first_period'], difference['second_period']), ('first', 'second'))
+        self.assertAlmostEqual(difference['mean_difference_m3_s'], 3*factor)
+        self.assertAlmostEqual(difference['relative_difference_percent'], 100)
+
+    def test_independent_reference_checks_each_denominator_field_and_its_tolerance(self):
+        source, site, raw, study = fixture(('1', None, '3', '4'));station, rows = normalize(source, site, raw)
+        summary = data.analyze(study, station, rows);daily = encode(source, site, raw)[0]
+        verify_statistics(study, daily, summary)
+        row = lambda s: s['summaries'][0]['primary']
+        for mutate in [lambda s: row(s).update(requested_days=5), lambda s: row(s).update(excluded_days=0),
+                       lambda s: row(s).update(status='COMPLETE_COVERAGE'), lambda s: row(s).update(coverage_fraction=1.0),
+                       lambda s: row(s).update(mean_m3_s=row(s)['mean_m3_s']*(1+3e-12)), lambda s: row(s).update(max_daily_mean_m3_s=row(s)['max_daily_mean_m3_s']*(1-3e-12))]:
+            with self.subTest(mutate=mutate):
+                forged = copy.deepcopy(summary);mutate(forged)
+                with self.assertRaises(data.ObservationError):verify_statistics(study, daily, forged)
+        # Agreement to 2e-12 relative is the declared computational tolerance.
+        within = copy.deepcopy(summary);row(within).update(mean_m3_s=row(within)['mean_m3_s']*(1+1e-12))
+        self.assertEqual(verify_statistics(study, daily, within)['relative_tolerance'], 2e-12)
+
+
 class ObservationAdmission(unittest.TestCase):
     def test_wrong_grain_identity_units_and_quality_rejected(self):
         mutations = [('monitoring_location_id', 'USGS-00000000'), ('parameter_code', '00065'), ('statistic_id', '00001'),

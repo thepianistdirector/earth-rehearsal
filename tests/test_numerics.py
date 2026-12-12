@@ -63,3 +63,31 @@ class NumericsTests(unittest.TestCase):
         reduced = run_arm(s, 'SOURCE_REDUCTION', 4)
         self.assertEqual(base['steps'][0]['segment'], 'storm')
         self.assertGreater(reduced['steps'][-1]['closing_mass_kg'], 0.5 * base['steps'][-1]['closing_mass_kg'])
+
+    def test_small_argument_series_matches_extended_precision(self):
+        # Zero stock and unit source over unit time: closing stock is phi(x), outlet is psi(x) = 1 - phi(x).
+        from decimal import Decimal, localcontext
+        for x in (9.9e-5, 5e-5, 1e-6):
+            with self.subTest(x=x), localcontext() as context:
+                context.prec = 60
+                phi = (1 - (-Decimal(x)).exp()) / Decimal(x)
+                mass, outlet = interval(0, 1, x, 1, 1)
+                self.assertLess(abs(mass / float(phi) - 1), 4e-15)
+                self.assertLess(abs(outlet / float(1 - phi) - 1), 4e-15)
+
+    def test_trajectory_inside_each_segment_matches_closed_form_for_every_arm(self):
+        s = load(ROOT / 'scenarios/box-001.json')
+        for arm, factor, capture in [('BASELINE', 1, 0), ('SOURCE_REDUCTION', .5, 0), ('OUTLET_CAPTURE', 1, .5)]:
+            with self.subTest(arm=arm):
+                dry, storm = trajectory(s, arm, [1800, 3600.5])
+                dry_end = 10 * factor * -math.expm1(-.36)
+                expected = [(10 * factor * -math.expm1(-.18), .001 * factor * 1800),
+                            (dry_end * math.exp(-.00025) + 6 * factor * -math.expm1(-.00025), .001 * factor * 3600 + .003 * factor * .5)]
+                for row, (mass, supplied) in zip((dry, storm), expected):
+                    self.assertAlmostEqual(row['mass_kg'], mass, places=12)
+                    self.assertAlmostEqual(row['escaped_kg'], (1 - capture) * (supplied - mass), places=12)
+                    self.assertAlmostEqual(row['captured_kg'], capture * (supplied - mass), places=12)
+
+    def test_boolean_refinement_is_not_a_level(self):
+        with self.assertRaises(ValueError):
+            run_arm(load(ROOT / 'scenarios/box-001.json'), 'BASELINE', True)

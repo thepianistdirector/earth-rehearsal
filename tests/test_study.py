@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'src'))
-from earth_rehearsal.study import InvalidStudy, load, validate
+from earth_rehearsal.study import InvalidStudy, load, step_counts, validate
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -49,6 +49,33 @@ class StudyTests(unittest.TestCase):
         self.study['segments'][1]['duration']['value'] = 0
         with self.assertRaisesRegex(InvalidStudy, 'time grid cannot advance'):
             validate(self.study)
+
+    def test_boolean_controls_are_not_numbers(self):
+        for key, value in [('source_factor', True), ('capture_fraction', False)]:
+            s = copy.deepcopy(self.study); s[key] = value
+            with self.subTest(key=key), self.assertRaisesRegex(InvalidStudy, key): validate(s)
+
+    def test_step_budget_counts_every_refinement_at_its_boundary(self):
+        # V=1 m3 and Q=1 m3/s cap the coarse step at 0.05 s; levels 1+2+4 multiply each count by seven.
+        self.study['volume']['value'] = 1
+        self.study['segments'][1]['duration']['value'] = 0
+        dry = self.study['segments'][0]
+        dry['inflow']['value'] = dry['outflow']['value'] = 1
+        dry['duration']['value'] = 714.24
+        self.assertEqual(step_counts(validate(self.study)), [14285, 0])
+        dry['duration']['value'] = 714.26
+        with self.assertRaisesRegex(InvalidStudy, 'step budget'): validate(self.study)
+        dry['duration']['value'] = .01
+        self.assertEqual(step_counts(validate(self.study)), [1, 0])
+
+    def test_time_grid_must_resolve_two_ulps_of_its_absolute_end_time(self):
+        # After 65536 s one ulp is 2**-36 s. A single coarse storm step is quartered at the finest level.
+        self.study['segments'][0]['duration']['value'] = 65536
+        storm = self.study['segments'][1]
+        storm['duration']['value'] = 1.4e-10
+        validate(self.study)
+        storm['duration']['value'] = 1e-10
+        with self.assertRaisesRegex(InvalidStudy, 'time grid cannot advance'): validate(self.study)
 
     def test_nested_json_has_a_useful_bounded_failure(self):
         (ROOT / 'runs').mkdir(exist_ok=True)
