@@ -105,7 +105,14 @@ def verified(root):
             elif attempt['status'] == 'FAILED':
                 # The campaign verifies the child path and hashes. Some failures
                 # precede attempt creation. Keep every field except the run UUID.
-                name = attempt['bundle'] + '/attempt.json'
+                # A failed child has no activation marker. Once it has emitted
+                # results we cannot independently verify its embedded runtime
+                # fields or derived report. Do not compare their raw hashes.
+                prefix = attempt['bundle'] + '/'
+                if any(prefix + item in science for item in
+                       ('result.json', 'trajectories.csv', 'report.html', 'manifest.json')):
+                    raise BundleError(f'{prefix}incomplete results after failure; compare fresh runs')
+                name = prefix + 'attempt.json'
                 if name in science:
                     record = _read(root / name)
                     if (not isinstance(record, dict) or record.get('format') != 'earth-rehearsal-network-attempt-v1'

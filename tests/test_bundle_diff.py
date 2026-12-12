@@ -109,3 +109,28 @@ class ReplayTests(unittest.TestCase):
         self.assertIn('Science identical', result)
         for key in ('machine', 'python_version', 'platform'):
             self.assertIn('changed — result.json / ' + key, result)
+
+    def test_incomplete_results_cannot_be_ranked_as_scientific_changes(self):
+        import json
+        sys.path.insert(0, str(CLI.parent / 'src'))
+        from earth_rehearsal import campaign
+
+        protocol = json.loads((CLI.parent / 'scenarios/campaign-001.json').read_bytes())
+        protocol['cases'] = protocol['cases'][:1]
+        for phase in ('after_raw', 'after_evaluation', 'before_activation'):
+            with self.subTest(phase=phase):
+                def fail(point):
+                    if point == phase:
+                        raise ValueError('controlled interruption')
+
+                paths = [base / phase for base in (self.a, self.b)]
+                for path in paths:
+                    run = campaign.run(protocol, path, checkpoint=fail)
+                    self.assertEqual(run['counts']['FAILED'], 1)
+                if phase == 'after_raw':
+                    self.assertIn('Science identical', self.cli('diff', *paths))
+                else:
+                    refusal = self.cli('diff', *paths, code=2)
+                    self.assertIn('REFUSED', refusal)
+                    self.assertIn('incomplete', refusal)
+                    self.assertNotIn('Science', refusal)
