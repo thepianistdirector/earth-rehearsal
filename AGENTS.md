@@ -45,7 +45,9 @@ python3 tools/verify_observed_notebook.py
 ## PR & Review Workflow
 
 - One bounded task per branch, worktree, and PR; write a failing acceptance test first and keep it in the branch.
-- Agent-authored PRs include `Built-by: <executed-model-id>` in the PR body and require cross-family `<!-- review-bound v1 -->` approval comments verified against `.github/review-models.json` plus green GitHub Actions CI before merge.
+- For current OpenAI work use exactly `gpt-6.3-astra` at high effort or higher. Preserve the executed model on historical records. The owner must check private execution evidence for the exact role, model and revision. Withhold approval if that evidence is unavailable.
+- Before commissioning any audit, run `node .github/review-preflight.cjs PR_NUMBER AUTHOR@EFFORT REVIEWER_1@EFFORT REVIEWER_2@EFFORT PRIVATE_RECEIPT_PATH` from a trusted checkout against the open PR. Use a new private file outside the repository. Stop on failure, missing execution evidence or any revision change. Keep the receipt with the private records. This command never dispatches a review.
+- Agent-authored PRs must include `Built-by: <executed-model-id>` and `Built-by-effort: high` or `Built-by-effort: xhigh` as executed. Integration requires green CI and [owner-authenticated review evidence](.github/REVIEW.md) on the actual head and merge base from both other model families. The owner checks retained records for all roles. A summary or correction alone cannot grant approval. Only the nine pinned historical candidates may use the documented owner receipt path. Run `node --test .github/review-models.test.cjs` for the offline fixtures.
 - External contributor PRs (including Tanduna quests and simulator adapters) must pass CI, include real tests/falsifiers, and preserve all invariants above.
 - Every quest in `tanduna/quests.json` names the targets it ladders to (`ladders_to`); `tests/test_quests.py` fails if a quest points at an undeclared target or a target has no quest.
 - CI runs on GitHub-hosted `ubuntu-latest` runners (public repository); do not route it to self-hosted runners.
