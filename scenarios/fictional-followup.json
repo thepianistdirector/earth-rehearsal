@@ -1,0 +1,37 @@
+{
+  "schema": "fictional-followup/1",
+  "unit": "fictional budget units",
+  "basis": "block-A-works-only-2026",
+  "proposal": "repair",
+  "prediction": {
+    "source": "dry-day-hypothesis",
+    "issued": "2026-12-11",
+    "day": "2026-12-12",
+    "review": "2026-12-14",
+    "region": "block-A",
+    "measure": "unmet_m3_per_day",
+    "maximum": 55
+  },
+  "observation": {
+    "source": "verification",
+    "available": "2026-12-14",
+    "day": "2026-12-12",
+    "region": "block-A",
+    "measure": "unmet_m3_per_day",
+    "interval": [58, 62]
+  },
+  "costs": [
+    {"source": "estimate", "available": "2026-12-10", "stage": "planned", "basis": "block-A-works-only-2026", "amount": 100},
+    {"source": "loan", "available": "2026-12-11", "stage": "financing", "basis": "block-A-works-only-2026", "amount": 130},
+    {"source": "award", "available": "2026-12-11", "stage": "contracted", "basis": "block-A-works-only-2026", "amount": 105},
+    {"source": "deposit", "available": "2026-12-12", "stage": "paid", "basis": "block-A-works-only-2026", "amount": 60, "final": false},
+    {"source": "settlement", "available": "2026-12-15", "stage": "paid", "basis": "block-A-works-only-2026", "amount": 48, "final": true}
+  ],
+  "alternative": {
+    "option": "retest expansion",
+    "items": [
+      {"name": "survey", "quantity": 2, "price": 5},
+      {"name": "model check", "quantity": 3, "price": 4}
+    ]
+  }
+}
