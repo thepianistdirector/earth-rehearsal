@@ -54,7 +54,7 @@ class TransferTests(unittest.TestCase):
             if name == 'satellite':
                 row['covered'], row['unused_slots'], row['by_region']['outer'] = 80, 20, 15
             row['uncovered'] = 95 - row['covered']
-        self.local['most_covered'] = ['expand', 'satellite']
+        self.local['most_covered'] = ['satellite', 'expand']
         result = assess(self.original, self.local)
         self.assertEqual(result['status'], 'TIED')
         self.assertIsNone(result['difference_in_second'])
@@ -84,3 +84,22 @@ class TransferTests(unittest.TestCase):
         from earth_rehearsal.regional_access import compare
         self.assertEqual(self.original, compare(10, 30))
         self.assertEqual(self.local, compare(40, 30))
+
+    def test_ranking_must_be_a_list_of_unique_option_names(self):
+        import tempfile
+        for value in ({'satellite': False}, 'satellite', ['satellite', 'satellite'],
+                      ['satellite', None], [['satellite']], [], None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                assess(self.original, dict(self.local, most_covered=value))
+        missing = self.local.copy()
+        del missing['most_covered']
+        with self.assertRaises(ValueError):
+            assess(self.original, missing)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'receiving.json'
+            path.write_text(json.dumps(dict(self.local, most_covered={'satellite': False})))
+            run = subprocess.run([sys.executable, '-I', ROOT / 'tools/transfer.py',
+                                  DATA / 'first.json', path], capture_output=True)
+            self.assertEqual(run.returncode, 2)
+            self.assertEqual(run.stdout, b'')
+            self.assertIn(b'ranking', run.stderr)

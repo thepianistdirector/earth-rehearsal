@@ -48,7 +48,10 @@ def _check(report):
             raise ValueError('inconsistent assignment or totals')
     maximum = max(row['covered'] for row in report['options'].values())
     leaders = sorted(k for k, r in report['options'].items() if r['covered'] == maximum)
-    if leaders != sorted(report['most_covered']):
+    ranking = report.get('most_covered')
+    if (not isinstance(ranking, list) or len(ranking) != len(leaders)
+            or any(not isinstance(name, str) for name in ranking)
+            or sorted(ranking) != leaders):
         raise ValueError('incorrect coverage ranking')
     return leaders, checks, fixed
 
