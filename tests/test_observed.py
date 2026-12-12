@@ -276,6 +276,28 @@ class ObservationFetchAndCLI(unittest.TestCase):
             self.assertEqual(attempt['status'], 'FAILED');self.assertEqual(attempt['completed_requests'], [])
             self.assertFalse((out/'source.json').exists())
 
+    def test_truncated_or_malformed_http_response_is_a_retained_cli_failure(self):
+        import http.client
+        import io
+        from earth_rehearsal.observed_cli import main
+        class Broken:
+            headers = {}
+            def __init__(self, error):self.error = error
+            def open(self, *args, **kwargs):return self
+            def __enter__(self):return self
+            def __exit__(self, *args):return False
+            def geturl(self):return 'https://api.waterdata.usgs.gov/ogcapi/v0/collections/'
+            def read(self, size):raise self.error
+        for error in (http.client.IncompleteRead(b'{"type"'), http.client.BadStatusLine('not HTTP'), http.client.LineTooLong('header line')):
+            with self.subTest(error=type(error).__name__), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)/'failed'
+                with patch('earth_rehearsal.observed_fetch.build_opener', return_value=Broken(error)), patch('sys.stderr', io.StringIO()) as stderr:
+                    code = main(['fetch', '--site', '01646500', '--start', '2024-01-01', '--end', '2024-01-04', '--split-date', '2024-01-03', '--out', str(out)])
+                self.assertEqual(code, 2);self.assertTrue(stderr.getvalue().startswith('ERROR: '+str(error)[:8]))
+                attempt = json.loads((out/'fetch.json').read_text())
+                self.assertEqual((attempt['status'], attempt['error']), ('FAILED', type(error).__name__))
+                self.assertFalse((out/'source.json').exists())
+
     def test_changed_period_cli_retains_parent_and_updates_question(self):
         from earth_rehearsal.observed_cli import main
         source, site, raw, study = fixture()

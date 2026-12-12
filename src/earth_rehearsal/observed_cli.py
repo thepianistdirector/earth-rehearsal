@@ -2,6 +2,7 @@
 import argparse
 import copy
 from datetime import timedelta
+from http.client import HTTPException
 from pathlib import Path
 import sys
 from . import observed_bundle as bundle
@@ -67,6 +68,6 @@ def main(argv=None):
         else:
             print('Report: '+str(args.out/'report.html'))
         return 0
-    except (ValueError, OSError, KeyError, TypeError, OverflowError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, OverflowError, HTTPException) as exc:
         print('ERROR: '+str(exc), file=sys.stderr)
         return 2
