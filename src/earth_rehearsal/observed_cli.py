@@ -70,3 +70,6 @@ def main(argv=None):
     except (ValueError, OSError, KeyError, TypeError, OverflowError) as exc:
         print('ERROR: '+str(exc), file=sys.stderr)
         return 2
+    except RecursionError:
+        print('ERROR: malformed or excessively nested observation JSON', file=sys.stderr)
+        return 2

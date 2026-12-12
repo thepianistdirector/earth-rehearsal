@@ -2,6 +2,7 @@
 import copy
 from datetime import date, timedelta
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -290,3 +291,15 @@ class ObservationFetchAndCLI(unittest.TestCase):
             self.assertEqual(changed['periods'][0]['end_date'], '2024-02-27')
             self.assertNotIn('<svg', (tmp/'changed/report.html').read_text())
             self.assertEqual(main(['inspect', str(tmp/'changed')]), 0)
+
+    def test_nested_study_with_changed_period_is_rejected_without_traceback(self):
+        from earth_rehearsal.observed_cli import main
+        source, site, raw, study = fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp);snap = snapshot(tmp/'source', source, site, raw)
+            # Shallow enough to parse, deep enough to exhaust Python-level copying.
+            (tmp/'nested.json').write_text('{"a":'*1000+'1'+'}'*1000)
+            with patch('sys.stderr', io.StringIO()) as stderr:
+                code = main(['run', '--snapshot', str(snap), '--study', str(tmp/'nested.json'), '--split-date', '2024-02-28', '--out', str(tmp/'out')])
+            self.assertEqual(code, 2);self.assertTrue(stderr.getvalue().startswith('ERROR: '))
+            self.assertFalse((tmp/'out').exists())
