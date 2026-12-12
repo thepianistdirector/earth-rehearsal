@@ -64,3 +64,23 @@ class TransferTests(unittest.TestCase):
         self.assertEqual(assess(self.original, self.local)['status'], 'WITHHELD')
         del self.local['demand']['outer']
         self.assertIn('daily demands', ' '.join(assess(self.original, self.local)['requests']))
+
+    def test_shared_mutation_cannot_redefine_version_one(self):
+        from copy import deepcopy
+        for field, value in [('cost_units', 1), ('prediction_date', '2026-11-01'),
+                             ('review_if', 'other trigger'), ('corrective_alternative', 'defer')]:
+            reports = deepcopy([self.original, self.local])
+            for report in reports:
+                report['options']['satellite'][field] = value
+            with self.subTest(field=field):
+                self.assertEqual(assess(*reports)['status'], 'WITHHELD')
+        self.original['scope'] = self.local['scope'] = 'A different claim'
+        self.assertEqual(assess(self.original, self.local)['status'], 'WITHHELD')
+
+    def test_examples_match_access_model_when_installed(self):
+        import importlib.util
+        if importlib.util.find_spec('earth_rehearsal.regional_access') is None:
+            self.skipTest('regional access model is not installed')
+        from earth_rehearsal.regional_access import compare
+        self.assertEqual(self.original, compare(10, 30))
+        self.assertEqual(self.local, compare(40, 30))

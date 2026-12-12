@@ -6,7 +6,12 @@ import json
 UNITS = 'Demand and capacity in slots/day. Incremental cost in fictional budget units.'
 ASSIGNMENT = 'Local first. Outer demand may use spare central slots within the cutoff.'
 TRAVEL = {'city_to_city': 10, 'outer_to_outer': 12, 'outer_to_city': 42, 'city_to_outer': 60}
-OPTIONS = {'defer', 'expand', 'satellite'}
+SCOPE = 'Fictional daily slot coverage only. No patient, clinical or facility decisions.'
+# Independent synthetic-access/1 invariants. Matching two edited reports is insufficient.
+FIXED = {'defer': (65, 0, 0, 'expand'), 'expand': (100, 0, 30, 'satellite'),
+         'satellite': (65, 35, 50, 'expand')}
+OPTIONS = set(FIXED)
+TRIGGER = 'Reopen if observed aggregate coverage falls below this prediction.'
 
 
 def _quantity(n):
@@ -57,7 +62,8 @@ def assess(original: dict, receiving: dict) -> dict:
                               for item in (original, receiving)]
     requests = result['requests']
     for label, item in [('first', original), ('second', receiving)]:
-        for field, expected in [('schema', 'synthetic-access/1'), ('outcome_evidence', None),
+        for field, expected in [('schema', 'synthetic-access/1'), ('scope', SCOPE),
+                                ('outcome_evidence', None),
                                 ('units', UNITS), ('assumptions', ASSIGNMENT), ('travel_minutes', TRAVEL)]:
             if field not in item or item[field] != expected:
                 requests.append(f'Check {label} {field} against the fictional access contract.')
@@ -74,8 +80,11 @@ def assess(original: dict, receiving: dict) -> dict:
 
     first, left, inputs = _check(original)
     second, right, local_inputs = _check(receiving)
-    if inputs != local_inputs:
-        requests.append('Align capacities, costs, predictions and review conditions.')
+    expected = {name: (central, outer, cost, dict(prediction='2026-12-11', review='2027-03-11',
+                                                 trigger=TRIGGER, alternative=alternative))
+                for name, (central, outer, cost, alternative) in FIXED.items()}
+    if inputs != expected or local_inputs != expected:
+        requests.append('Check capacities, costs and review conditions against synthetic-access/1.')
         return result
     if original['demand'] != receiving['demand']:
         result['changed_inputs'].append('outer demand')
