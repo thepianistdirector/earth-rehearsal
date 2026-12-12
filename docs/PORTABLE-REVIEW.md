@@ -8,7 +8,7 @@ python3 -I tools/packet.py export hearing.json --ids caf-loan --out runs/loan
 
 Read **brief.md** and **case.json** before sharing. They contain the selected row, its source and revision. The export omits the other records, existing discussions and machine paths. Review the selected content yourself. This tool does no automatic redaction, upload or inference.
 
-A second reader or an offline agent can copy **proposal.json** to **edit.json** and set only the `after` text, for example “This is approved financing. Request a separate disbursement record.” Return that file alone. Keep the original packet under your control.
+A second reader or an offline agent can copy **proposal.json** to **edit.json** and set only the `after` text, for example “This is approved financing. Request a separate disbursement record.” An untouched template is inert. To request deletion of a nonempty note, explicitly clear its `after` text and inspect the preview. Return that file alone. Keep the original packet under your control.
 
 ```sh
 python3 -I tools/packet.py preview runs/loan edit.json

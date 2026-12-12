@@ -76,3 +76,43 @@ class PacketTests(unittest.TestCase):
         restored = self.base / 'restored'
         run('undo', changed, '--revision', packet.read(changed)['revision'], '--out', restored)
         self.assertEqual(packet.read(restored)['notes'], self.case['notes'])
+
+    def test_template_after_manual_edit_is_inert(self):
+        current = packet.accept(self.case, self.proposal, packet.digest(self.proposal))
+        packet.write(self.folder, current)
+        template = packet.load(self.folder / 'proposal.json')
+        with self.assertRaises(ValueError):
+            packet.preview(current, template)
+        explicit = packet.preview(current, dict(template, after=''))
+        self.assertEqual(explicit['before'], current['notes']['loan'])
+
+    def test_output_creation_leaves_original_directory_unchanged(self):
+        packet.write(self.folder, self.case)
+        change = self.base / 'edit.json'
+        change.write_text(json.dumps(self.proposal))
+        before = sorted(self.folder.iterdir())
+        alias = self.base / 'alias'
+        alias.symlink_to(self.folder, target_is_directory=True)
+        for target in (self.folder / 'nested', alias / 'nested',
+                       self.folder / 'unused/../../fresh'):
+            run = subprocess.run([sys.executable, '-I', ROOT / 'tools/packet.py', 'apply',
+                                  self.folder, change, '--accept', packet.digest(self.proposal),
+                                  '--out', target], capture_output=True)
+            self.assertEqual(sorted(self.folder.iterdir()), before)
+            self.assertEqual(run.returncode, 0 if target.name == 'fresh' else 2)
+        self.assertEqual(packet.read(self.base / 'fresh')['notes']['loan'], self.proposal['after'])
+
+    def test_incomplete_output_cannot_be_read(self):
+        from unittest.mock import patch
+        from earth_rehearsal import bundle
+        original = bundle.atomic_write
+
+        def interrupt(path, data):
+            if path.name == 'case.json':
+                raise OSError('interrupted')
+            original(path, data)
+
+        with patch.object(bundle, 'atomic_write', interrupt), self.assertRaises(OSError):
+            packet.write(self.folder, self.case)
+        with self.assertRaises(FileNotFoundError):
+            packet.read(self.folder)

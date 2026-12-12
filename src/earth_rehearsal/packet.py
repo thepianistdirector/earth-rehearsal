@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import re
 
+from . import bundle
+
 LIMIT = 1_000_000
 FIELDS = {'id', 'case', 'available', 'kind', 'metric', 'value', 'unit', 'note',
           'url', 'snapshot_sha256'}
@@ -147,15 +149,26 @@ def read(folder):
     return case
 
 
-def write(folder, case):
+def write(folder, case, *, source=None):
     _validate(case)
     folder = Path(folder)
+    if folder.is_symlink():
+        raise ValueError('choose a fresh output directory')
+    folder = folder.resolve()
+    if source is not None:
+        bundle.require_distinct_output(source, folder)
+        # Resolve case aliases on the actual filesystem, including ancestors
+        # of a destination whose last few components do not yet exist.
+        for ancestor in folder.parents:
+            if ancestor.exists() and ancestor.samefile(source):
+                raise ValueError('output must be outside the source directory')
     key = case['records'][0]['id']
-    template = dict(base=case['revision'], id=key, before=case['notes'][key], after='')
+    template = dict(base=case['revision'], id=key, before=case['notes'][key], after=case['notes'][key])
     files = {'case.json': json.dumps(case, indent=2, ensure_ascii=False) + '\n',
              'brief.md': _brief(case), 'proposal.json': json.dumps(template, indent=2) + '\n'}
     if any(len(text.encode()) > LIMIT for text in files.values()):
         raise ValueError('selection too large')
     folder.mkdir(parents=True, exist_ok=False)
-    for name, value in files.items():
-        (folder / name).write_bytes(value.encode())
+    # Publish the read entry point last. Interrupted folders stay unreadable.
+    for name in ('brief.md', 'proposal.json', 'case.json'):
+        bundle.atomic_write(folder / name, files[name])

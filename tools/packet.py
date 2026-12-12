@@ -39,9 +39,7 @@ def main():
                     print(json.dumps(packet.preview(case, proposal), indent=2))
                     return 0
                 case = packet.accept(case, proposal, args.accept)
-        if args.out.resolve().is_relative_to(args.source.resolve()):
-            raise ValueError('choose a fresh directory outside the source')
-        packet.write(args.out, case)
+        packet.write(args.out, case, source=args.source)
         print(case['revision'])
         return 0
     except (ValueError, KeyError, TypeError, OSError, RecursionError, OverflowError) as exc:
