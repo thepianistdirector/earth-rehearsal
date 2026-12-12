@@ -169,6 +169,15 @@ def inspect(path):
     factors = [c['values']['prevention'] for c in p['cases']]
     if len(p['cases']) > 8 or p != protocol(factors, p['cases'][0]['values']['capacity']):
         raise ValueError('inputs differ from the synthetic block protocol')
+    for case, attempt in zip(p['cases'], _read(root / 'attempts.json'), strict=True):
+        if attempt['status'] == 'INVALID':
+            try:
+                campaign.case_study(p, case)
+            except ValueError as exc:
+                if str(exc) != attempt['reason']:
+                    raise ValueError('invalid case reason differs from validation') from exc
+            else:
+                raise ValueError('admitted case reported as invalid')
     if (path / 'index.html').read_bytes() != page(root, p, summary).encode():
         raise ValueError('index.html differs from reconstructed evidence')
     return p

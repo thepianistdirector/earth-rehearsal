@@ -63,3 +63,28 @@ class BlockStudyTests(unittest.TestCase):
         for grid in ('0.9,0.5', '0.2,0.2', '0.4,nan', '0.5', '0,1,2,3,4,5,6,7,8'):
             self.cli('run', '--factors', grid, '--out', self.path, code=2)
             self.assertFalse(self.path.exists())
+
+    def test_resealed_invalid_reason_is_checked_independently(self):
+        self.cli('run', '--factors', '0.5,1.1', '--out', self.path)
+        evidence = self.path / 'evidence'
+        attempts = json.loads((evidence / 'attempts.json').read_bytes())
+        self.assertEqual(attempts[-1]['status'], 'INVALID')
+        original = attempts[-1]['reason']
+        from html import escape
+        for path in (evidence / 'attempts.json', evidence / 'report.html', self.path / 'index.html'):
+            old = json.dumps(original)[1:-1] if path.suffix == '.json' else escape(original)
+            text = path.read_text(encoding='utf-8')
+            self.assertIn(old, text)
+            path.write_text(text.replace(old, 'Unrelated explanation'), encoding='utf-8')
+        for folder in (evidence, self.path):
+            manifest = folder / 'archive.json'
+            header = json.loads(manifest.read_bytes())
+            for name in header['files']:
+                data = (folder / name).read_bytes()
+                header['files'][name] = dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+            manifest.write_text(json.dumps(header))
+            marker = folder / 'complete.json'
+            stamp = json.loads(marker.read_bytes())
+            stamp['archive_sha256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            marker.write_text(json.dumps(stamp))
+        self.assertIn('reason', self.cli('inspect', self.path, code=2))
