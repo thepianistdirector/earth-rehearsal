@@ -99,6 +99,9 @@ class ToolTests(unittest.TestCase):
             first, second = [json.loads((path / name).read_bytes()) for name in ('first.json', 'second.json')]
             self.assertEqual(api.call('access.transfer', dict(original=first, receiving=second))['status'],
                              'REVERSED')
+            second['options']['satellite']['by_region']['third'] = 1
+            with self.assertRaises(ValueError):
+                api.call('access.transfer', dict(original=first, receiving=second))
             malformed = dict(second, options=['expand', 'satellite', 'defer'])
             data = json.dumps(dict(original=first, receiving=malformed)).encode()
             env = {'REQUEST_METHOD': 'POST', 'PATH_INFO': '/v1/access.transfer',
@@ -141,6 +144,6 @@ class ToolTests(unittest.TestCase):
         replies = [json.loads(line) for line in run.stdout.splitlines()]
         self.assertEqual([item['id'] for item in replies], [1, 17, 'bad', None, 18])
         self.assertEqual([item['error']['code'] for item in replies[1:3]], [-32602, -32602])
-        self.assertIn('error', replies[3])
+        self.assertEqual(replies[3]['error']['code'], -32600)
         self.assertEqual(json.loads(replies[-1]['result']['content'][0]['text']),
                          api.call('evidence.ask', self.args))

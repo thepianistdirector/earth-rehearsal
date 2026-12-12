@@ -175,7 +175,6 @@ def serve(reader, writer):
             code = -32600
             if not isinstance(req, dict) or req.get('jsonrpc') != '2.0' or not isinstance(req.get('method'), str):
                 raise ValueError('invalid request')
-            code = -32602
             method = req['method']
             args = req.get('params', {})
             if 'id' not in req:
@@ -185,6 +184,7 @@ def serve(reader, writer):
             if type(req['id']) not in (int, str):
                 raise ValueError('invalid request ID')
             identifier = req['id']
+            code = -32602
             if not isinstance(args, dict):
                 raise ValueError('invalid parameters')
             if method == 'initialize' and not initialized:
