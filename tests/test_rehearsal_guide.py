@@ -62,3 +62,19 @@ class GuideTests(unittest.TestCase):
         by_id = {q['id']: q['after'] for d in plan['demos'] for q in d['quests']}
         for quest, earlier in [('ER-613', 'ER-303'), ('ER-615', 'ER-Q08'), ('ER-616', 'ER-Q10')]:
             self.assertIn(earlier, by_id[quest])
+
+    def test_decision_waves_preserve_science_and_count_cases_separately(self):
+        plan = json.loads((ROOT / 'tanduna/active.json').read_text(encoding='utf-8'))
+        road = (ROOT / 'ROADMAP.md').read_text(encoding='utf-8')
+        self.assertIn('50 versioned investment cases', road)
+        self.assertIn('50 pinned public records', road)
+        self.assertIn('2036', road)
+        ids = {q['id'] for demo in plan['demos'] for q in demo['quests']}
+        for demo in plan['demos'][:6]:
+            trial = demo['investment']
+            self.assertIn(trial['test'], road)
+            self.assertTrue(set(trial['related']) <= ids)
+            for field in ('first', 'deliverable', 'exclude', 'agent'):
+                self.assertIn(trial[field], road)
+        self.assertIn('ER-211', road)
+        self.assertIn('second operator', road.lower())

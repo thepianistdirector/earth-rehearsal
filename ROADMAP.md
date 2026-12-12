@@ -2,7 +2,7 @@
 
 ## Which assumption changes the answer?
 
-[Try the synthetic block](README.md#rehearse-one-block) and [check the mass balance](docs/BLOCK.md). Today the shipped development example compares source reduction with interception on prescribed flows. A change from 50% to 90% remaining load reverses their order. At 58% the numerical checks disagree. The separate Potomac record describes discharge only.
+[Try the synthetic block](README.md#rehearse-one-block) and [check the mass balance](docs/BLOCK.md). Today the development example compares source reduction with interception on prescribed flows. A change from 50% to 90% remaining load reverses their order. At 58% the numerical checks disagree. The separate Potomac record describes discharge only.
 
 [Choose a demo](#demos-and-review-order) · [Check live claims](https://tanduna.com/projects/earth-rehearsal/quests) · [Read the contract](docs/V1-CONTRACT.md)
 
@@ -10,7 +10,7 @@ Everything below the baseline is a target unless linked to completed evidence. R
 
 ## Where this is going
 
-A resident and a researcher open the same fictional block. One asks how much pollutant escapes. The other changes one assumption until the answer flips. Both can follow each kilogram, see where the methods disagree and repeat the check offline. Over time, extend the same test to heat, with energy and water kept separate. A rehearsal is a research question. It cannot tell a community what to build or how to respond to an emergency.
+By 2036, make every major capital decision an experiment others can learn from. Rebuild the choice as it looked then. Compare the funded, deferred and overlooked options with what happened later. Another community should be able to challenge the assumptions, propose something nobody priced, repair an existing asset or walk away. Keep water, remediation, heat and public-service models separate. A forecast remains a forecast until a dated observation can test it.
 
 Generated from [`tanduna/roadmap.json`](tanduna/roadmap.json), the proposed public copy.
 
@@ -24,10 +24,11 @@ By December 2027, aim to let two strangers reproduce a water or heat comparison,
 - At least 3 public rehearsals of real decisions, each reviewed by at least 2 qualified independent experts.
 - At least 100 logged outside reproductions on Linux, macOS and Windows, with every disagreement published.
 - At least 25 outside contributors with merged pull requests and at least 5 domain experts maintaining an adapter or benchmark.
+- 50 versioned investment cases and three independently replayed hearings. Count cases separately from pinned observations. Track changed decisions and follow-up spending with dated evidence.
 
-### Q1 · Dec 2026–Feb 2027 (now): Share a storm and challenge its ranking
+### Q1 · Dec 2026–Feb 2027 (now): Reconstruct a decision and challenge one assumption
 
-A resident runs a fictional block offline. A researcher changes the source fraction and traces escaped, stored and unknown mass to the same input. A second machine should reproduce the comparison.
+Build a dated Casupá file and a separate synthetic water balance. A resident catches an assistant treating a forecast as measured. Keep the rejected suggestion, the correction and the replay alongside the storm study.
 
 - Time-varying storms with capture devices that fill up and are emptied, with every kilogram followed to an honest end state.
 - A sealed custody evidence folder that anyone can inspect, attack with forged records, compare and reproduce.
@@ -35,10 +36,11 @@ A resident runs a fictional block offline. A researcher changes the source fract
 - At least four pinned public river records in one catalogue, compared side by side without pooling.
 - A v1.0 release candidate with a reproduction ledger, a corrections process and a reviewer checklist.
 - Show a stable reversal bracket and an unresolved sample. Reject a changed ledger even when total mass still closes.
+- Change only the source fraction. Trace the ranking to escaped kg on each grid. In a separate pulse control, record both the change in total kg and the shift in half-load time in seconds.
 
-### Q2 · Mar–May 2027 (next): Test a drainage boundary
+### Q2 · Mar–May 2027 (next): Reopen a completed investment in two clients
 
-A hydrologist imports a bounded drainage example and challenges the result with a finer grid. A second reader checks whether a pressurized example belongs in the same comparison.
+Rebuild an approval using only records then available. Reconcile planned, contracted and paid amounts across three agencies. Transfer the same question between two clients and independently check drainage and water models.
 
 - SWMM and EPANET adapters that each reproduce a named reference example of the simulator.
 - Mass-balance and custody ledgers checked independently of each simulator's own continuity report.
@@ -47,9 +49,9 @@ A hydrologist imports a bounded drainage example and challenges the result with 
 - The guided workflow timed with real first-time participants, and the first public rehearsal case in review.
 - Publish the named reference, support, residual and refusals separately for each adapter. Block unsupported transfers.
 
-### Q3 · Jun–Aug 2027 (later): Compare shade and reflective roofs
+### Q3 · Jun–Aug 2027 (later): Compare ten cases and switch agents offline
 
-Two readers compare cooling assumptions on the same hours. Each can trace missing forcing, separate energy in joules from water in cubic metres and explain a change of order.
+Study maintenance, drought, displaced risk and heat. Test a separate hospital location exercise with fictional demand. Change agents midway and continue from a selective offline export without losing a manual edit.
 
 - Climate-forcing and urban-cooling adapters with provenance and energy-boundary checks.
 - Coupled water, pollutant and energy results shown side by side, with ranking reversals visible.
@@ -57,15 +59,16 @@ Two readers compare cooling assumptions on the same hours. Each can trace missin
 - At least 50 logged outside reproductions.
 - Keep a missing day in the denominator and reject a ledger with an omitted heat flux.
 
-### Q4 · Sep–Nov 2027 (later): Reopen a disputed case
+### Q4 · Sep–Nov 2027 (later): Transfer a correction to a second region
 
-An independent reader downloads a reviewed bundle, reproduces a disputed table offline and follows the correction to its exact revision. Preserve the earlier result and the dissent.
+Deliver 50 versioned investment cases and three independently replayed hearings. An outside contributor adds an adapter. A reviewer changes the recommendation, exports the reason and records which assumptions fail in a second location.
 
 - At least three reviewed public rehearsal cases, each reproducible offline on three operating systems.
 - Registered, falsifiable hypotheses with budget-matched search and holdout confirmation.
 - A public corrections log with every accepted correction linked to the affected release.
 - All 12-month targets measured and published, misses included with their denominators.
 - Publish the numerator, denominator, evidence link and shortfall for each of G1 through G6 at the December review.
+- A second operator replays the original and corrected rows offline. Link both input hashes, source revisions, disputed ranking, correction reason and replay outcome. Preserve disagreements and failed attempts.
 
 ## In 3 years (end of 2029)
 
@@ -77,6 +80,7 @@ Compare independent reruns across regions and teach with the failures. Require a
 - Every major open drainage, water-network, river-quality and urban-heat simulator runs behind an audited adapter.
 - At least 1,000 logged outside reproductions and a public corrections log with every resolution linked.
 - Used in university courses with ready teaching studies and exercises.
+- By 2029, 50 watersheds exchange cases and record where transfer fails. Test hospital location versus expansion with aggregate synthetic access, capacity and cost.
 
 ## In 5 years (end of 2031)
 
@@ -87,6 +91,7 @@ Can a new team revisit an old study after monitoring becomes available? Preserve
 - Water quantity, water quality, urban heat and climate futures coupled in one study with separate, audited ledgers for each.
 - Runs offline on any laptop, in several languages, with guided studies for people who never write code.
 - Governed by an open community with domain-expert maintainers for every simulator adapter and data source.
+- By 2031, 1,000 versioned decisions include a forecast, alternatives, funded choice or deferral, later observations or explicit gaps, and a corrective investment review.
 
 ## Measurable 12-month targets (December 2027)
 
@@ -115,6 +120,15 @@ The first six demos follow the quarter cadence. Related waves from separate publ
 
 Two readers can diagnose a broken download, align a pulse and trace a device filling between time steps.
 
+**Proposed investment trial · Index a decision** (related work — ER-612, ER-510)
+
+- First step — Find two dated Casupá notices and record publication dates and digests.
+- Output — A source table with both versions and an as-of query.
+- Agent task — Suggest an evidence class for each amount.
+- Acceptance — A 2016 view excludes the 2025 loan. Reject a loan recorded as payment.
+- Boundary — No assumed construction award.
+- Run `python3 -I -m unittest discover -s tests -v` and retain the failing and passing checks.
+
 - [ER-101](https://tanduna.com/projects/earth-rehearsal/quests/tsk_a88dbfaa8461aba73957c378b670bdd1) **Add a setup check command that tells newcomers exactly what to fix** · no prerequisite
   - Corrupt a temporary scenario and assert a FIX line with a recovery step. No automatic repair or network probe.
 - [ER-110](https://tanduna.com/projects/earth-rehearsal/quests/tsk_9b6fa96ee801d3c8d9ba0e277c6b2317) **Produce identical results and portable evidence on Linux, macOS and Windows, proved in CI** · no prerequisite
@@ -127,6 +141,15 @@ Two readers can diagnose a broken download, align a pulse and trace a device fil
 ### 2 · Account for the last kilogram
 
 Compare three arms on one storm, then catch a destination swap even when total mass still balances.
+
+**Proposed investment trial · Separate evidence from prediction** (related work — ER-211, ER-406)
+
+- First step — Pin the unit and date of a reported reserve level.
+- Output — A forecast, its review date and a corrective alternative.
+- Agent task — Preview a wrong forecast-to-observation change and preserve the human text.
+- Acceptance — Reject the reclassification. Restore the previous revision and compare its contents.
+- Boundary — No benefit inferred from completion.
+- Run `python3 -I -m unittest discover -s tests -v` and retain the failing and passing checks.
 
 - [ER-210](https://tanduna.com/projects/earth-rehearsal/quests/tsk_145c1636eb5a239fb6527ca41c7fe7db) **Follow serviced material through scheduled clearing, transport and sorting to four honest end states, with its handling energy** · ER-111
   - Send the whole first transfer to leakage and check sorting receives zero. No disposal credit or energy in mass totals.
@@ -142,6 +165,15 @@ Compare three arms on one storm, then catch a destination swap even when total m
 ### 3 · Challenge a replay
 
 Interrupt a run, reopen its evidence and distinguish a changed result from a different machine.
+
+**Proposed investment trial · Test maintenance and deferral** (related work — ER-202, ER-303, ER-613)
+
+- First step — Hold demand fixed and change one synthetic inflow.
+- Output — A water balance and a ranking with ties and missing evidence.
+- Agent task — Find the assumption that reverses the order.
+- Acceptance — Check each balance by hand and keep pulse timing loss separate from mass.
+- Boundary — No engineering recommendation.
+- Run `python3 -I -m unittest discover -s tests -v` and retain the failing and passing checks.
 
 - [ER-310](https://tanduna.com/projects/earth-rehearsal/quests/tsk_2013adc81e35d1768c6412294ddb5b7d) **Write custody results into a sealed evidence folder that is never left half-written** · ER-210, ER-212, ER-303 (published dependencies — ER-210, ER-212)
   - Kill a writer before activation and inspect the target on restart. Never overwrite an existing directory.
@@ -160,6 +192,15 @@ Interrupt a run, reopen its evidence and distinguish a changed result from a dif
 
 A first-time user can make a study, recover from a bad input and read the report with a keyboard.
 
+**Proposed investment trial · Replay the comparator** (related work — ER-313, ER-406)
+
+- First step — Locate the report of completed work at Paso Severino.
+- Output — Two dated views and a list of unavailable approval and expenditure records.
+- Agent task — Flag absent evidence instead of backdating it.
+- Acceptance — Prove the first view cannot see later work. Ask a second operator to replay both.
+- Boundary — No pooling across reservoirs.
+- Run `python3 -I -m unittest discover -s tests -v` and retain the failing and passing checks.
+
 - [ER-410](https://tanduna.com/projects/earth-rehearsal/quests/tsk_dc2402d09ca4a3708f862108084138b4) **Give newcomers a guided `earth.py quickstart` and one first-run page whose every command is tested** · ER-110
   - Run the guide twice against one output and check the fresh-path hint. No edits to the first run.
 - [ER-411](https://tanduna.com/projects/earth-rehearsal/quests/tsk_c85aa3c0854c152b836bfcd2804265cb) **Make every report usable by keyboard, screen reader, phone and print, with an evidence-tier badge** · ER-312
@@ -174,6 +215,15 @@ A first-time user can make a study, recover from a bad input and read the report
 ### 5 · Change the record without hiding gaps
 
 Compare stations separately, interrupt a batch and account for every skipped case after restart.
+
+**Proposed investment trial · Price a correction** (related work — ER-612, ER-406)
+
+- First step — Identify one disputed row and preserve its original source.
+- Output — An itemized hypothetical remedy and a linked correction.
+- Agent task — Return a proposed change against the exported digest.
+- Acceptance — Reject a stale edit after a manual change and retain the earlier record.
+- Boundary — No inferred payment or unauthorized write.
+- Run `python3 -I -m unittest discover -s tests -v` and retain the failing and passing checks.
 
 - [ER-510](https://tanduna.com/projects/earth-rehearsal/quests/tsk_87cf32afd29a247a5a55ae130d07e5fe) **Keep one fingerprinted catalogue of pinned river records that refuses silently replaced data and generates the G1 count** · no prerequisite
   - Remove one catalogue row in a copy and require the inventory check to fail. Do not change snapshot bytes.
@@ -194,7 +244,16 @@ Compare stations separately, interrupt a batch and account for every skipped cas
 
 ### 6 · Challenge a release candidate
 
-A reviewer can reproduce a reversal, file a correction and identify an unmet release gate.
+A reviewer can reproduce a reversal, file a correction and identify an unmet release gate. Trace the v0.7 timing check (ER-202) and independent calculation (ER-211) to the ranking (ER-613). For v1.0, link the correction (ER-612) to a second operator’s comparison (ER-406) and external record (ER-313).
+
+**Proposed investment trial · Transfer the lesson** (related work — ER-313, ER-611)
+
+- First step — Select one alternative and a fictional second region.
+- Output — A portable source table, Markdown brief and editable JSON inputs.
+- Agent task — Reopen the selection in a different client and identify missing local inputs.
+- Acceptance — Withhold the ranking on incompatible units. Reopen offline and check that omitted fields stay absent.
+- Boundary — No automatic transfer of effectiveness.
+- Run `python3 -I -m unittest discover -s tests -v` and retain the failing and passing checks.
 
 - [ER-613](https://tanduna.com/projects/earth-rehearsal/quests/tsk_978156863a26bd84f96b5239a2131315) **Show which conditions would flip the ranking of the compared options** · ER-303, ER-312 (published dependencies — ER-312)
   - Bracket a hand-derived crossing, then drop a failed sample to test refusal. No extrapolation or ranking through unresolved grids.

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 VISION_BLOCK = """\
 ## Which assumption changes the answer?
 
-[Try the synthetic block](README.md#rehearse-one-block) and [check the mass balance](docs/BLOCK.md). Today the shipped development example compares source reduction with interception on prescribed flows. A change from 50% to 90% remaining load reverses their order. At 58% the numerical checks disagree. The separate Potomac record describes discharge only.
+[Try the synthetic block](README.md#rehearse-one-block) and [check the mass balance](docs/BLOCK.md). Today the development example compares source reduction with interception on prescribed flows. A change from 50% to 90% remaining load reverses their order. At 58% the numerical checks disagree. The separate Potomac record describes discharge only.
 
 [Choose a demo](#demos-and-review-order) · [Check live claims](https://tanduna.com/projects/earth-rehearsal/quests) · [Read the contract](docs/V1-CONTRACT.md)
 
@@ -68,6 +68,15 @@ def demo_block(root):
              'The [research ledger](plan/tasks.json) tracks separate evidence gates.\n\n']
     for demo in plan['demos']:
         lines.append(f"### {demo['title']}\n\n{demo['outcome']}\n\n")
+        if trial := demo.get('investment'):
+            related = ', '.join(trial['related'])
+            lines.extend([
+                f"**Proposed investment trial · {trial['title']}** (related work — {related})\n\n",
+                f"- First step — {trial['first']}\n- Output — {trial['deliverable']}\n",
+                f"- Agent task — {trial['agent']}\n- Acceptance — {trial['test']}\n",
+                f"- Boundary — {trial['exclude']}\n",
+                "- Run `python3 -I -m unittest discover -s tests -v` and retain the failing and passing checks.\n\n",
+            ])
         for q in demo['quests']:
             after = ', '.join(q['after']) or 'no prerequisite'
             before = ', '.join(q['publishedAfter']) or 'none'

@@ -1,5 +1,5 @@
 {
-  "vision": "A resident and a researcher open the same fictional block. One asks how much pollutant escapes. The other changes one assumption until the answer flips. Both can follow each kilogram, see where the methods disagree and repeat the check offline. Over time, extend the same test to heat, with energy and water kept separate. A rehearsal is a research question. It cannot tell a community what to build or how to respond to an emergency.",
+  "vision": "By 2036, make every major capital decision an experiment others can learn from. Rebuild the choice as it looked then. Compare the funded, deferred and overlooked options with what happened later. Another community should be able to challenge the assumptions, propose something nobody priced, repair an existing asset or walk away. Keep water, remediation, heat and public-service models separate. A forecast remains a forecast until a dated observation can test it.",
   "horizons": [
     {
       "label": "5 years",
@@ -9,7 +9,8 @@
         "An outcome archive that compares, for every built project with public monitoring data, what its rehearsal expected with what was later measured.",
         "Water quantity, water quality, urban heat and climate futures coupled in one study with separate, audited ledgers for each.",
         "Runs offline on any laptop, in several languages, with guided studies for people who never write code.",
-        "Governed by an open community with domain-expert maintainers for every simulator adapter and data source."
+        "Governed by an open community with domain-expert maintainers for every simulator adapter and data source.",
+        "By 2031, 1,000 versioned decisions include a forecast, alternatives, funded choice or deferral, later observations or explicit gaps, and a corrective investment review."
       ]
     },
     {
@@ -21,7 +22,8 @@
         "At least 500 pinned public records from at least 10 agencies, each with terms, quality flags and gaps shown.",
         "Every major open drainage, water-network, river-quality and urban-heat simulator runs behind an audited adapter.",
         "At least 1,000 logged outside reproductions and a public corrections log with every resolution linked.",
-        "Used in university courses with ready teaching studies and exercises."
+        "Used in university courses with ready teaching studies and exercises.",
+        "By 2029, 50 watersheds exchange cases and record where transfer fails. Test hospital location versus expansion with aggregate synthetic access, capacity and cost."
       ]
     },
     {
@@ -33,7 +35,8 @@
         "A first-time user finishes a guided study without editing Python in a median of 60 minutes or less, measured on at least 10 real people.",
         "At least 3 public rehearsals of real decisions, each reviewed by at least 2 qualified independent experts.",
         "At least 100 logged outside reproductions on Linux, macOS and Windows, with every disagreement published.",
-        "At least 25 outside contributors with merged pull requests and at least 5 domain experts maintaining an adapter or benchmark."
+        "At least 25 outside contributors with merged pull requests and at least 5 domain experts maintaining an adapter or benchmark.",
+        "50 versioned investment cases and three independently replayed hearings. Count cases separately from pinned observations. Track changed decisions and follow-up spending with dated evidence."
       ]
     }
   ],
@@ -41,22 +44,23 @@
     {
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
-      "theme": "Share a storm and challenge its ranking",
-      "summary": "A resident runs a fictional block offline. A researcher changes the source fraction and traces escaped, stored and unknown mass to the same input. A second machine should reproduce the comparison.",
+      "theme": "Reconstruct a decision and challenge one assumption",
+      "summary": "Build a dated Casupá file and a separate synthetic water balance. A resident catches an assistant treating a forecast as measured. Keep the rejected suggestion, the correction and the replay alongside the storm study.",
       "goals": [
         "Time-varying storms with capture devices that fill up and are emptied, with every kilogram followed to an honest end state.",
         "A sealed custody evidence folder that anyone can inspect, attack with forged records, compare and reproduce.",
         "A complete study made, checked and reproduced with commands and offline pages only.",
         "At least four pinned public river records in one catalogue, compared side by side without pooling.",
         "A v1.0 release candidate with a reproduction ledger, a corrections process and a reviewer checklist.",
-        "Show a stable reversal bracket and an unresolved sample. Reject a changed ledger even when total mass still closes."
+        "Show a stable reversal bracket and an unresolved sample. Reject a changed ledger even when total mass still closes.",
+        "Change only the source fraction. Trace the ranking to escaped kg on each grid. In a separate pulse control, record both the change in total kg and the shift in half-load time in seconds."
       ]
     },
     {
       "label": "Q2 · Mar–May 2027",
       "status": "next",
-      "theme": "Test a drainage boundary",
-      "summary": "A hydrologist imports a bounded drainage example and challenges the result with a finer grid. A second reader checks whether a pressurized example belongs in the same comparison.",
+      "theme": "Reopen a completed investment in two clients",
+      "summary": "Rebuild an approval using only records then available. Reconcile planned, contracted and paid amounts across three agencies. Transfer the same question between two clients and independently check drainage and water models.",
       "goals": [
         "SWMM and EPANET adapters that each reproduce a named reference example of the simulator.",
         "Mass-balance and custody ledgers checked independently of each simulator's own continuity report.",
@@ -69,8 +73,8 @@
     {
       "label": "Q3 · Jun–Aug 2027",
       "status": "later",
-      "theme": "Compare shade and reflective roofs",
-      "summary": "Two readers compare cooling assumptions on the same hours. Each can trace missing forcing, separate energy in joules from water in cubic metres and explain a change of order.",
+      "theme": "Compare ten cases and switch agents offline",
+      "summary": "Study maintenance, drought, displaced risk and heat. Test a separate hospital location exercise with fictional demand. Change agents midway and continue from a selective offline export without losing a manual edit.",
       "goals": [
         "Climate-forcing and urban-cooling adapters with provenance and energy-boundary checks.",
         "Coupled water, pollutant and energy results shown side by side, with ranking reversals visible.",
@@ -82,14 +86,15 @@
     {
       "label": "Q4 · Sep–Nov 2027",
       "status": "later",
-      "theme": "Reopen a disputed case",
-      "summary": "An independent reader downloads a reviewed bundle, reproduces a disputed table offline and follows the correction to its exact revision. Preserve the earlier result and the dissent.",
+      "theme": "Transfer a correction to a second region",
+      "summary": "Deliver 50 versioned investment cases and three independently replayed hearings. An outside contributor adds an adapter. A reviewer changes the recommendation, exports the reason and records which assumptions fail in a second location.",
       "goals": [
         "At least three reviewed public rehearsal cases, each reproducible offline on three operating systems.",
         "Registered, falsifiable hypotheses with budget-matched search and holdout confirmation.",
         "A public corrections log with every accepted correction linked to the affected release.",
         "All 12-month targets measured and published, misses included with their denominators.",
-        "Publish the numerator, denominator, evidence link and shortfall for each of G1 through G6 at the December review."
+        "Publish the numerator, denominator, evidence link and shortfall for each of G1 through G6 at the December review.",
+        "A second operator replays the original and corrected rows offline. Link both input hashes, source revisions, disputed ranking, correction reason and replay outcome. Preserve disagreements and failed attempts."
       ]
     }
   ]

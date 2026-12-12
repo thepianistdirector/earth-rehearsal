@@ -128,7 +128,19 @@
             "python3 tools/render_plan.py --check"
           ]
         }
-      ]
+      ],
+      "investment": {
+        "title": "Index a decision",
+        "first": "Find two dated Casupá notices and record publication dates and digests.",
+        "deliverable": "A source table with both versions and an as-of query.",
+        "agent": "Suggest an evidence class for each amount.",
+        "test": "A 2016 view excludes the 2025 loan. Reject a loan recorded as payment.",
+        "exclude": "No assumed construction award.",
+        "related": [
+          "ER-612",
+          "ER-510"
+        ]
+      }
     },
     {
       "title": "2 · Account for the last kilogram",
@@ -324,7 +336,19 @@
             "python3 tools/render_plan.py --check"
           ]
         }
-      ]
+      ],
+      "investment": {
+        "title": "Separate evidence from prediction",
+        "first": "Pin the unit and date of a reported reserve level.",
+        "deliverable": "A forecast, its review date and a corrective alternative.",
+        "agent": "Preview a wrong forecast-to-observation change and preserve the human text.",
+        "test": "Reject the reclassification. Restore the previous revision and compare its contents.",
+        "exclude": "No benefit inferred from completion.",
+        "related": [
+          "ER-211",
+          "ER-406"
+        ]
+      }
     },
     {
       "title": "3 · Challenge a replay",
@@ -544,7 +568,20 @@
             "python3 tools/render_plan.py --check"
           ]
         }
-      ]
+      ],
+      "investment": {
+        "title": "Test maintenance and deferral",
+        "first": "Hold demand fixed and change one synthetic inflow.",
+        "deliverable": "A water balance and a ranking with ties and missing evidence.",
+        "agent": "Find the assumption that reverses the order.",
+        "test": "Check each balance by hand and keep pulse timing loss separate from mass.",
+        "exclude": "No engineering recommendation.",
+        "related": [
+          "ER-202",
+          "ER-303",
+          "ER-613"
+        ]
+      }
     },
     {
       "title": "4 · Hand the study to a newcomer",
@@ -731,7 +768,19 @@
             "python3 tools/render_plan.py --check"
           ]
         }
-      ]
+      ],
+      "investment": {
+        "title": "Replay the comparator",
+        "first": "Locate the report of completed work at Paso Severino.",
+        "deliverable": "Two dated views and a list of unavailable approval and expenditure records.",
+        "agent": "Flag absent evidence instead of backdating it.",
+        "test": "Prove the first view cannot see later work. Ask a second operator to replay both.",
+        "exclude": "No pooling across reservoirs.",
+        "related": [
+          "ER-313",
+          "ER-406"
+        ]
+      }
     },
     {
       "title": "5 · Change the record without hiding gaps",
@@ -1021,11 +1070,23 @@
             "python3 tools/render_plan.py --check"
           ]
         }
-      ]
+      ],
+      "investment": {
+        "title": "Price a correction",
+        "first": "Identify one disputed row and preserve its original source.",
+        "deliverable": "An itemized hypothetical remedy and a linked correction.",
+        "agent": "Return a proposed change against the exported digest.",
+        "test": "Reject a stale edit after a manual change and retain the earlier record.",
+        "exclude": "No inferred payment or unauthorized write.",
+        "related": [
+          "ER-612",
+          "ER-406"
+        ]
+      }
     },
     {
       "title": "6 · Challenge a release candidate",
-      "outcome": "A reviewer can reproduce a reversal, file a correction and identify an unmet release gate.",
+      "outcome": "A reviewer can reproduce a reversal, file a correction and identify an unmet release gate. Trace the v0.7 timing check (ER-202) and independent calculation (ER-211) to the ranking (ER-613). For v1.0, link the correction (ER-612) to a second operator’s comparison (ER-406) and external record (ER-313).",
       "quests": [
         {
           "id": "ER-613",
@@ -1178,7 +1239,19 @@
             "python3 tools/render_plan.py --check"
           ]
         }
-      ]
+      ],
+      "investment": {
+        "title": "Transfer the lesson",
+        "first": "Select one alternative and a fictional second region.",
+        "deliverable": "A portable source table, Markdown brief and editable JSON inputs.",
+        "agent": "Reopen the selection in a different client and identify missing local inputs.",
+        "test": "Withhold the ranking on incompatible units. Reopen offline and check that omitted fields stay absent.",
+        "exclude": "No automatic transfer of effectiveness.",
+        "related": [
+          "ER-313",
+          "ER-611"
+        ]
+      }
     },
     {
       "title": "Water models · Q2",

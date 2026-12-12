@@ -1,5 +1,7 @@
 # Earth Rehearsal
 
+**What should we fund next?** We want anyone to reconstruct a public investment using only the evidence available at the time, check the outcome later and challenge the next decision. Start with one question that you can already test offline.
+
 **Which keeps more pollutant from leaving a fictional neighborhood during a storm?** Reduce the load upstream or intercept it near the outlet. A resident can see why the answer changes. A researcher can check every transfer and rerun the same experiment offline.
 
 [Try the study](#rehearse-one-block) · [Trace the numbers](docs/BLOCK.md) · [Demo roadmap](ROADMAP.md) · [Project on Tanduna](https://tanduna.com/projects/earth-rehearsal)
@@ -32,6 +34,18 @@ python3 earth.py catchment inspect runs/near
 ```
 
 Open **runs/near/result.json** and find the comparison between SOURCE_REDUCTION and OUTLET_CAPTURE. At 58% the methods disagree. Keep the result unresolved even if the printed numbers look decisive. Repeat with 0.55 and 0.60 in fresh folders. Keep the original evidence and matching code together.
+
+### Challenge a conclusion
+
+At 0.4 kg capacity, change only the remaining fraction from 0.55 to 0.60. Compare escaped kg under each option, then check 0.58. If a draft names a winner at 0.58 from the finest grid alone, preserve that row and link a correction to “unresolved” with the grid and reference differences.
+
+Ask a second operator to replay both versions offline from the same source revision. Keep their input hashes, results and any disagreement. Separately check how resampling shifts the time when half the load has passed, even when mass is conserved. A local rerun cannot establish independent reproduction.
+
+## From a storm to an investment hearing
+
+The [investment plan](docs/INVESTMENTS.md) starts with Uruguay’s [Casupá dossier](https://www.ambiente.gub.uy/oan/proyectos/presa-del-arroyo-casupa/) and the existing Paso Severino reservoir. An announced budget, a financing agreement and a paid invoice answer different questions. A first contribution can be as small as a dated source that resolves one missing entry. Keep the disputed row and explain why it changed.
+
+The six [proposed two-week trials](ROADMAP.md#demos-and-review-order) accompany the existing scientific quests. Tools under review are separate from the commands above.
 
 ## What the experiment can tell you
 
