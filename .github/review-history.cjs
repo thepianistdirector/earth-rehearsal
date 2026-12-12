@@ -1,4 +1,5 @@
 // Historical receipts only. The immutable default-branch checkout supplies all pins.
+const {isDeepStrictEqual} = require('node:util');
 const {commit, family, only, string} = require('./review-record.cjs');
 const astra = 'gpt-6.3-astra';
 const opus = 'claude-opus-5-5';
@@ -54,10 +55,11 @@ async function historicalReview(archive, binding) {
         family(astra, models) !== 'openai' || family(opus, models) !== 'anthropic') return false;
     const fixed = pin.reviewed !== head;
     if (pin.astra !== (fixed ? 'FINDINGS' : 'CLEAR') || fixed !== Object.hasOwn(earlier, number)) return false;
-    // No extra owner row may intervene, replace or revoke any part of this sequence.
+    // Keep the original pairs. An append-only renewal may advance just the
+    // target of the final disposition. Never discard earlier objections.
     const rows = [...records];
-    if (rows.length !== (fixed ? 7 : 3)) return false;
-    const [, final] = rows.pop();
+    const dispositions = rows.splice(fixed ? 6 : 2);
+    const final = dispositions.at(-1)?.[1];
     const keys = fixed ? ['rounds', 'fixes', 'reviewed_parent', 'checks', 'check_run_id']
         : ['technical', 'supplementary'];
     if (!only(final, [...disposition, ...keys]) || final.mode !== 'neon-quota-outage' ||
@@ -67,6 +69,15 @@ async function historicalReview(archive, binding) {
         final.evidence_sha256 !== pin.digest || final.quota_evidence_sha256 !== archive.quotaEvidence ||
         final.kind !== (fixed ? 'builder_correction' : 'grouped_review') ||
         final.verdict !== (fixed ? 'BUILDER_FIXED' : 'RECORDED')) return false;
+
+    let previousTarget;
+    for (const [, row] of dispositions) {
+        const tip = row?.target_sha;
+        if (!commit(tip) || !isDeepStrictEqual(row, {...final, target_sha: tip}) ||
+            (previousTarget && (tip === previousTarget || await mergeBase(previousTarget, tip) !== previousTarget)) ||
+            (tip !== target && await mergeBase(tip, head) !== base)) return false;
+        previousTarget = tip;
+    }
 
     const steps = fixed ? final.rounds : [final];
     if (!Array.isArray(steps) || steps.length * 2 !== rows.length) return false;

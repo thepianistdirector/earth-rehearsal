@@ -29,6 +29,17 @@ async function publicRun(repository, id) {
     return response.json();
 }
 
+// A complete but superseded ordinary record can signal readiness only.
+// Validate it against its original binding before issuing a new failure receipt.
+function staleOrdinary(data, subject) {
+    if (!commit(data?.base_sha) || !commit(data.merge_base_sha) ||
+        typeof data.pr_body_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(data.pr_body_sha256)) return false;
+    if (data.base_sha === subject.base_sha && data.merge_base_sha === subject.merge_base_sha &&
+        data.pr_body_sha256 === subject.pr_body_sha256) return false;
+    return validate(data, {...subject, base_sha: data.base_sha, merge_base_sha: data.merge_base_sha,
+        pr_body_sha256: data.pr_body_sha256}, models);
+}
+
 async function run({github, context, readRun = publicRun}) {
     const {eventName, payload, repo, sha} = context;
     const {repos, pulls, issues} = github.rest;
@@ -40,8 +51,9 @@ async function run({github, context, readRun = publicRun}) {
     const mergeBase = async (base, head) => (await repos.compareCommitsWithBasehead({
         ...repo, basehead: base + '...' + head, per_page: 1
     })).data.merge_base_commit.sha;
-    const ownerRecord = c => c?.user?.type === 'User' && c.user.id === repository.owner.id &&
-        c.user.login === repo.owner && marked(c.body);
+    const byOwner = c => c?.user?.type === 'User' && c.user.id === repository.owner.id &&
+        c.user.login === repo.owner;
+    const ownerRecord = c => byOwner(c) && marked(c.body);
     const getPull = async number => (await pulls.get({...repo, pull_number: number})).data;
     const list = async number => (await github.paginate(issues.listComments,
         {...repo, issue_number: number, per_page: 100})).filter(ownerRecord);
@@ -51,6 +63,42 @@ async function run({github, context, readRun = publicRun}) {
     const related = pr => eventName !== 'workflow_run' ||
         [pr.head.sha, pr.merge_commit_sha].includes(ci.head_sha);
 
+    const post = (head, state, description) => repos.createCommitStatus({
+        ...repo, sha: head, state, context: 'review-bound', description,
+        target_url: 'https://github.com/' + name + '/actions/runs/' + context.runId
+    });
+
+    // Only the authenticated removal event can provide the missing ID.
+    // Do not depend on the remaining comments, current branch or an open PR.
+    async function rememberRemoval(number, id) {
+        if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Invalid owner comment ID');
+        let head;
+        try {
+            const pr = await getPull(number);
+            if (pr.number === number && pr.base.repo.full_name === name) head = pr.head.sha;
+        } catch {
+            // The immutable archive can identify a pinned candidate for denial only.
+        }
+        if (!commit(head) && archive.repository === name) head = archive.pulls?.[number]?.candidate;
+        if (!commit(head)) throw new Error('No verified head for withdrawal');
+        await post(head, 'failure', 'Owner record withdrawn !' + id + ' #' + id);
+    }
+
+    // A failed read or a concurrent writer may have replaced the latest status.
+    // Fold every page of GitHub's append-only history. It can only restrict a pass.
+    async function counters(head) {
+        const statuses = await github.paginate(repos.listCommitStatusesForRef, {...repo, ref: head, per_page: 100});
+        let floor = 0, withdrawn = 0;
+        for (const status of statuses) {
+            if (status.context !== 'review-bound' || status.creator?.login !== 'github-actions[bot]') continue;
+            const match = /(?: !(\d+))? #(\d+)$/.exec(status.description);
+            if (!match) continue;
+            withdrawn = Math.max(withdrawn, Number(match[1] || 0));
+            floor = Math.max(floor, withdrawn, Number(match[2]));
+        }
+        return {floor, withdrawn};
+    }
+
     async function evaluate(number) {
         const pr = await getPull(number);
         if (pr.number !== number || !current(pr) || !related(pr)) return;
@@ -59,11 +107,7 @@ async function run({github, context, readRun = publicRun}) {
         // can only raise the minimum comment ID, never authorize a verdict.
         let floor = 0, withdrawn = 0;
         async function decide() {
-            const {data: combined} = await repos.getCombinedStatusForRef({...repo, ref: head});
-            const prior = combined.statuses.find(s => s.context === 'review-bound' &&
-                s.creator?.login === 'github-actions[bot]');
-            floor = Number(prior?.description?.match(/ #(\d+)$/)?.[1] || 0);
-            withdrawn = Number(prior?.description?.match(/ !(\d+) #\d+$/)?.[1] || 0);
+            ({floor, withdrawn} = await counters(head));
             const subject = {repository: name, pr_number: number, head_sha: head, base_sha: sha,
                 pr_body_sha256: bodyHash(pr.body || ''), merge_base_sha: await mergeBase(sha, head)};
             if (!commit(subject.merge_base_sha)) throw new Error('No merge base');
@@ -78,14 +122,6 @@ async function run({github, context, readRun = publicRun}) {
                     item.created_at !== item.updated_at) return ['failure', 'Edited or ambiguous record'];
                 records.set(item.id, parse(item.body));
                 previous = item.id;
-            }
-            if (eventName === 'issue_comment' && (payload.action === 'deleted' && ownerRecord(payload.comment) ||
-                marked(payload.changes?.body?.from) && !marked(payload.comment?.body) &&
-                payload.comment?.user?.id === repository.owner.id)) {
-                // Remember removed objections, including those between the paired comments.
-                withdrawn = Math.max(withdrawn, payload.comment.id);
-                floor = Math.max(floor, withdrawn);
-                return ['failure', 'Owner record withdrawn'];
             }
             if (!last && !floor) return ['failure', 'Awaiting owner evidence ' + receipt];
             if (!last || last.id !== floor || last.id <= withdrawn) {
@@ -107,6 +143,9 @@ async function run({github, context, readRun = publicRun}) {
                         mergeBase, readRun, getCommit: async ref => (await repos.getCommit({...repo, ref})).data});
                 if (!valid) return ['failure', 'Incomplete or unverified historical evidence'];
             } else {
+                if (staleOrdinary(data, subject)) {
+                    return ['failure', 'Awaiting owner evidence ' + receipt];
+                }
                 if (!validate(data, subject, models) || data.verified_effort.author.effort !== effort) {
                     return ['failure', 'Invalid, incomplete or stale owner evidence'];
                 }
@@ -139,18 +178,24 @@ async function run({github, context, readRun = publicRun}) {
             if (fresh.state !== 'open' || fresh.merged || fresh.head.sha !== head) return;
             if (!current(fresh) || fresh.body !== pr.body || fresh.user?.id !== pr.user?.id ||
                 fresh.head.repo?.full_name !== pr.head.repo?.full_name) result = ['failure', 'PR changed'];
+            if (result[0] === 'success') {
+                const latest = await counters(head);
+                if (latest.withdrawn > withdrawn || latest.floor > floor) {
+                    result = ['failure', 'Withdrawal history changed during verification'];
+                }
+            }
         } catch {
             result = ['failure', 'Could not confirm current PR'];
         }
         const [state, description] = result;
-        await repos.createCommitStatus({
-            ...repo, sha: head, state, context: 'review-bound',
-            description: description + (withdrawn ? ' !' + withdrawn : '') + (floor ? ' #' + floor : ''),
-            target_url: 'https://github.com/' + name + '/actions/runs/' + context.runId
-        });
+        await post(head, state, description + (withdrawn ? ' !' + withdrawn : '') + (floor ? ' #' + floor : ''));
     }
 
     if (eventName === 'issue_comment' && payload.issue?.pull_request) {
+        const deleted = payload.action === 'deleted' && ownerRecord(payload.comment);
+        const unmarked = payload.action === 'edited' && byOwner(payload.comment) &&
+            marked(payload.changes?.body?.from) && !marked(payload.comment.body);
+        if (deleted || unmarked) return rememberRemoval(payload.issue.number, payload.comment.id);
         if (await main() === sha) await evaluate(payload.issue.number);
         return;
     }

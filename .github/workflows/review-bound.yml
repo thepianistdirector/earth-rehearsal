@@ -16,7 +16,10 @@ permissions:
   statuses: write
 
 concurrency:
-  group: review-bound-${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  # A newer pending run must never displace an edit or deletion notification.
+  group: >-
+    review-bound-${{ (github.event_name == 'issue_comment' && github.event.action != 'created' && github.run_id)
+    || github.event.issue.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
   cancel-in-progress: false
 
 jobs:
