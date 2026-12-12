@@ -89,3 +89,19 @@ class FollowupTests(unittest.TestCase):
             self.case['observation'].update(region='neighbor', interval=interval)
             with self.subTest(interval=interval), self.assertRaises(ValueError):
                 audit(self.case, '2026-12-15')
+
+    def test_evidence_and_input_are_independent_snapshots(self):
+        result = audit(self.case, '2026-12-15')
+        original = json.dumps(result, sort_keys=True)
+        self.case['observation']['interval'][0] = 0
+        self.case['alternative']['items'][0]['quantity'] += 1
+        self.case['costs'][-1]['amount'] += 1
+        self.assertEqual(json.dumps(result, sort_keys=True), original)
+        self.assertNotEqual(audit(self.case, '2026-12-15')['inputs_sha256'], result['inputs_sha256'])
+
+        case = json.loads(CASE.read_bytes())
+        revised = audit(case, '2026-12-15')
+        revised['sources']['verification']['interval'][1] = 99
+        revised['alternative']['items'][0]['price'] = 0
+        self.assertEqual(case, json.loads(CASE.read_bytes()))
+        self.assertEqual(audit(case, '2026-12-15'), result)

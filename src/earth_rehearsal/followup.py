@@ -1,4 +1,5 @@
 """Compare a fictional prediction with a later interval and reconcile like costs."""
+from copy import deepcopy
 from datetime import date
 import hashlib
 import json
@@ -120,11 +121,12 @@ def audit(case: dict, as_of: str) -> dict:
         else:
             difference = [low - target, high - target]
             status = 'REOPEN' if low > target else 'WITHIN_TARGET' if high <= target else 'INDETERMINATE'
-    return dict(schema='fictional-audit/1', as_of=cutoff, sources=sources,
+    # Keep the evidence behind the digest independent of later caller edits.
+    return dict(schema='fictional-audit/1', as_of=cutoff, sources=deepcopy(sources),
                 proposal=proposal, basis=basis, unit=case['unit'], costs=costs,
                 final_receipt=complete, paid_minus_plan=variance, status=status,
                 observed_minus_prediction=difference, gaps=gaps, realized_benefit=None,
-                alternative=dict(fallback, estimate=estimate) if status == 'REOPEN' else None,
+                alternative=dict(deepcopy(fallback), estimate=estimate) if status == 'REOPEN' else None,
                 inputs_sha256=hashlib.sha256(json.dumps(
                     [sources, proposal, basis, fallback, cutoff], sort_keys=True, allow_nan=False
                 ).encode()).hexdigest(),
