@@ -198,6 +198,22 @@ class ObservationBundles(unittest.TestCase):
             self.assertEqual(before, {str(p.relative_to(output)): p.read_bytes() for p in output.rglob('*') if p.is_file()})
             self.assertEqual(bundle.inspect(output), expected)
 
+    def test_nested_output_is_refused_under_another_spelling_of_the_source(self):
+        source, site, raw, study = fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp);snap = snapshot(tmp/'source', source, site, raw)
+            output = tmp/'bundle';expected = bundle.run(snap, study, output)
+            if not (tmp/'BUNDLE').exists():
+                self.skipTest('names differing only by case are distinct directories on this filesystem')
+            before = sorted(p.relative_to(output).as_posix() for p in output.rglob('*'))
+            for action in (bundle.export, bundle.reproduce):
+                with self.assertRaisesRegex(ValueError, 'outside the source'):
+                    action(output, tmp/'BUNDLE'/'nested')
+            with self.assertRaisesRegex(ValueError, 'outside the source'):
+                bundle.run(snap, study, tmp/'SOURCE'/'nested')
+            self.assertEqual(before, sorted(p.relative_to(output).as_posix() for p in output.rglob('*')))
+            self.assertEqual(bundle.inspect(output), expected)
+
     def test_rehashed_report_csv_summary_and_row_forgery_are_rejected(self):
         source, site, raw, study = fixture()
         with tempfile.TemporaryDirectory() as tmp:

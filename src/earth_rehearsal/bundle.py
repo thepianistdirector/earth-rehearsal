@@ -24,7 +24,9 @@ class BundleError(ValueError):
 
 def require_distinct_output(source, target):
     """Do not let export/replay append files inside its immutable input bundle."""
-    if Path(target).resolve().is_relative_to(Path(source).resolve()):
+    source, target = Path(source).resolve(), Path(target).resolve()
+    # A case-insensitive or normalizing filesystem reaches one directory under several spellings.
+    if target.is_relative_to(source) or (source.exists() and any(p.exists() and p.samefile(source) for p in (target, *target.parents))):
         raise BundleError('output must be outside the source directory; preserve the original evidence')
 
 
