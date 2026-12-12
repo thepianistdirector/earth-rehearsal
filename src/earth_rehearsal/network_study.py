@@ -33,7 +33,7 @@ def collection(value,maximum,where,minimum=0):
         name=identifier(item.get('id'),where+'.id')
         if name in seen:raise NetworkStudyError(where+': duplicate ID '+name)
         seen.add(name)
-    return seen
+    return [item['id'] for item in value]
 
 def quantity(value,unit,lo,hi,where,catalog):
     keys(value,('value','unit','source'),where)
@@ -71,7 +71,7 @@ def validate(study):
         for axis in ('x','y'):number(n['position'][axis],0,1,'node.position.'+axis)
     for e in study['edges']:
         keys(e,('id','from','to'),'edge')
-        if not isinstance(e['from'],str) or not isinstance(e['to'],str) or e['from'] not in nodes|{'outside'} or e['to'] not in nodes|{'outside'} or e['from']==e['to']:raise NetworkStudyError('edge.'+e['id']+': invalid directed endpoint')
+        if not isinstance(e['from'],str) or not isinstance(e['to'],str) or e['from'] not in nodes+['outside'] or e['to'] not in nodes+['outside'] or e['from']==e['to']:raise NetworkStudyError('edge.'+e['id']+': invalid directed endpoint')
     collection(study['segments'],8,'segments',1)
     total=0.0
     for seg in study['segments']:

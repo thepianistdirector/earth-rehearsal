@@ -138,6 +138,16 @@ class NetworkContract(unittest.TestCase):
         self.assertIsNone(scaled['values']['unobserved']['value']);self.assertEqual(scaled['values']['unobserved']['quality_flags'],['not sampled']);self.assertEqual(scaled['missing_variables'],['unobserved'])
         scaled['values']['unobserved']['value']=0
         with self.assertRaises(SourceError):validate_record(scaled)
+    def test_admission_errors_do_not_depend_on_hash_seed(self):
+        import os,subprocess
+        from earth_rehearsal import campaign
+        s=contract.load(ROOT/'scenarios/catchment-001.json')
+        # One internal edge unbalances both of its compartments; an incomplete sample omits every parameter.
+        bad=contract.set_quantity(s,['segments',0,'flows','head_to_middle'],.2,validate_result=False)
+        protocol={'format':'earth-rehearsal-campaign-v1','id':'order','base_study':s,'parameters':[{'id':name,'path':path,'unit':unit} for name,path,unit in [('factor',['source_factor'],'1'),('capacity',['capture',0,'capacity'],'kg'),('fraction',['capture',0,'fraction'],'1')]],'dependence':{'kind':'SCENARIO_SET','description':'Ordering control'},'cases':[{'id':'incomplete','values':{}}],'budget':{'max_attempts':1,'max_seconds':1}}
+        code='import json,sys;sys.path.insert(0,sys.argv[1]);from earth_rehearsal import campaign,network_study\nfor check,value in zip((network_study.validate,campaign.validate_protocol),json.load(sys.stdin)):\n    try:check(value)\n    except ValueError as exc:print(exc)'
+        seen={subprocess.run([sys.executable,'-c',code,str(ROOT/'src')],input=json.dumps([bad,protocol]),env={**os.environ,'PYTHONHASHSEED':str(seed)},capture_output=True,text=True,timeout=30).stdout for seed in range(8)}
+        self.assertEqual(seen,{'segment.dry.headwater: fixed volume requires balanced incoming/outgoing water\ncase.values: expected exactly factor, capacity, fraction\n'})
     def test_excessive_budget_and_nonadvancing_time_reject(self):
         s=contract.load(ROOT/'scenarios/catchment-001.json')
         with self.assertRaisesRegex(ValueError,'budget'):contract.set_quantity(s,['conversions',0,'rate'],1)

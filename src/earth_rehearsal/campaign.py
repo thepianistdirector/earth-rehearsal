@@ -40,7 +40,7 @@ def validate_protocol(p):
     for case in p['cases']:
         keys(case,('id','values'),'case');identifier(case['id'],'case.id')
         if case['id'] in seen_cases:raise ValueError('duplicate case')
-        seen_cases.add(case['id']);keys(case['values'],seen,'case.values')
+        seen_cases.add(case['id']);keys(case['values'],[q['id'] for q in p['parameters']],'case.values')
         for value in case['values'].values():number(value,-1e12,1e12,'sample')
         if p['dependence']['kind']=='ONE_AT_A_TIME':
             changed=0
