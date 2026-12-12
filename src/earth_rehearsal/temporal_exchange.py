@@ -1,7 +1,7 @@
 """Conservative interval_mean_rate exchange for the synthetic temporal control.
 
 Bounds are elapsed seconds. One value covers each consecutive pair of bounds.
-Represent a gap with a missing value, never a zero or an interpolated rate.
+Gaps and missing rates are rejected. Never substitute zero or interpolate them.
 """
 from dataclasses import dataclass
 from fractions import Fraction
