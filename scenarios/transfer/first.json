@@ -1,0 +1,77 @@
+{
+  "schema": "synthetic-access/1",
+  "scope": "Fictional daily slot coverage only. No patient, clinical or facility decisions.",
+  "assumptions": "Local first. Outer demand may use spare central slots within the cutoff.",
+  "units": "Demand and capacity in slots/day. Incremental cost in fictional budget units.",
+  "travel_minutes": {
+    "city_to_city": 10,
+    "outer_to_outer": 12,
+    "outer_to_city": 42,
+    "city_to_outer": 60
+  },
+  "demand": {
+    "city": 80,
+    "outer": 10
+  },
+  "minutes": 30,
+  "options": {
+    "defer": {
+      "prediction_date": "2026-12-11",
+      "review_date": "2027-03-11",
+      "review_if": "Reopen if observed aggregate coverage falls below this prediction.",
+      "corrective_alternative": "expand",
+      "cost_units": 0,
+      "slots": 65,
+      "central_slots": 65,
+      "outer_slots": 0,
+      "by_region": {
+        "city": 65,
+        "outer": 0
+      },
+      "outer_to_city": 0,
+      "covered": 65,
+      "uncovered": 25,
+      "unused_slots": 0
+    },
+    "expand": {
+      "prediction_date": "2026-12-11",
+      "review_date": "2027-03-11",
+      "review_if": "Reopen if observed aggregate coverage falls below this prediction.",
+      "corrective_alternative": "satellite",
+      "cost_units": 30,
+      "slots": 100,
+      "central_slots": 100,
+      "outer_slots": 0,
+      "by_region": {
+        "city": 80,
+        "outer": 0
+      },
+      "outer_to_city": 0,
+      "covered": 80,
+      "uncovered": 10,
+      "unused_slots": 20
+    },
+    "satellite": {
+      "prediction_date": "2026-12-11",
+      "review_date": "2027-03-11",
+      "review_if": "Reopen if observed aggregate coverage falls below this prediction.",
+      "corrective_alternative": "expand",
+      "cost_units": 50,
+      "slots": 100,
+      "central_slots": 65,
+      "outer_slots": 35,
+      "by_region": {
+        "city": 65,
+        "outer": 10
+      },
+      "outer_to_city": 0,
+      "covered": 75,
+      "uncovered": 15,
+      "unused_slots": 25
+    }
+  },
+  "most_covered": [
+    "expand"
+  ],
+  "outcome_evidence": null
+}
