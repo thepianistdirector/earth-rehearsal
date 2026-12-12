@@ -20,8 +20,9 @@ FILES=BASE_FILES+RAW_FILES
 
 def _json(path,value):atomic_write(path,canonical(value))
 def _read(path):
-    if path.stat().st_size>MAX_FILE_BYTES:raise BundleError('network artifact exceeds file budget')
-    try:return json.loads(path.read_text(),parse_constant=lambda v: (_ for _ in ()).throw(BundleError('nonfinite JSON in bundle')))
+    with path.open('rb') as file:raw=file.read(MAX_FILE_BYTES+1)
+    if len(raw)>MAX_FILE_BYTES:raise BundleError('network artifact exceeds file budget')
+    try:return json.loads(raw.decode('utf-8'),parse_constant=lambda v: (_ for _ in ()).throw(BundleError('nonfinite JSON in bundle')))
     except (json.JSONDecodeError,RecursionError) as exc:raise BundleError('malformed or nested network JSON') from exc
 
 def _safe(root,name):

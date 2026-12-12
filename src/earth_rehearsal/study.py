@@ -114,10 +114,13 @@ def _pairs(pairs):
 
 def read_json(path, max_bytes=64_000_000):
     path = Path(path)
-    if path.stat().st_size > max_bytes:
+    # A reported size does not bound a pipe, a device or a file that is still growing.
+    with path.open("rb") as stream:
+        raw = stream.read(max_bytes + 1)
+    if len(raw) > max_bytes:
         raise InvalidStudy("JSON input exceeds size budget")
     try:
-        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_pairs,
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs,
                           parse_constant=lambda value: (_ for _ in ()).throw(InvalidStudy(f"non-finite JSON value: {value}")))
     except (json.JSONDecodeError, UnicodeError, RecursionError) as exc:
         raise InvalidStudy(f"invalid JSON: {exc}") from exc

@@ -1,9 +1,14 @@
 import copy
+import json
 import math
+import os
 import pathlib
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
+from unittest.mock import patch
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'src'))
 from earth_rehearsal.study import InvalidStudy, load, validate
 
@@ -57,3 +62,35 @@ class StudyTests(unittest.TestCase):
             path.write_text('[' * 20000 + '0' + ']' * 20000)
             with self.assertRaisesRegex(InvalidStudy, 'invalid JSON'):
                 load(path)
+
+    @unittest.skipUnless(hasattr(os, 'mkfifo'), 'named pipes are POSIX-specific')
+    def test_size_budgets_bound_the_bytes_read_not_the_reported_size(self):
+        from earth_rehearsal import network_bundle, network_study
+        network = json.loads((ROOT / 'scenarios/catchment-001.json').read_text(encoding='utf-8'))
+        # A pipe reports zero bytes. Each document is valid, then padded past its budget.
+        for name, reader, document, budget in [('box', load, self.study, 64_000), ('network', network_study.load, network, 2_000_000),
+                                               ('artifact', network_bundle._read, network, 4_000)]:
+            with self.subTest(reader=name), tempfile.TemporaryDirectory() as folder, patch.object(network_bundle, 'MAX_FILE_BYTES', 4_000):
+                pipe = pathlib.Path(folder) / 'input.json'
+                os.mkfifo(pipe)
+                def feed(payload=json.dumps(document).encode() + b' ' * budget):
+                    try:
+                        with pipe.open('wb') as stream:
+                            stream.write(payload)
+                    except BrokenPipeError:
+                        pass
+                writer = threading.Thread(target=feed, daemon=True)
+                writer.start()
+                try:
+                    with self.assertRaisesRegex(ValueError, 'budget|exceeds'):
+                        reader(pipe)
+                finally:
+                    writer.join(10)
+
+    def test_json_input_decoding_does_not_depend_on_the_locale(self):
+        # PEP 597: an implicit locale encoding becomes an error instead of a silent platform difference.
+        for command in (['catchment', 'validate', 'scenarios/catchment-001.json'], ['campaign', 'validate']):
+            with self.subTest(command=command):
+                child = subprocess.run([sys.executable, '-X', 'warn_default_encoding', '-W', 'error::EncodingWarning', 'earth.py', *command],
+                                       cwd=ROOT, capture_output=True, text=True, timeout=60)
+                self.assertEqual(child.returncode, 0, child.stderr)

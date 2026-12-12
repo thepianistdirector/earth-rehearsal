@@ -128,9 +128,9 @@ def grid_counts(study):
     return counts
 
 def load(path):
-    path=Path(path)
-    if path.stat().st_size>2_000_000:raise NetworkStudyError('network study file exceeds 2 MB')
-    try:study=json.loads(path.read_text(),parse_constant=lambda v: (_ for _ in ()).throw(NetworkStudyError('nonfinite JSON value')))
+    with Path(path).open('rb') as file:raw=file.read(2_000_001)
+    if len(raw)>2_000_000:raise NetworkStudyError('network study file exceeds 2 MB')
+    try:study=json.loads(raw.decode('utf-8'),parse_constant=lambda v: (_ for _ in ()).throw(NetworkStudyError('nonfinite JSON value')))
     except (json.JSONDecodeError,RecursionError) as exc:raise NetworkStudyError('invalid or overly nested network JSON') from exc
     return validate(study)
 
