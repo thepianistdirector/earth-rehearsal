@@ -75,3 +75,34 @@ class ToolTests(unittest.TestCase):
             api.decode(b'{"x":NaN}')
         with self.assertRaises(ValueError):
             api.decode(b' ' * 1000001)
+
+    def test_optional_domains_and_malformed_inputs(self):
+        import importlib.util
+        available = {item['name'] for item in api.describe()}
+        for module, names in [('reviewer', ['review.suggest', 'review.propose']),
+                              ('followup', ['outcomes.audit']), ('transfer', ['access.transfer'])]:
+            installed = importlib.util.find_spec('earth_rehearsal.' + module) is not None
+            for name in names:
+                self.assertEqual(name in available, installed)
+        if 'review.suggest' in available:
+            data = json.loads((ROOT / 'scenarios/reviewer-example.json').read_bytes())
+            result = api.call('review.suggest', dict(case=data, question='Was the loan paid?'))
+            self.assertEqual(result['status'], 'CONFLICT')
+            preview = api.call('review.propose', dict(case=data, suggestion=result, note='Check payment.'))
+            self.assertEqual(preview['before'], '')
+        if 'outcomes.audit' in available:
+            case = json.loads((ROOT / 'scenarios/fictional-followup.json').read_bytes())
+            self.assertEqual(api.call('outcomes.audit', dict(case=case, as_of='2026-12-15'))['status'],
+                             'REOPEN')
+        if 'access.transfer' in available:
+            path = ROOT / 'scenarios/transfer'
+            first, second = [json.loads((path / name).read_bytes()) for name in ('first.json', 'second.json')]
+            self.assertEqual(api.call('access.transfer', dict(original=first, receiving=second))['status'],
+                             'REVERSED')
+            malformed = dict(second, options=['expand', 'satellite', 'defer'])
+            data = json.dumps(dict(original=first, receiving=malformed)).encode()
+            env = {'REQUEST_METHOD': 'POST', 'PATH_INFO': '/v1/access.transfer',
+                   'CONTENT_LENGTH': str(len(data)), 'wsgi.input': io.BytesIO(data)}
+            status = []
+            api.application(env, lambda code, headers: status.append(code))
+            self.assertEqual(status, ['400 Bad Request'])

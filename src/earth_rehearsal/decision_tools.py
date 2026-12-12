@@ -80,6 +80,11 @@ def _registry():
             ('evidence.check', 'check_claim', {'as_of': 'string', 'record_id': 'string',
                                               'proposed_kind': 'string'})],
         'regional_access': [('access.compare', 'compare', {'outer_demand': 'integer', 'minutes': 'integer'})],
+        'reviewer': [
+            ('review.suggest', 'suggest', {'case': 'object', 'question': 'string'}),
+            ('review.propose', 'propose', {'case': 'object', 'suggestion': 'object', 'note': 'string'})],
+        'followup': [('outcomes.audit', 'audit', {'case': 'object', 'as_of': 'string'})],
+        'transfer': [('access.transfer', 'assess', {'original': 'object', 'receiving': 'object'})],
         'packet': [('packet.select', 'select', {'source': 'object', 'ids': 'array'}),
                    ('packet.preview', 'preview', {'case': 'object', 'proposal': 'object'})],
     }
@@ -132,7 +137,7 @@ def call(name, arguments):
     return function(**arguments)
 
 
-ERRORS = (ValueError, TypeError, KeyError, OverflowError, RecursionError, OSError)
+ERRORS = (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError, OSError)
 
 
 def application(environ, start_response):
