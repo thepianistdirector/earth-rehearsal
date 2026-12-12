@@ -21,7 +21,7 @@ def inputs():
                               'STATUS.md', 'PROGRESS.md', 'BLOCKERS.md', 'AGENTS.md', 'GOAL.md', '.gitignore')}
     for folder in ('src', 'tests', 'scenarios', 'plan', 'tanduna', 'docs/assets/tanduna', 'docs/decisions', 'docs/benchmarks', 'notebooks'):
         names.update(str(p.relative_to(ROOT)) for p in (ROOT / folder).rglob('*')
-                     if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
+                     if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc' and p.name != '.DS_Store')
     names.update(str(p.relative_to(ROOT)) for p in (ROOT / 'tools').glob('*.py'))
     names.update(('docs/LIMITATIONS.md', 'docs/EXECUTION-PACKETS.md', 'docs/STUDIES.md', 'docs/REVIEW-KIT.md', 'docs/V05-REVIEW-KIT.md', 'docs/evidence/v05-review.md', 'docs/evidence/v05-network-review.json', 'docs/evidence/v05-protocol-review.json', 'docs/evidence/v05-package-preparation.json', 'docs/evidence/public-release-verification.json', 'docs/evidence/macos-public-release-verification.json', 'docs/evidence/tanduna-review-2026-09-08.json'))
     names.update(('docs/V1-GOAL.md', 'docs/V1-CONTRACT.md', 'docs/V05-GOAL.md', 'docs/OBSERVED-STUDIES.md', 'docs/evidence/v05-macos-public-release-verification.json'))
@@ -30,7 +30,7 @@ def inputs():
     for name in ('platform-capabilities.md', 'runtime-critic.md', 'verification.md', 'release-review.md'):
         p = ROOT / 'docs/evidence' / name
         if p.is_file(): names.add(str(p.relative_to(ROOT)))
-    names.update(str(p.relative_to(ROOT)) for p in (ROOT/'docs/evidence/macos-v01-logs').glob('*') if p.is_file())
+    names.update(str(p.relative_to(ROOT)) for p in (ROOT/'docs/evidence/macos-v01-logs').glob('*') if p.is_file() and p.name != '.DS_Store')
     for name in sorted(names):
         p = ROOT / name
         if p.is_symlink(): raise ValueError(f'refuse symlink in source package: {name}')
