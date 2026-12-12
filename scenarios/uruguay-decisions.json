@@ -7,7 +7,7 @@
     "metric": "reserve_level",
     "value": 80,
     "unit": "%",
-    "note": "Reported after rainfall. This predates the perimeter work report and cannot measure its effect.",
+    "note": "Reported after rainfall. This single reserve level cannot establish a trend.",
     "url": "https://www.gub.uy/presidencia/comunicacion/noticias/ose-levanto-medidas-prohibicion-del-uso-agua-potable-para-fines-prioritarios",
     "snapshot_sha256": "108b8e318fc28bfc0834f08f666e9658891bb847d87160b7d052f990ba1a2fd4"
   },

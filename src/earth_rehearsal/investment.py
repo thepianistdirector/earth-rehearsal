@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 SOURCE = Path(__file__).resolve().parents[2] / 'scenarios' / 'uruguay-decisions.json'
-PIN = 'e30093a0d0c5019762dd618231bb9cd6369254e8af14dd6763617ea84af80ff1'
+PIN = '58889723c0fa85e5ee8a4c24e3874164bf5b2b79dd51f39537379e48aa86927b'
 CUTOFF = '2026-12-11'
 
 
@@ -48,6 +48,8 @@ def reconcile(as_of: str) -> dict:
         costs = {stage: None for stage in ('planned', 'financing', 'contracted', 'paid')}
         for r in rows:
             if r['kind'] in costs:
+                if costs[r['kind']] is not None:
+                    raise ValueError(f"multiple {r['kind']} records for {case}: reconcile their scope first")
                 costs[r['kind']] = {k: r[k] for k in ('value', 'unit', 'id', 'available')}
         capacity = [r for r in rows if r['metric'] == 'storage_capacity']
         result[case] = {
@@ -59,6 +61,9 @@ def reconcile(as_of: str) -> dict:
                                 else 'FORECAST_ONLY' if capacity else 'UNKNOWN'),
             'approval_file': None, 'realized_benefit': None, 'cost_variance': None,
             'next_check': 'Obtain approval, comparable accounts and matched outcome observations.'}
+        if {'reserve', 'perimeter'} <= {r['id'] for r in rows}:
+            result[case]['chronology'] = (
+                'The reserve report predates the perimeter work report and cannot measure its effect.')
     return result
 
 
@@ -105,7 +110,7 @@ def main(argv):
             result = check_claim(args.as_of, *args.check)
         else:
             result = hearing(args.as_of, args.inflow_m3)
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(json.dumps(result, ensure_ascii=True, indent=2))
         return 0 if result.get('accepted', True) else 1
     except (ValueError, OSError) as exc:
         print(f'REFUSED: {exc}', file=sys.stderr)

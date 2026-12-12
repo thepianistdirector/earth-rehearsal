@@ -61,3 +61,27 @@ class InvestmentTests(unittest.TestCase):
                               '--as-of', '2025-12-08', '--inflow-m3', '40'],
                              capture_output=True, text=True, check=True)
         self.assertEqual(json.loads(run.stdout), api.hearing('2025-12-08', 40))
+
+    def test_early_hearing_contains_no_later_annotation(self):
+        early = json.dumps(api.hearing('2015-08-10', 40)).lower()
+        for token in ('perimeter', 'fencing', '2016-04-01', 'caf-loan', 'bidders'):
+            self.assertNotIn(token, early)
+        self.assertIn('perimeter', api.reconcile('2016-04-01')['paso_severino']['chronology'])
+
+    def test_refuse_ambiguous_cost_stage_in_either_order(self):
+        from unittest.mock import patch
+        rows = api.reconstruct('2016-07-04')['records']
+        revised = dict(rows[-1], id='revision', value=99)
+        for records in (rows + [revised], [revised] + rows):
+            with patch.object(api, 'reconstruct', return_value={'records': records}):
+                with self.assertRaisesRegex(ValueError, 'multiple planned'):
+                    api.reconcile('2016-07-04')
+
+    def test_redirected_json_and_help(self):
+        import os
+        run = subprocess.run([sys.executable, ROOT / 'earth.py', 'decision'],
+                             env=dict(os.environ, PYTHONIOENCODING='cp1252'),
+                             capture_output=True, check=True)
+        self.assertEqual(json.loads(run.stdout.decode('utf-8')), api.hearing(api.CUTOFF, 40))
+        help_text = subprocess.check_output([sys.executable, '-I', ROOT / 'earth.py', '--help'])
+        self.assertIn(b'decision', help_text)
