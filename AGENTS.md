@@ -45,6 +45,7 @@ python3 tools/verify_observed_notebook.py
 ## PR & Review Workflow
 
 - One bounded task per branch, worktree, and PR; write a failing acceptance test first and keep it in the branch.
+- For current OpenAI work use exactly `gpt-6.3-astra` at high effort or higher. Preserve the executed model on historical records. The family map checks identity, not effort. Verify effort separately.
 - Agent-authored PRs include `Built-by: <executed-model-id>` in the PR body and require cross-family `<!-- review-bound v1 -->` approval comments verified against `.github/review-models.json` plus green GitHub Actions CI before merge.
 - External contributor PRs (including Tanduna quests and simulator adapters) must pass CI, include real tests/falsifiers, and preserve all invariants above.
 - Every quest in `tanduna/quests.json` names the targets it ladders to (`ladders_to`); `tests/test_quests.py` fails if a quest points at an undeclared target or a target has no quest.
