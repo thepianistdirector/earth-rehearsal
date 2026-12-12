@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Investment hearing · Earth Rehearsal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ed;color:#142f32;font:16px/1.5 system-ui}
+main,header{width:min(1100px,92%);margin:auto}
+header,.line,.controls,.pair{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #95a59f;padding:18px 0;font-weight:650}
+a{color:#145953;text-underline-offset:4px}nav{display:flex;gap:16px;flex-wrap:wrap}
+header span:first-child{letter-spacing:.11em;text-transform:uppercase;font-size:14px}
+small,.tag{font:600 12px/1.6 system-ui;text-transform:uppercase;letter-spacing:.1em}
+h1,h2,h3{margin:.15em 0;font:normal clamp(2rem,4.7vw,3.6rem)/1.05 Georgia,serif}
+h2{font-size:2rem}h3{font-size:1.5rem}p{margin:.55em 0;max-width:68ch}
+section{padding:26px 0;border-top:1px solid #95a59f}
+.intro{padding:32px 0 24px}
+select,button,textarea{font:inherit;color:inherit;background:white;border:1px solid #718e85;border-radius:5px;padding:8px 10px;max-width:100%}
+select,button,summary{cursor:pointer}label{display:block;font-weight:600}label select{display:block;margin-top:5px}
+button{background:#145953;color:white;border-color:#145953}button[disabled]{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #b64b1d;outline-offset:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px;margin:18px 0}
+.card{background:white;border-top:4px solid #196b60;padding:18px;min-width:0}
+.card:nth-child(even){border-color:#bb5428}
+.row{border-top:1px solid #dde2dc;padding:12px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+details{margin-top:6px;font-size:.92rem}summary{color:#145953}
+.tag{color:#176357}.muted{color:#4a625c}.notice{background:#f6e5c5;padding:13px}
+#trials{background:#153d3c;color:white;padding:24px;margin:18px 0}
+#trials select{color:#142f32}
+.bar{display:grid;grid-template-columns:95px 1fr 80px;align-items:center;gap:8px;margin:16px 0}
+.bar b{text-align:right}.track{background:#355855;height:14px}.fill{background:#f5bf63;height:100%}
+textarea{display:block;width:100%;margin:10px 0}footer{font-size:.9rem;padding:20px 0 48px}
+@media(max-width:660px){.grid{grid-template-columns:1fr}.card,#trials{padding:12px}header{gap:4px}.bar{grid-template-columns:76px 1fr 64px}.row b{font-size:.95rem}}
+@media print{.card,details{break-inside:avoid}#trials{background:white;color:black}button{display:none}}
+</style>
+<header><span>Earth Rehearsal</span><small>Investment hearing / Offline</small></header>
+<main>
+<div class="intro">
+<div class="pair"><h1>What did we know then?</h1><label>Evidence through<select id="cutoff"></select></label></div>
+<p>Move the cutoff to see which claims were available. Open a source to check its date, unit and limitations.</p>
+<nav aria-label="Hearing"><a href="#review">Check a label</a><a href="#trials">Change the inflow</a></nav>
+</div>
+<section aria-labelledby="evidence"><div class="line"><h2 id="evidence">Source record</h2><span id="count" aria-live="polite"></span></div>
+<div class="grid" id="cards"></div>
+<p class="notice">A loan approval does not establish payment. A completed measure does not prove a benefit. Blank or missing evidence remains unknown.</p>
+</section>
+<section id="review"><small>Review a suggestion</small><h2>Does the label fit?</h2>
+<p>Select a row and test an interpretation against the supplied evidence. The check runs locally.</p>
+<div class="controls"><label style="max-width:100%">Record<select id="record"></select></label><label>Suggested label<select id="kind"></select></label><button id="check">Check label</button></div>
+<p id="verdict" role="status"></p>
+<label for="note">Your correction</label>
+<textarea id="note" rows="2" maxlength="500" placeholder="Keep the original statement and explain what evidence is missing."></textarea>
+<div class="controls"><button id="save">Keep note</button><button id="undo">Undo note</button><button id="download">Save review JSON</button></div>
+<p class="muted" id="saved" role="status">Notes stay in this page until you close it. Save a copy to keep them.</p>
+</section>
+<section id="trials">
+<div class="pair"><div><small>Separate synthetic exercise</small><h2>How much demand goes unmet?</h2></div><label>One-day inflow<select id="flow"></select></label></div>
+<p>Change one assumption. Each bar shows unmet demand in m³. Shorter means less unmet demand.</p>
+<div id="bars"></div><p id="winner" aria-live="polite"></p>
+<details><summary style="color:inherit">Check the water balance and review dates</summary><div id="balance"></div></details>
+</section>
+<footer>Research only. No infrastructure, emergency or clinical advice. The fictional water exercise uses its own assumptions. Hashes cannot establish authorship.</footer>
+</main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('data').textContent);
+const labels = {casupa:'Casupá', paso_severino:'Paso Severino'};
+const title = key => Object.hasOwn(labels,key) ? labels[key] : key.replaceAll('_',' ');
+function add(parent,type,text,cls=''){
+  const el=document.createElement(type);
+  el.textContent=text;
+  el.className=cls;
+  parent.append(el);
+  return el;
+}
+const current = () => data.days[$('cutoff').value];
+const row = () => current().records.find(r=>r.id===$('record').value);
+const notes = new Map();
+const key = () => JSON.stringify([current().as_of,current().records_sha256,$('record').value]);
+function review(){
+  $('verdict').textContent='';
+  const list=notes.get(key())||[];
+  $('note').value=list.at(-1)||'';
+  $('undo').disabled=!list.length;
+  for(const id of ['save','download','check','note']) $(id).disabled=!row();
+  $('saved').textContent='Notes are local to this row and date. Save a copy before closing.';
+  $('kind').replaceChildren();
+  for(const k of new Set(['paid','observed','forecast','financing','planned',row()?.kind].filter(Boolean))){
+    $('kind').add(new Option(title(k),k));
+  }
+}
+function draw(){
+  const records=current().records;
+  $('count').textContent=records.length+' source entries';
+  $('cards').replaceChildren();
+  $('record').replaceChildren();
+  if(!records.length) add($('cards'),'p','No records at this cutoff.');
+  for(const name of [...new Set(records.map(r=>r.case))].sort()){
+    const card=add($('cards'),'article','','card');
+    add(card,'h3',title(name));
+    const entries=records.filter(r=>r.case===name);
+    if(entries.some(r=>r.kind==='financing') && !entries.some(r=>r.kind==='paid')){
+      add(card,'p','Loan on record. No payment documented here.','muted');
+    }
+    if(new Set(entries.filter(r=>r.metric==='storage_capacity').map(r=>r.value)).size>1){
+      add(card,'p','Storage estimates differ. Check the design and reference level.','notice');
+    }
+    for(const r of entries){
+      const item=add(card,'div','','row');
+      add(item,'span',r.available+' · '+title(r.kind),'tag');
+      const line=add(item,'div','','line');
+      add(line,'span',title(r.metric));
+      add(line,'b',r.unit==='year' ? String(r.value) : r.value.toLocaleString('en-US',{maximumSignificantDigits:15})+' '+r.unit);
+      const details=add(item,'details','');
+      add(details,'summary','Source and limits');
+      add(details,'p',r.note);
+      add(details,'p',r.url);
+      add(details,'code','SHA-256 '+r.snapshot_sha256);
+      $('record').add(new Option(title(name)+' · '+title(r.metric),r.id));
+    }
+  }
+  if(records.some(r=>r.id==='caf-loan')) $('record').value='caf-loan';
+  review();
+}
+function experiment(){
+  const trial=data.trials[$('flow').value];
+  $('bars').replaceChildren();
+  $('balance').replaceChildren();
+  for(const r of trial.options){
+    const bar=add($('bars'),'div','','bar');
+    add(bar,'span',title(r.id));
+    const fill=add(add(bar,'div','','track'),'div','','fill');
+    fill.style.width=(100*r.unmet_m3/Math.max(1,trial.demand_m3))+'%';
+    add(bar,'b',r.unmet_m3+' m³');
+    if(r.capacity_m3!==undefined) add($('balance'),'p',title(r.id)+' · capacity '+r.capacity_m3+' m³ · loss limit '+r.loss_limit_m3+' m³.');
+    add($('balance'),'p',title(r.id)+' · opening + inflow = spill + loss + supply + closing (m³). '+
+      [trial.opening_m3,trial.inflow_m3].join(' + ')+' = '+[r.spill_m3,r.loss_m3,r.supplied_m3,r.closing_m3].join(' + ')+
+      '. Predicted '+r.prediction_date+'. Review '+r.review_date+'. '+(r.review_if||'')+' Reconsider '+title(r.corrective_alternative)+'.');
+  }
+  $('winner').textContent='Least unmet demand · '+trial.least_unmet.map(title).join(' and ')+' · demand '+trial.demand_m3+' m³';
+}
+for(const day of Object.keys(data.days)) $('cutoff').add(new Option(day,day));
+$('cutoff').selectedIndex=$('cutoff').length-1;
+for(const flow of Object.keys(data.trials)) $('flow').add(new Option(flow+' m³',flow));
+$('cutoff').onchange=draw;
+$('flow').onchange=experiment;
+$('record').onchange=review;
+$('kind').onchange=()=>{$('verdict').textContent=''};
+$('check').onclick=()=>{
+  const supported=row().kind;
+  $('verdict').textContent=($('kind').value===supported?'Matches the supplied label. ':'Conflict. The supplied label is '+title(supported)+'. ')+row().note;
+};
+$('save').onclick=()=>{
+  const note=$('note').value.trim();
+  if(!note){ $('saved').textContent='Enter a correction first.'; return; }
+  const list=notes.get(key())||[];
+  list.push(note);
+  notes.set(key(),list);
+  review();
+  $('saved').textContent='Note kept in memory. Source unchanged.';
+};
+$('undo').onclick=()=>{notes.get(key()).pop();review()};
+$('download').onclick=()=>{
+  const receipt={schema:'hearing-note/1',as_of:current().as_of,source_id:row().id,
+    records_sha256:current().records_sha256,snapshot_sha256:row().snapshot_sha256,kind:row().kind,review_note:$('note').value};
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}));
+  link.download='review-note.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+draw();
+experiment();
+</script>
+</html>
