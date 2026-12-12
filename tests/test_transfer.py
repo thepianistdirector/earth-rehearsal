@@ -103,3 +103,21 @@ class TransferTests(unittest.TestCase):
             self.assertEqual(run.returncode, 2)
             self.assertEqual(run.stdout, b'')
             self.assertIn(b'ranking', run.stderr)
+
+    def test_coverage_is_defined_for_exactly_two_regions(self):
+        import tempfile
+        row = self.local['options']['satellite']
+        clean = row['by_region']
+        for invalid in (dict(clean, third=1), dict(clean, third=0), {'city': 65}, ['city', 'outer']):
+            row['by_region'] = invalid
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, 'regions'):
+                assess(self.original, self.local)
+        row['by_region'] = dict(clean, third=1)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'receiving.json'
+            path.write_text(json.dumps(self.local), encoding='utf-8')
+            run = subprocess.run([sys.executable, '-I', ROOT / 'tools/transfer.py',
+                                  DATA / 'first.json', path], capture_output=True)
+            self.assertEqual(run.returncode, 2)
+            self.assertEqual(run.stdout, b'')
+            self.assertIn(b'regions', run.stderr)

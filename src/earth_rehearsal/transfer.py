@@ -35,7 +35,9 @@ def _check(report):
                             alternative=alternative)
         central, local = _quantity(row['central_slots']), _quantity(row['outer_slots'])
         fixed[name] = (central, local, _quantity(row['cost_units']), checks[name])
-        served = row['by_region']
+        served = row.get('by_region')
+        if not isinstance(served, dict) or set(served) != {'city', 'outer'}:
+            raise ValueError('coverage must specify exactly the city and outer regions')
         a, b = _quantity(served['city']), _quantity(served['outer'])
         overflow = _quantity(row['outer_to_city'])
         spare = central - a
