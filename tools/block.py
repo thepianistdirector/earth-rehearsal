@@ -204,7 +204,15 @@ def main():
             if args.command == 'inspect':
                 print('VERIFIED · block report and underlying campaign')
                 return 0
+            # Use the checked path for creation too. Otherwise mkdir(parents=True)
+            # can create a directory inside the evidence before traversing '..'.
+            if args.out.is_symlink():
+                raise ValueError('choose a fresh output directory')
+            args.out = args.out.resolve()
             bundle.require_distinct_output(args.source, args.out)
+            for parent in args.out.parents:
+                if parent.exists() and parent.samefile(args.source):
+                    raise ValueError('output must be outside the source directory')
             study_archive.require_matching_source(study_archive.verify(args.source, KIND))
         target = study_archive.fresh(args.out)
         root = target / 'evidence'

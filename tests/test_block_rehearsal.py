@@ -54,7 +54,11 @@ class BlockStudyTests(unittest.TestCase):
         self.assertIn(b'No reversal', html)
         self.assertIn(b'0.25 to 0.5', html)
         replay = self.path.with_name('again')
-        self.cli('reproduce', self.path, '--out', replay)
+        before = set(self.path.rglob('*'))
+        # Creating the unresolved parents would add an empty folder to the source.
+        alias = self.path / 'transient' / '..' / '..' / replay.name
+        self.cli('reproduce', self.path, '--out', alias)
+        self.assertEqual(set(self.path.rglob('*')), before)
         self.assertEqual(html, (replay / 'index.html').read_bytes())
         self.cli('reproduce', self.path, '--out', self.path / 'nested', code=2)
         self.assertFalse((self.path / 'nested').exists())
@@ -88,3 +92,12 @@ class BlockStudyTests(unittest.TestCase):
             stamp['archive_sha256'] = hashlib.sha256(manifest.read_bytes()).hexdigest()
             marker.write_text(json.dumps(stamp))
         self.assertIn('reason', self.cli('inspect', self.path, code=2))
+
+    def test_replay_refuses_a_dangling_destination(self):
+        self.cli('run', '--factors', '0.5,1.1', '--out', self.path)
+        dangling = self.path.with_name('link')
+        target = self.path.with_name('missing')
+        dangling.symlink_to(target, target_is_directory=True)
+        self.cli('reproduce', self.path, '--out', dangling, code=2)
+        self.assertTrue(dangling.is_symlink())
+        self.assertFalse(target.exists())
