@@ -67,3 +67,45 @@ class ReplayTests(unittest.TestCase):
         self.cli('campaign', 'run', '--protocol', copy, '--out', self.a)
         self.cli('campaign', 'reproduce', self.a, '--out', self.b)
         self.assertIn('Science identical', self.cli('diff', self.a, self.b))
+
+    def test_failed_attempt_ids_are_runtime_only(self):
+        import json
+        sys.path.insert(0, str(CLI.parent / 'src'))
+        from earth_rehearsal import campaign
+
+        protocol = json.loads((CLI.parent / 'scenarios/campaign-001.json').read_bytes())
+        protocol['cases'] = protocol['cases'][:1]
+
+        def fail(phase):
+            if phase == 'before_calculation':
+                raise ValueError('controlled failure')
+
+        for path in (self.a, self.b):
+            self.assertEqual(campaign.run(protocol, path, checkpoint=fail)['counts']['FAILED'], 1)
+        result = self.cli('diff', self.a, self.b)
+        self.assertIn('Science identical', result)
+        self.assertIn('attempt.json / id', result)
+
+        def changed(phase):
+            if phase == 'before_calculation':
+                raise ValueError('different cause')
+
+        third = self.b.with_name('other')
+        campaign.run(protocol, third, checkpoint=changed)
+        self.assertIn('Science differs', self.cli('diff', self.a, third, code=1))
+
+    def test_simulated_host_change_preserves_science(self):
+        from unittest.mock import patch
+        import json
+        sys.path.insert(0, str(CLI.parent / 'src'))
+        from earth_rehearsal import network_bundle
+        study = json.loads((CLI.parent / 'scenarios/campaign-001.json').read_bytes())['base_study']
+        network_bundle.run(study, self.a)
+        with patch('platform.machine', return_value='different-machine'), \
+                patch('platform.python_version', return_value='3.12.99'), \
+                patch.object(sys, 'platform', 'different-os'):
+            network_bundle.run(study, self.b)
+        result = self.cli('diff', self.a, self.b)
+        self.assertIn('Science identical', result)
+        for key in ('machine', 'python_version', 'platform'):
+            self.assertIn('changed — result.json / ' + key, result)

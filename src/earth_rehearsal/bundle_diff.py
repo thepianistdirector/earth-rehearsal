@@ -16,7 +16,7 @@ def fingerprint(value):
 
 
 def separate(record, names, provenance, path):
-    """Keep source, parent and all unknown fields in the scientific comparison."""
+    """Only the named runtime fields move to provenance, including observed replay parent IDs."""
     for name in names:
         if name in record:
             provenance[f'{path} / {name}'] = fingerprint(record.pop(name))
@@ -102,6 +102,18 @@ def verified(root):
             if attempt['status'] == 'SUCCEEDED':
                 child = attempt['bundle']
                 synthetic(root / child, science, provenance, child + '/')
+            elif attempt['status'] == 'FAILED':
+                # The campaign verifies the child path and hashes. Some failures
+                # precede attempt creation. Keep every field except the run UUID.
+                name = attempt['bundle'] + '/attempt.json'
+                if name in science:
+                    record = _read(root / name)
+                    if (not isinstance(record, dict) or record.get('format') != 'earth-rehearsal-network-attempt-v1'
+                            or record.get('study_id') != attempt['study_id']
+                            or not re.fullmatch('[0-9a-f]{32}', record.get('id', ''))):
+                        raise BundleError('invalid failed attempt identity')
+                    separate(record, ['id'], provenance, name)
+                    science[name] = fingerprint(record)
             elif attempt['status'] == 'NOT_RUN_BUDGET':
                 separate(attempt, ['elapsed_seconds'], provenance, 'attempts.json / ' + attempt['id'])
         science['attempts.json'] = fingerprint(attempts)
