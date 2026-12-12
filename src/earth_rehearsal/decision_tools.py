@@ -167,12 +167,15 @@ def serve(reader, writer):
     initialized = False
     while raw := reader.readline(LIMIT + 1):
         identifier = None
+        code = -32700
         try:
             if len(raw) > LIMIT:
                 raise ValueError('frame too large')
             req = decode(raw)
+            code = -32600
             if not isinstance(req, dict) or req.get('jsonrpc') != '2.0' or not isinstance(req.get('method'), str):
                 raise ValueError('invalid request')
+            code = -32602
             method = req['method']
             args = req.get('params', {})
             if 'id' not in req:
@@ -192,21 +195,27 @@ def serve(reader, writer):
             elif method == 'ping':
                 result = {}
             elif ready and method == 'tools/list':
-                result = {'tools': describe()}
+                result = {'tools': [dict(tool, name=tool['name'].replace('.', '_'))
+                                    for tool in describe()]}
             elif ready and method == 'tools/call':
-                if args.get('name') not in _registry():
+                # Advertise portable names while accepting existing dotted clients.
+                operations = _registry()
+                aliases = {name.replace('.', '_'): name for name in operations}
+                name = aliases.get(args.get('name'), args.get('name'))
+                if name not in operations:
                     raise ValueError('unknown operation')
                 try:
-                    value = call(args['name'], args.get('arguments', {}))
+                    value = call(name, args.get('arguments', {}))
                     payload, failed = json.dumps(value, allow_nan=False), False
                 except ERRORS:
                     payload, failed = 'Request refused. Check fields and domain limits.', True
                 result = {'content': [{'type': 'text', 'text': payload}], 'isError': failed}
             else:
+                code = -32601
                 raise ValueError('unsupported or uninitialized operation')
             reply = {'result': result}
         except ERRORS:
-            reply = {'error': {'code': -32602, 'message': 'Invalid or unavailable request'}}
+            reply = {'error': {'code': code, 'message': 'Invalid or unavailable request'}}
         writer.write(json.dumps(dict(reply, id=identifier, jsonrpc='2.0')) + '\n')
         writer.flush()
         if len(raw) > LIMIT:

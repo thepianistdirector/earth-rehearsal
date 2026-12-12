@@ -106,3 +106,23 @@ class ToolTests(unittest.TestCase):
             status = []
             api.application(env, lambda code, headers: status.append(code))
             self.assertEqual(status, ['400 Bad Request'])
+
+    def test_discovered_mcp_names_are_portable_and_callable(self):
+        init = {'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-06-18'}}
+        ready = {'method': 'notifications/initialized'}
+        frames = [init, ready, {'id': 2, 'method': 'tools/list'},
+                  {'id': 3, 'method': 'tools/call', 'params': {'name': 'evidence_ask', 'arguments': self.args}},
+                  {'id': 4, 'method': 'no/such/method'}]
+        data = ''.join(json.dumps(dict(frame, jsonrpc='2.0')) + '\n' for frame in frames)
+        stream = io.StringIO()
+        api.serve(io.BytesIO((data + '{\n').encode()), stream)
+        replies = [json.loads(line) for line in stream.getvalue().splitlines()]
+        names = [tool['name'] for tool in replies[1]['result']['tools']]
+        self.assertEqual(len(set(names)), len(api.describe()))
+        for name in names:
+            self.assertRegex(name, r'^[A-Za-z0-9_-]+$')
+        self.assertIn('evidence_ask', names)
+        self.assertEqual(json.loads(replies[2]['result']['content'][0]['text']),
+                         api.call('evidence.ask', self.args))
+        self.assertEqual(replies[3]['error']['code'], -32601)
+        self.assertEqual(replies[4]['error']['code'], -32700)
