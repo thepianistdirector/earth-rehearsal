@@ -50,7 +50,8 @@ function evidence(role, changes = {}) {
 }
 
 test('exact current model in either role with an independent family', async () => {
-    assert.equal(JSON.parse(policy).models[astra], 'openai');
+    const models = JSON.parse(policy).models;
+    assert.deepEqual(Object.keys(models).filter(id => models[id] === 'openai'), [astra]);
     assert.equal(await check(astra, opus, evidence('author')), 'success');
     assert.equal(await check('gemini-4-neon', astra, evidence('reviewer')), 'success');
     assert.equal(await check(astra, astra), 'failure');
