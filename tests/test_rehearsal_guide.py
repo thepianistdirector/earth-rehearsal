@@ -78,3 +78,15 @@ class GuideTests(unittest.TestCase):
                 self.assertIn(trial[field], road)
         self.assertIn('ER-211', road)
         self.assertIn('second operator', road.lower())
+
+    def test_trials_have_dated_predictions_and_recovery(self):
+        from datetime import date, timedelta
+        plan = json.loads((ROOT / 'tanduna/active.json').read_text(encoding='utf-8'))
+        road = (ROOT / 'ROADMAP.md').read_text(encoding='utf-8')
+        for demo in plan['demos'][:6]:
+            trial = demo['investment']
+            start = date.fromisoformat(trial['proposedOn'])
+            self.assertEqual(start + timedelta(days=14), date.fromisoformat(trial['reviewOn']))
+            for field in ('proposedOn', 'reviewOn', 'prediction', 'alternative'):
+                self.assertTrue(trial[field])
+                self.assertIn(trial[field], road)

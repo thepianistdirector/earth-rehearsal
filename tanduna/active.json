@@ -139,7 +139,11 @@
         "related": [
           "ER-612",
           "ER-510"
-        ]
+        ],
+        "proposedOn": "2026-12-14",
+        "reviewOn": "2026-12-28",
+        "prediction": "The same two source IDs will recover the original estimate and subsequent financing without a date leak.",
+        "alternative": "If dates disagree, hold the undated row aside and compare the dated notices only."
       }
     },
     {
@@ -347,7 +351,11 @@
         "related": [
           "ER-211",
           "ER-406"
-        ]
+        ],
+        "proposedOn": "2026-12-28",
+        "reviewOn": "2027-01-11",
+        "prediction": "A reader will catch one proposed relabeling and restore the original record after a correction.",
+        "alternative": "If a source can be rewritten, restrict the workflow to separate dated notes and replay the rejection."
       }
     },
     {
@@ -580,7 +588,11 @@
           "ER-202",
           "ER-303",
           "ER-613"
-        ]
+        ],
+        "proposedOn": "2027-01-11",
+        "reviewOn": "2027-01-25",
+        "prediction": "Repair will leave less demand unmet at 40 m³ inflow and expansion at 120 m³ for the same synthetic day.",
+        "alternative": "If balance or support fails, withhold the ranking and rerun a single hand-calculated day."
       }
     },
     {
@@ -779,7 +791,11 @@
         "related": [
           "ER-313",
           "ER-406"
-        ]
+        ],
+        "proposedOn": "2027-01-25",
+        "reviewOn": "2027-02-08",
+        "prediction": "A second reader will reproduce both cutoffs and identify the missing comparable payment and water-quality series.",
+        "alternative": "If the replay differs, preserve both reports and isolate the first divergent record before comparing effects."
       }
     },
     {
@@ -1081,7 +1097,11 @@
         "related": [
           "ER-612",
           "ER-406"
-        ]
+        ],
+        "proposedOn": "2027-02-08",
+        "reviewOn": "2027-02-22",
+        "prediction": "A reviewer will distinguish a hypothetical repair budget from actual expenditure and reject an outdated change.",
+        "alternative": "If price bases differ, remove the variance, keep itemized quantities and request a common basis."
       }
     },
     {
@@ -1250,7 +1270,11 @@
         "related": [
           "ER-313",
           "ER-611"
-        ]
+        ],
+        "proposedOn": "2027-02-22",
+        "reviewOn": "2027-03-08",
+        "prediction": "A new operator will detect the incompatible region and recover only after supplying local, compatible inputs.",
+        "alternative": "If transfer fails, keep the receiving case unranked and list the missing observations and support."
       }
     },
     {

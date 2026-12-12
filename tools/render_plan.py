@@ -63,7 +63,7 @@ def demo_block(root):
              'Check each linked revision and claim before starting.\n\n',
              'The first six demos follow the quarter cadence. Related waves from separate publications share a demo here. '
              'Adapter references and public cases in the last wave are stretch work grouped with their later milestones. '
-             'This proposed order preserves the published dates, IDs and limits. '
+             'The proposed trial dates are planning assumptions. Published quest dates, IDs and limits stand. '
              'See [active briefs](tanduna/active.json) for exact checks, paths, commands, line budgets and previous dependencies. '
              'The [research ledger](plan/tasks.json) tracks separate evidence gates.\n\n']
     for demo in plan['demos']:
@@ -72,6 +72,8 @@ def demo_block(root):
             related = ', '.join(trial['related'])
             lines.extend([
                 f"**Proposed investment trial · {trial['title']}** (related work — {related})\n\n",
+                f"- Prediction for {trial['proposedOn']} — {trial['prediction']}\n",
+                f"- Review on {trial['reviewOn']} — {trial['alternative']}\n",
                 f"- First step — {trial['first']}\n- Output — {trial['deliverable']}\n",
                 f"- Agent task — {trial['agent']}\n- Acceptance — {trial['test']}\n",
                 f"- Boundary — {trial['exclude']}\n",

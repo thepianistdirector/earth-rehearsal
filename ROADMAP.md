@@ -114,7 +114,7 @@ These are deliberately aggressive planning targets, not promises. Each one is me
 
 Public snapshot on 2026-12-11 at `86d370e8`. Tanduna listed 40 current quests, zero completions and 51 replacements. All 40 were unclaimed. The site showed 21 open, including four with obsolete dependencies. Check each linked revision and claim before starting.
 
-The first six demos follow the quarter cadence. Related waves from separate publications share a demo here. Adapter references and public cases in the last wave are stretch work grouped with their later milestones. This proposed order preserves the published dates, IDs and limits. See [active briefs](tanduna/active.json) for exact checks, paths, commands, line budgets and previous dependencies. The [research ledger](plan/tasks.json) tracks separate evidence gates.
+The first six demos follow the quarter cadence. Related waves from separate publications share a demo here. Adapter references and public cases in the last wave are stretch work grouped with their later milestones. The proposed trial dates are planning assumptions. Published quest dates, IDs and limits stand. See [active briefs](tanduna/active.json) for exact checks, paths, commands, line budgets and previous dependencies. The [research ledger](plan/tasks.json) tracks separate evidence gates.
 
 ### 1 · Start with a shared input
 
@@ -122,6 +122,8 @@ Two readers can diagnose a broken download, align a pulse and trace a device fil
 
 **Proposed investment trial · Index a decision** (related work — ER-612, ER-510)
 
+- Prediction for 2026-12-14 — The same two source IDs will recover the original estimate and subsequent financing without a date leak.
+- Review on 2026-12-28 — If dates disagree, hold the undated row aside and compare the dated notices only.
 - First step — Find two dated Casupá notices and record publication dates and digests.
 - Output — A source table with both versions and an as-of query.
 - Agent task — Suggest an evidence class for each amount.
@@ -144,6 +146,8 @@ Compare three arms on one storm, then catch a destination swap even when total m
 
 **Proposed investment trial · Separate evidence from prediction** (related work — ER-211, ER-406)
 
+- Prediction for 2026-12-28 — A reader will catch one proposed relabeling and restore the original record after a correction.
+- Review on 2027-01-11 — If a source can be rewritten, restrict the workflow to separate dated notes and replay the rejection.
 - First step — Pin the unit and date of a reported reserve level.
 - Output — A forecast, its review date and a corrective alternative.
 - Agent task — Preview a wrong forecast-to-observation change and preserve the human text.
@@ -168,6 +172,8 @@ Interrupt a run, reopen its evidence and distinguish a changed result from a dif
 
 **Proposed investment trial · Test maintenance and deferral** (related work — ER-202, ER-303, ER-613)
 
+- Prediction for 2027-01-11 — Repair will leave less demand unmet at 40 m³ inflow and expansion at 120 m³ for the same synthetic day.
+- Review on 2027-01-25 — If balance or support fails, withhold the ranking and rerun a single hand-calculated day.
 - First step — Hold demand fixed and change one synthetic inflow.
 - Output — A water balance and a ranking with ties and missing evidence.
 - Agent task — Find the assumption that reverses the order.
@@ -194,6 +200,8 @@ A first-time user can make a study, recover from a bad input and read the report
 
 **Proposed investment trial · Replay the comparator** (related work — ER-313, ER-406)
 
+- Prediction for 2027-01-25 — A second reader will reproduce both cutoffs and identify the missing comparable payment and water-quality series.
+- Review on 2027-02-08 — If the replay differs, preserve both reports and isolate the first divergent record before comparing effects.
 - First step — Locate the report of completed work at Paso Severino.
 - Output — Two dated views and a list of unavailable approval and expenditure records.
 - Agent task — Flag absent evidence instead of backdating it.
@@ -218,6 +226,8 @@ Compare stations separately, interrupt a batch and account for every skipped cas
 
 **Proposed investment trial · Price a correction** (related work — ER-612, ER-406)
 
+- Prediction for 2027-02-08 — A reviewer will distinguish a hypothetical repair budget from actual expenditure and reject an outdated change.
+- Review on 2027-02-22 — If price bases differ, remove the variance, keep itemized quantities and request a common basis.
 - First step — Identify one disputed row and preserve its original source.
 - Output — An itemized hypothetical remedy and a linked correction.
 - Agent task — Return a proposed change against the exported digest.
@@ -248,6 +258,8 @@ A reviewer can reproduce a reversal, file a correction and identify an unmet rel
 
 **Proposed investment trial · Transfer the lesson** (related work — ER-313, ER-611)
 
+- Prediction for 2027-02-22 — A new operator will detect the incompatible region and recover only after supplying local, compatible inputs.
+- Review on 2027-03-08 — If transfer fails, keep the receiving case unranked and list the missing observations and support.
 - First step — Select one alternative and a fictional second region.
 - Output — A portable source table, Markdown brief and editable JSON inputs.
 - Agent task — Reopen the selection in a different client and identify missing local inputs.
