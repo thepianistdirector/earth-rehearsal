@@ -138,3 +138,19 @@ class HearingTests(unittest.TestCase):
 
     def test_reader_has_no_hardcoded_future_record(self):
         self.assertNotIn('caf-loan', hearing.render([snapshot('2016-01-01', 10)]))
+
+    def test_same_metric_has_distinct_dated_record_choices(self):
+        item = snapshot('2016-01-02', 10)
+        table = item['evidence']
+        rows = table['records']
+        rows.append(dict(rows[0], id='revision', available='2016-01-02', value=310))
+        table['records_sha256'] = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+        page = hearing.render([item])
+        # Both rows have the same case and metric. The visible option text must
+        # include the identity, not just use it as the hidden select value.
+        option = next(line for line in page.splitlines() if "$('record').add(new Option(" in line)
+        label, key = option.split('new Option(')[1].rsplit(',', 1)
+        for field in ('r.id', 'r.available', 'r.value', 'r.unit'):
+            self.assertIn(field, label)
+        self.assertIn('r.id', key)
+        self.assertIn('source_id:row().id', page)
