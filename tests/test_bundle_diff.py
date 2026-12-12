@@ -134,3 +134,14 @@ class ReplayTests(unittest.TestCase):
                     self.assertIn('REFUSED', refusal)
                     self.assertIn('incomplete', refusal)
                     self.assertNotIn('Science', refusal)
+
+    def test_identical_explicit_study_and_override_differ_only_in_parentage(self):
+        for command in ([], ['catchment']):
+            with self.subTest(command=command):
+                a, b = self.a / str(len(command)), self.b / str(len(command))
+                self.cli(*command, 'run', '--source-factor', '0.9', '--out', a)
+                self.cli(*command, 'run', '--study', a / 'study.json', '--out', b)
+                result = self.cli('diff', a, b)
+                self.assertIn('Science identical', result)
+                self.assertIn('changed — result.json / parent_study_id', result)
+                self.assertNotIn('changed — report.html', result)

@@ -16,7 +16,7 @@ def fingerprint(value):
 
 
 def separate(record, names, provenance, path):
-    """Only the named runtime fields move to provenance, including observed replay parent IDs."""
+    """Separate runtime and lineage fields after verifying the original artifacts."""
     for name in names:
         if name in record:
             provenance[f'{path} / {name}'] = fingerprint(record.pop(name))
@@ -55,7 +55,12 @@ def synthetic(root, science, provenance, prefix='', *, box=False):
         separate(attempt, ['id'], provenance, prefix + 'attempt.json')
         science[prefix + 'attempt.json'] = fingerprint(attempt)
     runtime = result['provenance']
-    separate(runtime, ('created_utc', 'elapsed_seconds', 'attempt_id', 'machine',
+    # An override and an explicit copy of its study have different parents.
+    # Keep comparing the study, solver, source digest and computed evidence.
+    parent = runtime['parent_study_id']
+    if parent is not None and (not isinstance(parent, str) or not re.fullmatch('[0-9a-f]{64}', parent)):
+        raise BundleError('invalid parent study identity')
+    separate(runtime, ('parent_study_id', 'created_utc', 'elapsed_seconds', 'attempt_id', 'machine',
                        'implementation', 'python_version', 'platform'), provenance, prefix + 'result.json')
     science[prefix + 'result.json'] = fingerprint(result)
     runtime.update(python_version='runtime', platform='runtime', machine='runtime')
