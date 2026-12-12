@@ -74,7 +74,13 @@ jobs:
               return;
             }
 
-            const authorFamily = allowlist[authorModel];
+            function familyOf(model) {
+              if (typeof model !== 'string' || !Object.hasOwn(allowlist, model)) return null;
+              const family = allowlist[model];
+              return ['openai', 'anthropic', 'google'].includes(family) ? family : null;
+            }
+
+            const authorFamily = familyOf(authorModel);
             if (!authorFamily) {
               await postStatus('failure', `Built-by model "${authorModel}" is not in base .github/review-models.json`);
               return;
@@ -128,14 +134,27 @@ jobs:
               await postStatus('failure', `Verdict author_model (${record.author_model}) disagrees with Built-by (${authorModel})`);
               return;
             }
-            const reviewerFamily = allowlist[record.reviewer_model];
+            const reviewerFamily = familyOf(record.reviewer_model);
             if (!reviewerFamily) {
-              await postStatus('failure', `reviewer_model "${record.reviewer_model}" is not in base .github/review-models.json`);
+              await postStatus('failure', 'Expected an exact reviewer_model from base .github/review-models.json');
               return;
             }
             if (reviewerFamily === authorFamily) {
               await postStatus('failure', `Reviewer family (${reviewerFamily}) matches author family (${authorFamily})`);
               return;
+            }
+
+            // The owner verifies execution evidence outside GitHub. Bind that
+            // attestation to one role and revision in the same trusted verdict.
+            for (const [role, model] of [['author', authorModel], ['reviewer', record.reviewer_model]]) {
+              if (model !== 'gpt-6.3-astra') continue;
+              const proof = record.verified_effort?.[role];
+              if (proof?.model !== model || proof.head_sha !== headSha ||
+                  !['high', 'xhigh'].includes(proof.effort) ||
+                  typeof proof.evidence_sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(proof.evidence_sha256)) {
+                await postStatus('failure', `Missing verified high or higher effort for ${role} on this head`);
+                return;
+              }
             }
 
             await postStatus(
