@@ -134,28 +134,42 @@ const script = new (Object.getPrototypeOf(async function () {}).constructor)(
     'context', 'github', 'require', workflow.split('          script: |\n')[1]);
 
 async function deliver({event = 'issue_comment', changes = {}, comments = [comment(record())],
-                        pull = pr, merge = fork, reread = pull, ancestry = true, next = comments, previous = 0, duplicate = false, moved = false, fixture = {}} = {}) {
+                        pull = pr, merge = fork, reread = pull, ancestry = true, next = comments, previous = 0,
+                        duplicate = false, moved = false, fixture = {}, journal = [], fault = '',
+                        compare = null} = {}) {
     const context = {repo: {owner: owner.login, repo: 'earth-rehearsal'}, runId: 45, sha: base, eventName: event,
         payload: {repository: repo, action: 'created', issue: {number: pull.number, pull_request: {}}, ...changes}};
     const results = [];
+    function read(source, value) {
+        if (source === fault) throw new Error('Simulated unavailable ' + source);
+        return value;
+    }
+    const history = () => read('statuses', [...journal, ...(previous ? [{
+        context: 'review-bound', creator: {login: 'github-actions[bot]'},
+        description: typeof previous === 'string' ? previous : 'Owner record withdrawn #' + previous
+    }] : [])]);
     let reads = 0, lists = 0, branches = 0;
     const github = {rest: {
-        pulls: {list() {}, get: async () => ({data: reads++ ? reread : pull})},
+        pulls: {list() {}, get: async () => ({data: read('pull', reads++ ? reread : pull)})},
         issues: {listComments() {}},
         repos: {
             getCommit: async () => ({data: fixture.commit}),
-            getCombinedStatusForRef: async () => ({data: {statuses: previous ? [{
-                context: 'review-bound', creator: {login: 'github-actions[bot]'},
-                description: typeof previous === 'string' ? previous : 'Owner record withdrawn #' + previous
-            }] : []}}),
-            getBranch: async () => ({data: {commit: {sha: moved && branches++ ? fork : base}}}),
+            listCommitStatusesForRef() {},
+            getCombinedStatusForRef: async () => ({data: {statuses: history().slice(0, 1)}}),
+            getBranch: async () => ({data: {commit: {sha: read('main', moved && branches++ ? fork : base)}}}),
             compareCommitsWithBasehead: async ({basehead}) => {
-                const [from] = basehead.split('...');
+                const [from, to] = read('compare', basehead.split('...'));
+                if (compare) return {data: {merge_base_commit: {sha: compare(from, to)}}};
                 return {data: {merge_base_commit: {sha: from === base || !ancestry ? merge : from}}};
             },
             createCommitStatus: async status => results.push(status)
         }
-    }, paginate: async method => method === github.rest.pulls.list ? (duplicate ? [pull, pull] : [pull]) : lists++ ? next : comments};
+    }, paginate: async method => {
+        if (method === github.rest.repos.listCommitStatusesForRef) return history();
+        if (method === github.rest.pulls.list) return duplicate ? [pull, pull] : [pull];
+        assert.equal(method, github.rest.issues.listComments);
+        return read('comments', lists++ ? next : comments);
+    }};
     await script(context, github, path => {
         assert.equal(path, './.github/review-bound.cjs');
         return {run: args => require('./review-bound.cjs').run({...args, readRun: async (repo, id) => {
@@ -167,6 +181,7 @@ async function deliver({event = 'issue_comment', changes = {}, comments = [comme
     assert.ok(results.length <= 1);
     if (results.length) assert.ok(['success', 'failure'].includes(results[0].state));
     for (const status of results) {
+        journal.unshift({...status, creator: {login: 'github-actions[bot]'}});
         assert.equal(status.sha, pull.head.sha);
         assert.equal(status.context, 'review-bound');
         assert.match(status.target_url, /\/actions\/runs\/45$/);
@@ -440,4 +455,131 @@ test('metadata notifications have no access and no candidate checkout', () => {
     assert.doesNotMatch(notification, /uses:|pull_request_target|github\.event/);
     assert.deepEqual(workflow.match(/\S+: write/g), ['statuses: write']);
     assert.match(workflow, /issue_comment:\s+types: \[created, edited, deleted\]/);
+});
+
+function pinnedInput(number = 35) {
+    const input = example(number);
+    input.comments = input.rows.map((row, i) => ({...comment(row), id: (i + 1) * 10}));
+    return input;
+}
+
+function removeObjection(action) {
+    const objection = {...comment({verdict: 'REVOKED'}), id: 15};
+    if (action === 'deleted') return {action, comment: objection};
+    return {action, comment: {...objection, body: 'Removed'}, changes: {body: {from: objection.body}}};
+}
+
+for (const scenario of ['closed', 'edited sibling', 'comments', 'compare', 'statuses', 'main', 'pull']) {
+    test('O1 remember withdrawal through ' + scenario, async () => {
+        for (const action of ['deleted', 'edited']) {
+            const input = pinnedInput();
+            const journal = [];
+            if (scenario === 'closed') input.pull.state = 'closed';
+            if (scenario === 'edited sibling') input.comments[0].updated_at = 'changed';
+            const state = await deliver({...input, journal, fault: scenario, changes: removeObjection(action)});
+            assert.equal(state, 'failure');
+            assert.match(journal[0].description, / !15 #\d+$/);
+            assert.equal(await deliver({...pinnedInput(), journal}), 'failure');
+        }
+    });
+}
+
+test('A1 preserve withdrawal after a failed status read and recovery', async () => {
+    const journal = [];
+    const input = {...pinnedInput(), journal};
+    assert.equal(await deliver({...input, changes: removeObjection('deleted')}), 'failure');
+    assert.match(journal[0].description, / !15 #/);
+    assert.equal(await deliver({...input, fault: 'statuses'}), 'failure');
+    assert.equal(await deliver(input), 'failure');
+    assert.match(journal[0].description, / !15 #30$/);
+});
+
+test('A1 use the strongest counters even when a later write hides them', async () => {
+    const journal = ['Owner record withdrawn !5 #5', 'Owner record withdrawn !15 #30'].map(description =>
+        ({context: 'review-bound', description, creator: {login: 'github-actions[bot]'}}));
+    assert.equal(await deliver({...pinnedInput(), journal}), 'failure');
+    assert.match(journal[0].description, / !15 #30$/);
+});
+
+function renewal(number) {
+    const input = pinnedInput(number);
+    const final = input.rows.at(-1);
+    const last = input.comments.at(-1);
+    input.comments.push({...last, id: last.id + 10});
+    input.comments[input.comments.length - 2] = {...comment({...final, target_sha: input.merge}), id: last.id};
+    return input;
+}
+
+for (const number of [35, 41]) {
+    test('A2 renew target without rewriting prior evidence #' + number, async () => {
+        assert.equal(await deliver(renewal(number)), 'success');
+        const repeated = renewal(number);
+        repeated.comments.push({...repeated.comments.at(-1), id: 100});
+        assert.equal(await deliver(repeated), 'failure');
+        for (const mutate of [
+            x => x.comments.splice(-1, 0, {...comment({verdict: 'REVOKED'}), id: x.comments.at(-1).id - 1}),
+            x => x.comments[0].updated_at = 'edited',
+            x => x.comments.at(-2).body = comment({...x.rows.at(-1), target_sha: x.merge, round: 1}).body,
+            x => x.comments.at(-1).body = comment({...x.rows.at(-1), evidence_sha256: hash('other')}).body,
+            x => x.comments.at(-1).body = comment({...x.rows.at(-1), target_sha: fork}).body,
+            x => x.compare = () => fork,
+            x => x.previous = 'Owner record withdrawn !15 #30',
+            x => x.comments.at(-2).body = comment({...x.rows.at(-1), target_sha: x.merge, verdict: 'REVOKED'}).body
+        ]) {
+            const input = renewal(number);
+            mutate(input);
+            assert.equal(await deliver(input), 'failure', String(mutate));
+        }
+    });
+}
+
+for (const change of ['description', 'target']) {
+    test('A3 allow fresh preflight on same-head ' + change + ' change', async t => {
+        const journal = [];
+        const pull = change === 'description' ? {...pr, body: body + '\nUpdated'} : pr;
+        const old = record();
+        if (change === 'target') old.base_sha = 'e'.repeat(40);
+        const input = {pull, journal, comments: [comment(old)]};
+        assert.equal(await deliver(input), 'failure');
+        const fixtures = api();
+        fixtures['/pulls/12'] = pull;
+        fixtures['/commits/' + sha + '/status'].statuses[0].description = journal[0].description;
+        const dir = mkdtempSync(join(tmpdir(), 'fresh-'));
+        t.after(() => rmSync(dir, {recursive: true}));
+        const file = join(dir, 'receipt');
+        await preflight(12, plan(astra), file, async path => fixtures[path]);
+        const saved = JSON.parse(readFileSync(file, 'utf8'));
+        assert.deepEqual(saved.subject, {...subject, pr_body_sha256: hash(pull.body)});
+        for (const invalid of [{verdict: 'CHANGES'}, {approvals: []}, {author_model: 'gpt'},
+                               {pr_body_sha256: 'bad'}, {base_sha: null}]) {
+            assert.equal(await deliver({...input, comments: [comment({...old, ...invalid})]}), 'failure');
+            assert.doesNotMatch(journal[0].description, /Awaiting owner evidence/);
+        }
+    });
+}
+
+test('O1 ignore unrelated deletions and untrusted unmark events', async () => {
+    for (const action of ['deleted', 'edited']) {
+        const changes = removeObjection(action);
+        changes.comment.user = {...owner, id: 9};
+        assert.equal(await deliver({...pinnedInput(), changes}), 'success');
+    }
+    assert.equal(await deliver({...pinnedInput(), changes: {
+        action: 'deleted', comment: {...comment({}), body: 'unrelated'}
+    }}), 'success');
+});
+
+test('A2 renewal requires forward target ancestry and a stable merge base', async () => {
+    const start = 'e'.repeat(40);
+    const mid = 'd'.repeat(40);
+    const input = renewal(35);
+    const final = input.rows.at(-1);
+    input.comments[2].body = comment({...final, target_sha: start}).body;
+    input.comments.splice(3, 0, {...comment({...final, target_sha: mid}), id: 35});
+    const compare = (a, b) => b === input.pull.head.sha ? input.merge : a;
+    assert.equal(await deliver({...input, compare}), 'success');
+    for (const [left, right] of [[start, mid], [mid, base], [start, input.pull.head.sha]]) {
+        assert.equal(await deliver({...input, compare: (a, b) =>
+            a === left && b === right ? fork : compare(a, b)}), 'failure');
+    }
 });
