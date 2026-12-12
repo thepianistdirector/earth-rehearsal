@@ -154,3 +154,28 @@ class HearingTests(unittest.TestCase):
             self.assertIn(field, label)
         self.assertIn('r.id', key)
         self.assertIn('source_id:row().id', page)
+
+    def test_balanced_rows_cannot_exceed_declared_storage_or_rewrite_the_tie(self):
+        item = snapshot('2016-01-01', 75)
+        trial = item['separate_exercise']
+        repair = trial['options'][0]
+        repair.update(capacity_m3=80, loss_limit_m3=5, spill_m3=15, loss_m3=5)
+        expand = dict(repair, id='expand', corrective_alternative='repair',
+                      capacity_m3=130, loss_limit_m3=20, spill_m3=0, loss_m3=20)
+        trial.update(opening_m3=20, options=[repair, expand], least_unmet=['repair', 'expand'])
+        hearing.render([item])
+        for spill, loss, supplied, closing in [(0, 5, 90, 0), (16, 5, 74, 0),
+                                               (15, 4, 76, 0), (15, 6, 74, 0),
+                                               (15, 5, 74, 1)]:
+            repair.update(spill_m3=spill, loss_m3=loss, supplied_m3=supplied,
+                          closing_m3=closing, unmet_m3=100 - supplied)
+            trial['least_unmet'] = ['repair'] if supplied > 75 else ['expand']
+            with self.subTest(spill=spill, loss=loss, supplied=supplied), self.assertRaises(ValueError):
+                hearing.render([item])
+
+    def test_declared_limits_are_checked_even_when_only_one_is_present(self):
+        for limits in (dict(capacity_m3=9), dict(loss_limit_m3=3)):
+            item = snapshot('2016-01-01', 10)
+            item['separate_exercise']['options'][0].update(limits)
+            with self.subTest(limits=limits), self.assertRaises(ValueError):
+                hearing.render([item])

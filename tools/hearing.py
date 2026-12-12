@@ -55,6 +55,16 @@ def check_balance(study):
             raise ValueError('water balance failed')
         if row['supplied_m3'] + checked_volume(row['unmet_m3']) != demand:
             raise ValueError('demand balance failed')
+        # A closed balance alone allows water to bypass the storage limit.
+        # Replay the declared stages of the one-day exercise in physical order.
+        retained = total - row['spill_m3']
+        if 'capacity_m3' in row and retained != min(total, row['capacity_m3']):
+            raise ValueError('spill differs from declared capacity')
+        if 'loss_limit_m3' in row and row['loss_m3'] != min(retained, row['loss_limit_m3']):
+            raise ValueError('loss differs from declared daily limit')
+        if 'capacity_m3' in row or 'loss_limit_m3' in row:
+            if row['supplied_m3'] != min(demand, retained - row['loss_m3']):
+                raise ValueError('supply differs from available water and demand')
         options[row['id']] = row['unmet_m3']
     if [k for k, v in options.items() if v == min(options.values())] != study['least_unmet']:
         raise ValueError('ranking differs from supplied rows')
