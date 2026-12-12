@@ -25,7 +25,7 @@ python3 -I tools/reviewer.py selected/case.json --suggestion question.json --not
 python3 -I tools/packet.py preview selected proposed.json
 ```
 
-Alternatively, with the offline reader available, render `python3 -I tools/hearing.py local.json --out review.html`. Select the loan and save a single-line review note. Use `--from-hearing review-note.json local.json` in place of `--note 'Loan only. Payment unknown.'`. The assistant checks the cutoff, original table digest, selected row, label and source digest. Preview the resulting proposal. Only the packet tool can validate its complete history and record acceptance.
+Alternatively, with the offline reader available, render `python3 -I tools/hearing.py local.json --out review.html`. Select the loan and save a single-line review note. Use `--from-hearing review-note.json local.json` in place of `--note 'Loan only. Payment unknown.'`. The assistant checks the cutoff, original table digest, selected row, label and source digest. Use a saved hearing note only on a fresh, unedited selection. After any edit or undo, compare the note with the current record and supply the reconciled text manually with `--note`. Preview the resulting proposal. Only the packet tool can validate its complete history and record acceptance.
 
 After inspecting the preview, substitute its actual digest for DIGEST. Keep the printed new revision for recovery.
 

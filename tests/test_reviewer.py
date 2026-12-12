@@ -70,3 +70,19 @@ class ReviewerTests(unittest.TestCase):
         for field in ('snapshot_sha256', 'records_sha256', 'source_id', 'kind', 'as_of'):
             with self.assertRaises(ValueError):
                 propose(self.case, suggestion, receipt=dict(receipt, **{field: 'different'}), source=source)
+
+    def test_unversioned_hearing_note_cannot_replace_a_manual_edit(self):
+        records = self.case['records']
+        source = dict(schema='decision-sources/1', records=records, as_of=self.case['as_of'],
+                      records_sha256=digest(records))
+        receipt = dict(schema='hearing-note/1', as_of=self.case['as_of'], source_id='loan',
+                       kind='financing', snapshot_sha256=records[0]['snapshot_sha256'],
+                       records_sha256=digest(records), review_note='An older interpretation.')
+        manual = dict(id='loan', before='', after='New evidence.', base=self.case['revision'])
+        self.case.update(notes={'loan': manual['after']}, history=[manual])
+        self.case['revision'] = digest({k: v for k, v in self.case.items() if k != 'revision'})
+        fresh = suggest(self.case, self.question)
+        with self.assertRaisesRegex(ValueError, 'manual'):
+            propose(self.case, fresh, receipt=receipt, source=source)
+        merged = propose(self.case, fresh, 'Reviewed both notes. Payment remains unknown.')
+        self.assertEqual(merged['before'], manual['after'])

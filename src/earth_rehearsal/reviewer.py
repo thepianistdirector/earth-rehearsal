@@ -77,6 +77,10 @@ def propose(case: dict, suggestion: dict, note: str = '', receipt=None, source=N
                 or source['records_sha256'] != _hash(source['records'])
                 or [r for r in source['records'] if r['id'] == row['id']] != [row]):
             raise ValueError('check the original dated source and select one correction')
+        # A hearing-note/1 binds the source but carries no packet revision.
+        # Even a restored packet may have edits made after that note was saved.
+        if case['history'] or case['notes'][row['id']]:
+            raise ValueError('review prior edits and supply a manual note for this revision')
         note = receipt['review_note']
         if receipt != dict(schema='hearing-note/1', source_id=row['id'], as_of=case['as_of'],
                            snapshot_sha256=row['snapshot_sha256'], kind=row['kind'],
