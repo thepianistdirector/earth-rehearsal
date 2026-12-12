@@ -1,0 +1,23 @@
+{
+  "schema": "decision-review/1",
+  "records": [
+    {
+      "id": "loan",
+      "case": "fictional",
+      "available": "2026-12-01",
+      "kind": "financing",
+      "metric": "approved_loan",
+      "value": 130,
+      "unit": "fictional units",
+      "note": "Fictional loan approval. No evidence of payment.",
+      "url": "https://example.org",
+      "snapshot_sha256": "afbf6e88491c14fa988039e8d275f61749af2041cea49d0ac08cfc12e19bb473"
+    }
+  ],
+  "as_of": "2026-12-11",
+  "notes": {
+    "loan": ""
+  },
+  "history": [],
+  "revision": "40e9d312fbcb32743463dcc0cf4c2497e832a9f4a0317bcb451eaa004f3c32fc"
+}
