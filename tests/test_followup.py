@@ -73,3 +73,19 @@ class FollowupTests(unittest.TestCase):
         self.case['prediction']['future_result'] = 3
         with self.assertRaises(ValueError):
             audit(self.case, '2026-12-11')
+
+    def test_same_day_payments_do_not_imply_an_order(self):
+        self.case['costs'][-2]['available'] = '2026-12-15'
+        for _ in range(2):
+            result = audit(self.case, '2026-12-15')
+            self.assertEqual(result['costs']['paid'], 108)
+            self.assertFalse(result['final_receipt'])
+            self.assertIsNone(result['paid_minus_plan'])
+            self.assertTrue(any('order' in gap for gap in result['gaps']))
+            self.case['costs'].reverse()
+
+    def test_unmatched_evidence_must_still_have_valid_bounds(self):
+        for interval in ([], [62, 58], [4], [True, 10], [1, 2, 3]):
+            self.case['observation'].update(region='neighbor', interval=interval)
+            with self.subTest(interval=interval), self.assertRaises(ValueError):
+                audit(self.case, '2026-12-15')

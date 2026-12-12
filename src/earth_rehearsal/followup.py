@@ -74,9 +74,12 @@ def audit(case: dict, as_of: str) -> dict:
         _whole(cost['amount'])
         groups[stage].append(cost)
     payments = sorted(groups['paid'], key=lambda r: r['available'])
-    if any(row['final'] for row in payments[:-1]):
-        raise ValueError('payment follows final receipt')
-    complete = bool(payments and payments[-1]['final'])
+    finals = [p for p in payments if p['final']]
+    if len(finals) > 1 or (finals and finals[0]['available'] < payments[-1]['available']):
+        raise ValueError('duplicate final receipt or payment after settlement')
+    ambiguous = bool(finals and len(payments) > 1
+                     and payments[-2]['available'] == payments[-1]['available'])
+    complete = bool(finals) and not ambiguous
     gaps, costs = [], {}
     for stage, entries in groups.items():
         costs[stage] = None
@@ -86,7 +89,9 @@ def audit(case: dict, as_of: str) -> dict:
             gaps.append('Resolve scope and price basis for ' + stage + '.')
         else:
             costs[stage] = sum(r['amount'] for r in entries)
-    if payments and not complete:
+    if ambiguous:
+        gaps.append('Establish the order of same-day payments before comparing final cost.')
+    elif payments and not complete:
         gaps.append('Only partial payments available.')
     variance = None
     if complete and costs['planned'] is not None and costs['paid'] is not None:
@@ -101,8 +106,11 @@ def audit(case: dict, as_of: str) -> dict:
         _fields(observation, 'source available day region measure interval')
         _label(observation['region'])
         _label(observation['measure'])
-        if not isinstance(observation['interval'], list):
-            raise ValueError('expected interval bounds')
+        if not isinstance(observation['interval'], list) or len(observation['interval']) != 2:
+            raise ValueError('expected two interval bounds')
+        low, high = map(_whole, observation['interval'])
+        if low > high:
+            raise ValueError('reversed uncertainty bounds')
         include(observation)
         if _day(observation['day']) > observation['available']:
             raise ValueError('observation disclosed before its day')
@@ -110,9 +118,6 @@ def audit(case: dict, as_of: str) -> dict:
             status = 'UNMATCHED'
             gaps.append('Match region, day and measure before comparing.')
         else:
-            low, high = map(_whole, observation['interval'])
-            if low > high:
-                raise ValueError('reversed uncertainty bounds')
             difference = [low - target, high - target]
             status = 'REOPEN' if low > target else 'WITHIN_TARGET' if high <= target else 'INDETERMINATE'
     return dict(schema='fictional-audit/1', as_of=cutoff, sources=sources,
