@@ -78,3 +78,63 @@ class HearingTests(unittest.TestCase):
                 second['separate_exercise']['options'][0]['unmet_m3'] += 1
             with self.subTest(change=change), self.assertRaises(ValueError):
                 hearing.render([first, second])
+
+    def test_immutable_history_in_either_input_order(self):
+        first = snapshot('2016-01-01', 10)
+        for mode in ('rewrite', 'drop', 'backfill'):
+            later = snapshot('2016-01-02', 10)
+            table = later['evidence']
+            rows = table['records']
+            if mode == 'drop':
+                rows.clear()
+            elif mode == 'rewrite':
+                rows[0]['value'] += 1
+            else:
+                rows.append(dict(rows[0], id='undisclosed'))
+            table['records_sha256'] = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+            for pair in ([first, later], [later, first]):
+                with self.subTest(mode=mode), self.assertRaises(ValueError):
+                    hearing.render(pair)
+
+    def test_no_extra_data_in_portable_html(self):
+        item = snapshot('2016-01-01', 10)
+        table = item['evidence']
+        study = item['separate_exercise']
+        for obj in (table, table['records'][0], study, study['options'][0]):
+            obj['unrelated'] = 'PRIVATE_SENTINEL'
+            table['records_sha256'] = hashlib.sha256(json.dumps(table['records'], sort_keys=True).encode()).hexdigest()
+            with self.assertRaises(ValueError):
+                hearing.render([item])
+            del obj['unrelated']
+        item['reconciliation']['private'] = 'PRIVATE_SENTINEL'
+        self.assertNotIn('PRIVATE_SENTINEL', hearing.render([item]))
+
+    def test_render_from_extracted_source(self):
+        import shutil
+        import tarfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            staging = root / 'source'
+            # No calibration data or local run directories are needed for this tool.
+            for name in ('tools', 'src', 'docs'):
+                shutil.copytree(ROOT / name, staging / name,
+                                ignore=shutil.ignore_patterns('__pycache__'))
+            for path in ROOT.iterdir():
+                if path.is_file() and (path.suffix in ('.md', '.py') or
+                                      path.name in ('.gitignore', 'LICENSE', 'NOTICE')):
+                    shutil.copy(path, staging)
+            archive = root / 'source.tar.gz'
+            subprocess.run([sys.executable, '-I', 'tools/package_release.py', '--out', archive],
+                           cwd=staging, check=True, capture_output=True)
+            with tarfile.open(archive) as package:
+                package.extractall(root / 'isolated', filter='data')
+            source = next((root / 'isolated').iterdir())
+            self.assertTrue((source / 'tools/hearing.html').is_file())
+            data = root / 'case.json'
+            data.write_text(json.dumps(snapshot('2016-01-01', 10)), encoding='utf-8')
+            subprocess.run([sys.executable, '-I', 'tools/hearing.py', data, '--out', 'view.html'],
+                           cwd=source, capture_output=True, check=True)
+            self.assertIn('Investment hearing', (source / 'view.html').read_text(encoding='utf-8'))
+
+    def test_reader_has_no_hardcoded_future_record(self):
+        self.assertNotIn('caf-loan', hearing.render([snapshot('2016-01-01', 10)]))

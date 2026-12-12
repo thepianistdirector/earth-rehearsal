@@ -123,7 +123,8 @@ function draw(){
       $('record').add(new Option(title(name)+' · '+title(r.metric),r.id));
     }
   }
-  if(records.some(r=>r.id==='caf-loan')) $('record').value='caf-loan';
+  const financing=records.find(r=>r.kind==='financing');
+  if(financing) $('record').value=financing.id;
   review();
 }
 function experiment(){

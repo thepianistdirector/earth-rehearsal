@@ -24,13 +24,28 @@ def checked_volume(n):
     return n
 
 
+def restrict(record, fields):
+    if not isinstance(record, dict) or set(record) - set(fields.split()):
+        raise ValueError('unexpected fields in portable hearing')
+
+
 def check_balance(study):
+    restrict(study, 'scope assumptions inflow_m3 opening_m3 demand_m3 options least_unmet')
+    if not isinstance(study.get('assumptions', ''), str):
+        raise ValueError('invalid assumptions')
     if not study['scope'].startswith('SYNTHETIC_ONLY') or not 1 <= len(study['options']) <= 10:
         raise ValueError('only bounded synthetic comparisons are supported')
     total = checked_volume(study['inflow_m3']) + checked_volume(study['opening_m3'])
     demand = checked_volume(study['demand_m3'])
     options = {}
     for row in study['options']:
+        restrict(row, 'id prediction_date review_date review_if corrective_alternative capacity_m3 '
+                      'loss_limit_m3 spill_m3 loss_m3 supplied_m3 closing_m3 unmet_m3')
+        if not isinstance(row.get('review_if', ''), str):
+            raise ValueError('invalid review condition')
+        for key in ('capacity_m3', 'loss_limit_m3'):
+            if key in row:
+                checked_volume(row[key])
         if (not re.fullmatch('[a-z0-9_-]{1,64}', row['id']) or row['id'] in options
                 or iso(row['prediction_date']) >= iso(row['review_date'])):
             raise ValueError('expected distinct proposals and later reviews')
@@ -54,6 +69,9 @@ def render(items):
         evidence, study = item['evidence'], item['separate_exercise']
         if item['schema'] != 'hearing/1' or evidence['schema'] != 'decision-sources/1':
             raise ValueError('expected hearing/1')
+        restrict(evidence, 'schema as_of records records_sha256 scope')
+        if not isinstance(evidence.get('scope', ''), str):
+            raise ValueError('invalid source scope')
         check_balance(study)
         fixed = (study['scope'], study.get('assumptions'), study['opening_m3'], study['demand_m3'],
                  [{key: val for key, val in option.items()
@@ -71,6 +89,7 @@ def render(items):
         cutoff = iso(day)
         ids = set()
         for row in records:
+            restrict(row, 'id case available kind metric value unit note url snapshot_sha256')
             if iso(row['available']) > cutoff:
                 raise ValueError('future record at cutoff')
             if not all(isinstance(row[k], str) for k in ('case', 'id', 'metric', 'unit', 'kind', 'note', 'url', 'snapshot_sha256')):
@@ -87,6 +106,13 @@ def render(items):
         seen.add((day, flow))
     if len(seen) != len(days) * len(trials):
         raise ValueError('missing comparison at one or more cutoffs')
+    # Each cutoff must be exactly the subset visible at that date. A later
+    # correction needs a distinct ID and its own date, never an in-place edit.
+    latest = days[max(days)]['records']
+    for day, evidence in days.items():
+        expected = {r['id']: r for r in latest if r['available'] <= day}
+        if {r['id']: r for r in evidence['records']} != expected:
+            raise ValueError('inconsistent source history across cutoffs')
     payload = json.dumps(dict(days=days, trials=trials), sort_keys=True, allow_nan=False)
     if len(payload) > 2_000_000:
         raise ValueError('report budget exceeded')

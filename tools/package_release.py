@@ -22,6 +22,7 @@ def inputs():
     for folder in ('src', 'tests', 'scenarios', 'plan', 'tanduna', 'docs/assets/tanduna', 'docs/decisions', 'docs/benchmarks', 'notebooks'):
         names.update(str(p.relative_to(ROOT)) for p in (ROOT / folder).rglob('*')
                      if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
+    names.add('tools/hearing.html')
     names.update(str(p.relative_to(ROOT)) for p in (ROOT / 'tools').glob('*.py'))
     names.update(('docs/LIMITATIONS.md', 'docs/EXECUTION-PACKETS.md', 'docs/STUDIES.md', 'docs/REVIEW-KIT.md', 'docs/V05-REVIEW-KIT.md', 'docs/evidence/v05-review.md', 'docs/evidence/v05-network-review.json', 'docs/evidence/v05-protocol-review.json', 'docs/evidence/v05-package-preparation.json', 'docs/evidence/public-release-verification.json', 'docs/evidence/macos-public-release-verification.json', 'docs/evidence/tanduna-review-2026-09-08.json'))
     names.update(('docs/V1-GOAL.md', 'docs/V1-CONTRACT.md', 'docs/V05-GOAL.md', 'docs/OBSERVED-STUDIES.md', 'docs/evidence/v05-macos-public-release-verification.json'))
