@@ -1,0 +1,101 @@
+{
+  "repository": "thepianistdirector/earth-rehearsal",
+  "pulls": {
+    "34": {
+      "reviewed": "2da9ae52e9f672b0b1ec7aeef812268c205f482d",
+      "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+      "digest": "c617d03eb0d4a12ea8d081f1e596fb7c3b90f253a0f12bd0bafbbdaafba3b009",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "d5517fc427cf05dd5f32970d5ee5072ba9ef9401"
+    },
+    "35": {
+      "reviewed": "04f6e5896ff4aecbea72cc8a2ca7bca245afbd20",
+      "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+      "digest": "28182c2ca9422dad76ba3a001819943dd22cbb1efa565cfdf867370e2efca64e",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "04f6e5896ff4aecbea72cc8a2ca7bca245afbd20"
+    },
+    "36": {
+      "reviewed": "8847fa9cd64491fcd7fb1756cd0424fd346aee20",
+      "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+      "digest": "dfdd0b2eb382b3624ffe3517c52f43af398fca7639e29e6a8780e441aa63e7c3",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "8847fa9cd64491fcd7fb1756cd0424fd346aee20"
+    },
+    "38": {
+      "reviewed": "a5d8d2d5c9fa6807644e3351197830712a8463dc",
+      "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+      "digest": "13b48f12f2186ee0874be5af397bde42ca1b01c623b122c087860d56fc3e3b87",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "a5d8d2d5c9fa6807644e3351197830712a8463dc"
+    },
+    "39": {
+      "reviewed": "49c1dab891005b4fc31ea4a82bdb6e7cdf4f0640",
+      "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+      "digest": "801cb7de133eab50700ddc5bdd142493b4d0ed92ebeebe000d2962a9d9e1959d",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "49c1dab891005b4fc31ea4a82bdb6e7cdf4f0640"
+    },
+    "41": {
+      "reviewed": "d7d1ddbec9722173292ddf09445cfd59036b51dc",
+      "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+      "digest": "23f3606e928de06906d631d10ff1a4499dadde283339464f7619205a375e6058",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "7048553d6bb6edcb41c3769df8f3ceea12133248"
+    },
+    "42": {
+      "reviewed": "a11d351dab35eaf13359a9ad9103601d36c82f32",
+      "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+      "digest": "3d6381047caec41e064805b0d41b5c573e90a9b9ea65555a088e4bde731e72eb",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "a11d351dab35eaf13359a9ad9103601d36c82f32"
+    },
+    "43": {
+      "reviewed": "c2dbe15e168413e1fd8c08fffca2366a35b23146",
+      "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+      "digest": "aebf08130c2f0836828c97e6e24670505d35f7a5b1e6183645477014f733d268",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "fac8764e424c51fe2a8991385d52b0996d6ae313"
+    },
+    "44": {
+      "reviewed": "8c3c34439f99707003c1adc8cb90452f5e72bc2e",
+      "base": "86d370e8a35155193c4b050fd743a68f79e99e4c",
+      "digest": "9c2264f1a621c96155e3b877bf1d49ab43d20ef9c50473dd94419f93c6d0ad47",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "8c3c34439f99707003c1adc8cb90452f5e72bc2e"
+    }
+  },
+  "sources": {
+    "1": {
+      "opus": "b9abbf0b16c62724c79779c2934a70785c33f8b4f1c9469c52dfc54e565c523d",
+      "astra": "8bfeed3d6f8f35e9ef28f2473cd29557a4b6f82b9b8c2a31506371cc553c855d"
+    },
+    "2": {
+      "opus": "67dd120d49e9479700bda82740e9a1a518df1ca1f2f8cc467ebcfb64ef1cd7c0",
+      "astra": "2abab419f20f0c880910b6f4ee8c231f61ce9b967e7eec0615e4320467763d6a"
+    },
+    "3": {
+      "opus": "6e2fd5ee773c8cfbde89be9d4bf8e833e5ac1acc9803f5c0a5e3a2d0992242ba",
+      "astra": "a8a8fb535c5b842a28ee7e8ab1d1c73179023e58a612f114bd62c9e095e16fc2"
+    }
+  },
+  "quotaEvidence": "318b494cddb735abd7b139f60b50ae4f143233beec88ee5442ec89c7924f4ab1"
+}

@@ -14,7 +14,7 @@ function family(id, models) {
 
 const string = x => typeof x === 'string' && x.trim().length > 0;
 const commit = x => string(x) && /^[0-9a-f]{40}$/.test(x);
-const fields = ['repository', 'pr_number', 'head_sha', 'base_sha', 'merge_base_sha'];
+const fields = ['repository', 'pr_number', 'head_sha', 'base_sha', 'merge_base_sha', 'pr_body_sha256'];
 const stamp = subject => createHash('sha256').update(
     JSON.stringify(fields.map(key => subject[key]))).digest('hex').slice(0, 24);
 
@@ -89,4 +89,5 @@ function validate(data, subject, models) {
     return !Object.hasOwn(data, 'history') && !Object.hasOwn(data, 'corrections');
 }
 
-module.exports = {commit, family, stamp, validate};
+const bodyHash = body => createHash('sha256').update(body.trim()).digest('hex');
+module.exports = {commit, family, stamp, validate, bodyHash, only, string};

@@ -1,0 +1,11 @@
+name: Review metadata
+on:
+  pull_request:
+    types: [edited]
+    branches: [main]
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Metadata changed. The default branch will recheck review evidence.'
