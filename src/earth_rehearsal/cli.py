@@ -28,6 +28,9 @@ def _summary(result):
 
 def main(argv=None):
     args_in=list(sys.argv[1:] if argv is None else argv)
+    if args_in and args_in[0] == 'decision':
+        from .investment import main as decision
+        return decision(args_in[1:])
     if args_in and args_in[0]=='observations':
         from .observed_cli import main as observations_main
         return observations_main(args_in[1:])
@@ -40,6 +43,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Offline environmental studies: observed daily flow and separately labelled synthetic transport, sensitivity and calibration controls.')
     parser.add_argument('--version', action='version', version=__version__)
     commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('decision', help='inspect dated evidence and a separate fictional water balance',
+                        add_help=False)
     for name,help_text in [('observations','real daily-flow data, quality, comparisons and portable evidence'),('catchment','source-bound compartment networks and finite capture'),('campaign','frozen sensitivity samples and reversal guards'),('resolution','separate spatial/time error and conservative remapping'),('calibration','freeze, fit, confirm and consume synthetic holdouts')]:commands.add_parser(name,help=help_text,add_help=False)
     run = commands.add_parser('run', help='run all three arms into a new evidence directory')
     run.add_argument('--study', type=Path, default=default_path())

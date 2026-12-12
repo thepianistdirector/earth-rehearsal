@@ -1,0 +1,98 @@
+[
+  {
+    "id": "reserve",
+    "case": "paso_severino",
+    "available": "2015-08-10",
+    "kind": "reported_observation",
+    "metric": "reserve_level",
+    "value": 80,
+    "unit": "%",
+    "note": "Reported after rainfall. This single reserve level cannot establish a trend.",
+    "url": "https://www.gub.uy/presidencia/comunicacion/noticias/ose-levanto-medidas-prohibicion-del-uso-agua-potable-para-fines-prioritarios",
+    "snapshot_sha256": "108b8e318fc28bfc0834f08f666e9658891bb847d87160b7d052f990ba1a2fd4"
+  },
+  {
+    "id": "perimeter",
+    "case": "paso_severino",
+    "available": "2016-04-01",
+    "kind": "reported_output",
+    "metric": "perimeter_fencing",
+    "value": 110,
+    "unit": "km",
+    "note": "Reported installation to restrict direct livestock access. No paired water-quality measurement in this entry.",
+    "url": "https://www.gub.uy/presidencia/comunicacion/noticias/perimetro-represa-paso-severino-fue-alambrado-para-evitar-abrevado-del-ganado",
+    "snapshot_sha256": "4afc7df2f4de939ce3fa697fd3f3d0186bf5e77b156c4fec3f541b19d3308812"
+  },
+  {
+    "id": "estimate",
+    "case": "casupa",
+    "available": "2016-07-04",
+    "kind": "planned",
+    "metric": "works_estimate",
+    "value": 100000000,
+    "unit": "USD",
+    "note": "Approximate works estimate. The study contract is a separate item.",
+    "url": "https://www.gub.uy/presidencia/comunicacion/noticias/ose-construira-represa-arroyo-casupa-100-millones-dolares",
+    "snapshot_sha256": "eaca2b1ca9979e24159e1f5a715db97bfac71a7830d1e609cec8acb8813723fd"
+  },
+  {
+    "id": "alternatives",
+    "case": "casupa",
+    "available": "2025-07-24",
+    "kind": "forecast",
+    "metric": "demand_horizon",
+    "value": 2035,
+    "unit": "year",
+    "note": "The ministry summarized a scenario comparison with Arazatí and identified a loss-reduction program. No observed benefit.",
+    "url": "https://www.gub.uy/ministerio-ambiente/comunicacion/noticias/presa-casupa-es-solucion-robusta-para-enfrentar-futuras-sequias",
+    "snapshot_sha256": "ec55a976f9ec8eebe2027696389b841df361ebb2bc3ef3cd6594a16f8a3e578b"
+  },
+  {
+    "id": "caf-loan",
+    "case": "casupa",
+    "available": "2025-10-11",
+    "kind": "financing",
+    "metric": "approved_loan",
+    "value": 130000000,
+    "unit": "USD",
+    "note": "Loan approval reported by the presidency. Disbursement and construction payments are unknown.",
+    "url": "https://www.gub.uy/presidencia/comunicacion/noticias/caf-aprobo-prestamo-130-millones-dolares-para-represa-casupa",
+    "snapshot_sha256": "314bb3e11099f9b4a53445ff0fcc450dd47447066d8712fcdabe43e80cc8f044"
+  },
+  {
+    "id": "capacity",
+    "case": "casupa",
+    "available": "2025-10-11",
+    "kind": "forecast",
+    "metric": "storage_capacity",
+    "value": 118,
+    "unit": "hm³",
+    "note": "Projected storage in the financing notice. No measured yield.",
+    "url": "https://www.gub.uy/presidencia/comunicacion/noticias/caf-aprobo-prestamo-130-millones-dolares-para-represa-casupa",
+    "snapshot_sha256": "314bb3e11099f9b4a53445ff0fcc450dd47447066d8712fcdabe43e80cc8f044"
+  },
+  {
+    "id": "bidders",
+    "case": "casupa",
+    "available": "2025-12-08",
+    "kind": "reported_output",
+    "metric": "prequalification_participants",
+    "value": 8,
+    "unit": "consortia",
+    "note": "Procurement participation does not establish a contract or its price.",
+    "url": "https://www.gub.uy/presidencia/comunicacion/noticias/represa-casupa-ocho-consorcios-se-presentaron-para-participar-etapa",
+    "snapshot_sha256": "c7778c857eb8965d6d0a8e262e70afac75304d682d40417c60df97e0b9d9dfbe"
+  },
+  {
+    "id": "design",
+    "case": "casupa",
+    "available": "2026-12-11",
+    "kind": "forecast",
+    "metric": "storage_capacity",
+    "value": 100,
+    "unit": "hm³",
+    "note": "Approximate full-pool design at elevation 101 m. Undated project index first admitted at retrieval. Check design version and basis before comparison.",
+    "url": "https://www.ambiente.gub.uy/oan/proyectos/presa-del-arroyo-casupa/",
+    "snapshot_sha256": "56e3622e099036ce48ce160f9465b880a7e89bfb0131fcadedd5b81a5aff6d7c"
+  }
+]
