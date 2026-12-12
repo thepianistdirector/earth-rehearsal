@@ -182,9 +182,11 @@ def serve(reader, writer):
                 if initialized and method == 'notifications/initialized':
                     ready = True
                 continue
-            if type(req['id']) not in (int, str) or not isinstance(args, dict):
-                raise ValueError('invalid parameters')
+            if type(req['id']) not in (int, str):
+                raise ValueError('invalid request ID')
             identifier = req['id']
+            if not isinstance(args, dict):
+                raise ValueError('invalid parameters')
             if method == 'initialize' and not initialized:
                 versions = ('2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05')
                 version = args.get('protocolVersion')

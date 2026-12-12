@@ -126,3 +126,21 @@ class ToolTests(unittest.TestCase):
                          api.call('evidence.ask', self.args))
         self.assertEqual(replies[3]['error']['code'], -32601)
         self.assertEqual(replies[4]['error']['code'], -32700)
+
+    def test_invalid_params_keep_request_id_and_allow_recovery(self):
+        frames = [{'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-06-18'}},
+                  {'method': 'notifications/initialized'},
+                  {'id': 17, 'method': 'tools/list', 'params': []},
+                  {'id': 'bad', 'method': 'tools/call', 'params': None},
+                  {'id': True, 'method': 'ping'},
+                  {'id': 18, 'method': 'tools/call',
+                   'params': {'name': 'evidence_ask', 'arguments': self.args}}]
+        data = ''.join(json.dumps(dict(frame, jsonrpc='2.0')) + '\n' for frame in frames)
+        run = subprocess.run([sys.executable, '-I', ROOT / 'tools/decide.py', '--mcp'],
+                             input=data, capture_output=True, text=True, check=True, timeout=10)
+        replies = [json.loads(line) for line in run.stdout.splitlines()]
+        self.assertEqual([item['id'] for item in replies], [1, 17, 'bad', None, 18])
+        self.assertEqual([item['error']['code'] for item in replies[1:3]], [-32602, -32602])
+        self.assertIn('error', replies[3])
+        self.assertEqual(json.loads(replies[-1]['result']['content'][0]['text']),
+                         api.call('evidence.ask', self.args))
